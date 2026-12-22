@@ -1,5 +1,7 @@
 import { createSessionSeed } from './generator';
 import type {
+  Difficulty,
+  DurationMinutes,
   SavedDayState,
   WorkoutHistory,
   WorkoutPreferences,
@@ -7,7 +9,7 @@ import type {
 
 const PREFS_KEY = 'daily_workout_prefs_v1';
 const DAY_STATE_KEY = 'daily_workout_day_v2';
-const HISTORY_KEY = 'daily_workout_history_v2';
+const HISTORY_KEY = 'daily_workout_history_v3';
 const SESSION_SEED_KEY = 'daily_workout_session_seed_v1';
 
 export const DEFAULT_PREFERENCES: WorkoutPreferences = {
@@ -16,6 +18,19 @@ export const DEFAULT_PREFERENCES: WorkoutPreferences = {
   location: 'home',
   equipment: ['bodyweight'],
 };
+
+const DIFFICULTY_MULTIPLIER: Record<Difficulty, number> = {
+  easy: 1,
+  medium: 2,
+  hard: 3,
+};
+
+export function calculateWorkoutPoints(
+  duration: DurationMinutes,
+  difficulty: Difficulty
+): number {
+  return duration * DIFFICULTY_MULTIPLIER[difficulty];
+}
 
 export function formatDateKey(date: Date): string {
   const y = date.getFullYear();
@@ -111,8 +126,7 @@ export function loadHistory(): WorkoutHistory {
       return {
         recentExerciseIds: [],
         lastCompletedDate: null,
-        completedDates: [],
-        totalWorkouts: 0,
+        totalPoints: 0,
       };
     }
     const parsed = JSON.parse(raw) as Partial<WorkoutHistory>;
@@ -121,37 +135,32 @@ export function loadHistory(): WorkoutHistory {
         ? parsed.recentExerciseIds
         : [],
       lastCompletedDate: parsed.lastCompletedDate ?? null,
-      completedDates: Array.isArray(parsed.completedDates)
-        ? parsed.completedDates
-        : [],
-      totalWorkouts:
-        typeof parsed.totalWorkouts === 'number' ? parsed.totalWorkouts : 0,
+      totalPoints:
+        typeof parsed.totalPoints === 'number' ? parsed.totalPoints : 0,
     };
   } catch {
     return {
       recentExerciseIds: [],
       lastCompletedDate: null,
-      completedDates: [],
-      totalWorkouts: 0,
+      totalPoints: 0,
     };
   }
 }
 
-export function recordCompletedWorkout(exerciseIds: string[]): WorkoutHistory {
+export function recordCompletedWorkout(
+  exerciseIds: string[],
+  earnedPoints: number
+): WorkoutHistory {
   const prev = loadHistory();
   const today = getTodayDateKey();
   const mergedIds = Array.from(
     new Set([...exerciseIds, ...prev.recentExerciseIds])
   ).slice(0, 12);
-  const completedDates = prev.completedDates.includes(today)
-    ? prev.completedDates
-    : [...prev.completedDates, today];
 
   const next: WorkoutHistory = {
     recentExerciseIds: mergedIds,
     lastCompletedDate: today,
-    completedDates,
-    totalWorkouts: prev.totalWorkouts + 1,
+    totalPoints: prev.totalPoints + earnedPoints,
   };
   try {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(next));

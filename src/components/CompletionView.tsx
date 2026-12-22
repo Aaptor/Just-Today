@@ -1,19 +1,14 @@
 interface CompletionViewProps {
-  completedCount: number;
-  totalCount: number;
+  earnedPoints: number;
+  totalPoints: number;
   onStartFresh: () => void;
 }
 
 export function CompletionView({
-  completedCount,
-  totalCount,
+  earnedPoints,
+  totalPoints,
   onStartFresh,
 }: CompletionViewProps) {
-  const countText =
-    completedCount > 0 && completedCount < totalCount
-      ? `${completedCount} of ${totalCount} moves`
-      : `${totalCount} ${totalCount === 1 ? 'move' : 'moves'}`;
-
   return (
     <div className="completion-full">
       <div className="completion-band tone-sage" aria-live="polite">
@@ -29,8 +24,9 @@ export function CompletionView({
           </svg>
         </div>
         <h2 className="completion-title">Done for today</h2>
+        <p className="completion-points">+{earnedPoints} pts</p>
         <p className="completion-subtitle">
-          {countText} complete · tomorrow will mix in fresh moves
+          {totalPoints.toLocaleString()} total points
         </p>
       </div>
       <button

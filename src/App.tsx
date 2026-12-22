@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { CompletionView } from './components/CompletionView';
 import { ExerciseCard } from './components/ExerciseCard';
 import { HypeLoader } from './components/HypeLoader';
-import { ProgressStrip } from './components/ProgressStrip';
 import { SetupWizard } from './components/SetupWizard';
 import {
   canSwapExercise,
@@ -12,6 +11,7 @@ import {
   swapExerciseInWorkout,
 } from './lib/generator';
 import {
+  calculateWorkoutPoints,
   getOrCreateSessionSeed,
   getTodayDateKey,
   loadHistory,
@@ -91,6 +91,12 @@ export function App() {
   const [doneForToday, setDoneForToday] = useState<boolean>(
     initial.doneForToday
   );
+  const [lastEarnedPoints, setLastEarnedPoints] = useState<number>(() =>
+    calculateWorkoutPoints(
+      initial.preferences.duration,
+      initial.preferences.difficulty
+    )
+  );
   const [showWizard, setShowWizard] = useState<boolean>(initial.showWizard);
   const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(false);
   const [hasGeneratedPlan, setHasGeneratedPlan] = useState<boolean>(
@@ -117,7 +123,12 @@ export function App() {
       completedIds.length > 0
         ? completedIds
         : currentWorkout.map((item) => item.exercise.id);
-    const updatedHistory = recordCompletedWorkout(idsToRecord);
+    const earned = calculateWorkoutPoints(
+      preferences.duration,
+      preferences.difficulty
+    );
+    const updatedHistory = recordCompletedWorkout(idsToRecord, earned);
+    setLastEarnedPoints(earned);
     setHistory(updatedHistory);
     setDoneForToday(true);
     setUndoStack([]);
@@ -222,12 +233,15 @@ export function App() {
     .map((item, originalIndex) => ({ item, originalIndex }))
     .filter(({ item }) => !item.completed);
 
-  const completedCount = workout.filter((w) => w.completed).length;
   const activeLocation = LOCATION_PRESETS[preferences.location];
   const eqSummary =
     preferences.equipment.length === 1
       ? EQUIPMENT_LABELS[preferences.equipment[0]]
       : `${preferences.equipment.length} gear`;
+  const workoutPoints = calculateWorkoutPoints(
+    preferences.duration,
+    preferences.difficulty
+  );
 
   return (
     <div className="plan-screen">
@@ -271,37 +285,41 @@ export function App() {
               </button>
             </div>
 
-            {!doneForToday && (
-              <button
-                type="button"
-                className="shuffle-btn"
-                onClick={handleShuffle}
+            <div className="plan-topbar-right">
+              <span
+                className="points-pill"
+                title={`+${workoutPoints} pts when completed`}
               >
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <path
-                    d="M15.5 10A5.5 5.5 0 1 1 13.9 6.1M15.5 3.5V6.5H12.5"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                Shuffle
-              </button>
-            )}
-          </div>
+                {history.totalPoints.toLocaleString()} pts
+              </span>
 
-          <ProgressStrip
-            completedDates={history.completedDates}
-            totalWorkouts={history.totalWorkouts}
-          />
+              {!doneForToday && (
+                <button
+                  type="button"
+                  className="shuffle-btn"
+                  onClick={handleShuffle}
+                >
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path
+                      d="M15.5 10A5.5 5.5 0 1 1 13.9 6.1M15.5 3.5V6.5H12.5"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  Shuffle
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </header>
 
       {doneForToday ? (
         <CompletionView
-          completedCount={completedCount}
-          totalCount={workout.length}
+          earnedPoints={lastEarnedPoints}
+          totalPoints={history.totalPoints}
           onStartFresh={handleStartFresh}
         />
       ) : remainingEntries.length === 0 ? (
@@ -339,7 +357,7 @@ export function App() {
             className="wizard-go-bar"
             onClick={() => finishWorkout(workout)}
           >
-            Done for today
+            Done for today (+{workoutPoints} pts)
           </button>
         </>
       )}

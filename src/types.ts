@@ -64,6 +64,5 @@ export interface SavedDayState {
 export interface WorkoutHistory {
   recentExerciseIds: string[];
   lastCompletedDate: string | null;
-  completedDates: string[];
-  totalWorkouts: number;
+  totalPoints: number;
 }

@@ -364,6 +364,23 @@ button:focus-visible {
   opacity: 0.72;
 }
 
+.plan-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.points-pill {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 0.84375rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .shuffle-btn {
   display: inline-flex;
   align-items: center;
@@ -662,6 +679,14 @@ button:focus-visible {
   font-size: clamp(1.5rem, 5vw, 2rem);
   font-weight: 700;
   letter-spacing: -0.02em;
+}
+
+.completion-points {
+  margin: 0;
+  font-size: clamp(1.75rem, 6vw, 2.5rem);
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -0.025em;
 }
 
 .completion-subtitle,
