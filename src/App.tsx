@@ -320,11 +320,12 @@ export function App() {
       ) : (
         <>
           <ul className="exercise-band-list" aria-label="Today's exercises">
-            {remainingEntries.map(({ item, originalIndex }) => (
+            {remainingEntries.map(({ item, originalIndex }, visibleIdx) => (
               <ExerciseCard
                 key={item.instanceId}
                 item={item}
                 tone={BAND_TONES[originalIndex % BAND_TONES.length]}
+                enterIndex={visibleIdx}
                 canSwap={canSwapExercise(workout, originalIndex, preferences)}
                 onComplete={() => handleCompleteExercise(item.instanceId)}
                 onSwap={() => handleSwap(originalIndex)}

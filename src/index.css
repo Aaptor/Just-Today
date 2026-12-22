@@ -759,3 +759,26 @@ button:focus-visible {
     transform: scaleX(1);
   }
 }
+
+/* ================= TILE ENTRANCE ANIMATION ================= */
+.tile-enter {
+  animation: tileSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--tile-index, 0) * 45ms);
+}
+
+@keyframes tileSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-enter {
+    animation: none;
+  }
+}

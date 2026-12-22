@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type CSSProperties, useState } from 'react';
 import { LOCATION_PRESETS } from '../lib/generator';
 import type {
   Difficulty,
@@ -128,12 +128,13 @@ export function SetupWizard({
       )}
 
       {step === 0 && (
-        <div className="wizard-tiles wizard-stack-3">
-          {DIFFICULTY_OPTIONS.map((opt) => (
+        <div key="step-0" className="wizard-tiles wizard-stack-3">
+          {DIFFICULTY_OPTIONS.map((opt, idx) => (
             <button
               key={opt.value}
               type="button"
-              className={`wizard-tile ${opt.tone} ${
+              style={{ '--tile-index': idx } as CSSProperties}
+              className={`wizard-tile tile-enter ${opt.tone} ${
                 draft.difficulty === opt.value ? 'is-selected' : ''
               }`}
               onClick={() => handleSelectDifficulty(opt.value)}
@@ -145,12 +146,13 @@ export function SetupWizard({
       )}
 
       {step === 1 && (
-        <div className="wizard-tiles wizard-stack-4">
-          {DURATION_OPTIONS.map((opt) => (
+        <div key="step-1" className="wizard-tiles wizard-stack-4">
+          {DURATION_OPTIONS.map((opt, idx) => (
             <button
               key={opt.value}
               type="button"
-              className={`wizard-tile ${opt.tone} ${
+              style={{ '--tile-index': idx } as CSSProperties}
+              className={`wizard-tile tile-enter ${opt.tone} ${
                 draft.duration === opt.value ? 'is-selected' : ''
               }`}
               onClick={() => handleSelectDuration(opt.value)}
@@ -162,12 +164,13 @@ export function SetupWizard({
       )}
 
       {step === 2 && (
-        <div className="wizard-tiles wizard-stack-4">
-          {LOCATION_OPTIONS.map((opt) => (
+        <div key="step-2" className="wizard-tiles wizard-stack-4">
+          {LOCATION_OPTIONS.map((opt, idx) => (
             <button
               key={opt.value}
               type="button"
-              className={`wizard-tile ${opt.tone} ${
+              style={{ '--tile-index': idx } as CSSProperties}
+              className={`wizard-tile tile-enter ${opt.tone} ${
                 draft.location === opt.value ? 'is-selected' : ''
               }`}
               onClick={() => handleSelectLocation(opt.value)}
@@ -179,15 +182,16 @@ export function SetupWizard({
       )}
 
       {step === 3 && (
-        <div className="wizard-equip-layout">
+        <div key="step-3" className="wizard-equip-layout">
           <div className="wizard-tiles wizard-stack-6">
-            {EQUIPMENT_OPTIONS.map((eq) => {
+            {EQUIPMENT_OPTIONS.map((eq, idx) => {
               const active = draft.equipment.includes(eq.value);
               return (
                 <button
                   key={eq.value}
                   type="button"
-                  className={`wizard-tile ${eq.tone} ${
+                  style={{ '--tile-index': idx } as CSSProperties}
+                  className={`wizard-tile tile-enter ${eq.tone} ${
                     active ? 'is-selected' : 'is-unselected'
                   }`}
                   aria-pressed={active}
@@ -205,7 +209,8 @@ export function SetupWizard({
           </div>
           <button
             type="button"
-            className="wizard-go-bar"
+            style={{ '--tile-index': EQUIPMENT_OPTIONS.length } as CSSProperties}
+            className="wizard-go-bar tile-enter"
             onClick={() => onComplete(draft)}
           >
             Go →

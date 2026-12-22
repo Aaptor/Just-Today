@@ -1,9 +1,11 @@
+import type { CSSProperties } from 'react';
 import { PATTERN_LABELS } from '../lib/generator';
 import type { PlannedExercise } from '../types';
 
 interface ExerciseCardProps {
   item: PlannedExercise;
   tone: string;
+  enterIndex: number;
   canSwap: boolean;
   onComplete: () => void;
   onSwap: () => void;
@@ -13,13 +15,18 @@ interface ExerciseCardProps {
 export function ExerciseCard({
   item,
   tone,
+  enterIndex,
   canSwap,
   onComplete,
   onSwap,
   onRemove,
 }: ExerciseCardProps) {
   return (
-    <li className={`exercise-band ${tone}`} onClick={onComplete}>
+    <li
+      className={`exercise-band tile-enter ${tone}`}
+      style={{ '--tile-index': enterIndex } as CSSProperties}
+      onClick={onComplete}
+    >
       <div className="exercise-band-inner">
         <button
           type="button"
