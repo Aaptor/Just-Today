@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { CompletionView } from './components/CompletionView';
 import { ExerciseCard } from './components/ExerciseCard';
+import { HypeLoader } from './components/HypeLoader';
 import { ProgressStrip } from './components/ProgressStrip';
 import { SetupWizard } from './components/SetupWizard';
 import {
@@ -91,6 +92,7 @@ export function App() {
     initial.doneForToday
   );
   const [showWizard, setShowWizard] = useState<boolean>(initial.showWizard);
+  const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(false);
   const [hasGeneratedPlan, setHasGeneratedPlan] = useState<boolean>(
     initial.hasGeneratedPlan
   );
@@ -133,7 +135,12 @@ export function App() {
     setDoneForToday(false);
     setHasGeneratedPlan(true);
     setShowWizard(false);
+    setIsLoadingPlan(true);
   };
+
+  const handleLoaderDone = useCallback(() => {
+    setIsLoadingPlan(false);
+  }, []);
 
   const handleShuffle = () => {
     const nextSeed = createSessionSeed();
@@ -205,6 +212,10 @@ export function App() {
         onComplete={handleWizardComplete}
       />
     );
+  }
+
+  if (isLoadingPlan) {
+    return <HypeLoader onDone={handleLoaderDone} />;
   }
 
   const remainingEntries = workout

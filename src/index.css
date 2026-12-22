@@ -670,3 +670,92 @@ button:focus-visible {
   font-size: 0.96875rem;
   opacity: 0.78;
 }
+
+/* ================= HYPE LOADING SCREEN ================= */
+.hype-screen {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 32px 28px;
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.hype-content {
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 24px;
+}
+
+.hype-pulse {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: hypePulse 0.95s ease-in-out infinite;
+}
+
+.hype-message {
+  margin: 0;
+  font-size: clamp(1.625rem, 5.5vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.22;
+  animation: hypeFadeIn 0.35s ease both;
+}
+
+.hype-progress-track {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  background: rgba(24, 24, 27, 0.08);
+}
+
+.hype-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  animation: hypeProgress 1.9s cubic-bezier(0.25, 0.6, 0.35, 1) forwards;
+}
+
+@keyframes hypeFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hypePulse {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+
+@keyframes hypeProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
