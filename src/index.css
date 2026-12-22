@@ -725,7 +725,7 @@ button:focus-visible {
   width: 100%;
   background: var(--accent);
   transform-origin: left center;
-  animation: hypeProgress 1.9s cubic-bezier(0.25, 0.6, 0.35, 1) forwards;
+  animation: hypeProgress 3s cubic-bezier(0.25, 0.6, 0.35, 1) forwards;
 }
 
 @keyframes hypeFadeIn {

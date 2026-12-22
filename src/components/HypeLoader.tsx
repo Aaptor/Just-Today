@@ -13,8 +13,8 @@ const HYPE_MESSAGES = [
   'Deep breath. Time to knock these out.',
 ];
 
-const TOTAL_DURATION_MS = 1900;
-const CYCLE_INTERVAL_MS = 950;
+const TOTAL_DURATION_MS = 3000;
+const CYCLE_INTERVAL_MS = 1000;
 
 export function HypeLoader({ onDone }: HypeLoaderProps) {
   const startIndex = useMemo(
