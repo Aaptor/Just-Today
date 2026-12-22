@@ -86,6 +86,7 @@ export function App() {
     initial.preferences
   );
   const [workout, setWorkout] = useState<PlannedExercise[]>(initial.workout);
+  const [undoStack, setUndoStack] = useState<PlannedExercise[][]>([]);
   const [doneForToday, setDoneForToday] = useState<boolean>(
     initial.doneForToday
   );
@@ -106,6 +107,20 @@ export function App() {
     });
   }, [sessionSeed, preferences, workout, doneForToday, hasGeneratedPlan]);
 
+  const finishWorkout = (currentWorkout: PlannedExercise[]) => {
+    const completedIds = currentWorkout
+      .filter((item) => item.completed)
+      .map((item) => item.exercise.id);
+    const idsToRecord =
+      completedIds.length > 0
+        ? completedIds
+        : currentWorkout.map((item) => item.exercise.id);
+    const updatedHistory = recordCompletedWorkout(idsToRecord);
+    setHistory(updatedHistory);
+    setDoneForToday(true);
+    setUndoStack([]);
+  };
+
   const handleWizardComplete = (nextPrefs: WorkoutPreferences) => {
     const nextPlan = generateWorkout(
       nextPrefs,
@@ -114,6 +129,7 @@ export function App() {
     );
     setPreferences(nextPrefs);
     setWorkout(nextPlan);
+    setUndoStack([]);
     setDoneForToday(false);
     setHasGeneratedPlan(true);
     setShowWizard(false);
@@ -128,46 +144,54 @@ export function App() {
       new Set([...currentIds, ...history.recentExerciseIds])
     );
     setWorkout(generateWorkout(preferences, nextSeed, avoidIds));
+    setUndoStack([]);
     setDoneForToday(false);
   };
 
-  const handleToggleComplete = (instanceId: string) => {
+  const handleCompleteExercise = (instanceId: string) => {
+    const nextWorkout = workout.map((item) =>
+      item.instanceId === instanceId ? { ...item, completed: true } : item
+    );
+    const remaining = nextWorkout.filter((item) => !item.completed);
+    if (remaining.length === 0) {
+      setWorkout(nextWorkout);
+      finishWorkout(nextWorkout);
+      return;
+    }
+    setUndoStack((prev) => [...prev, workout]);
+    setWorkout(nextWorkout);
+  };
+
+  const handleSwap = (originalIndex: number) => {
     setWorkout((prev) =>
-      prev.map((item) =>
-        item.instanceId === instanceId
-          ? { ...item, completed: !item.completed }
-          : item
+      swapExerciseInWorkout(
+        prev,
+        originalIndex,
+        preferences,
+        history.recentExerciseIds
       )
     );
   };
 
-  const handleSwap = (index: number) => {
-    setWorkout((prev) =>
-      swapExerciseInWorkout(prev, index, preferences, history.recentExerciseIds)
-    );
-  };
-
   const handleRemove = (instanceId: string) => {
+    setUndoStack((prev) => [...prev, workout]);
     setWorkout((prev) => prev.filter((item) => item.instanceId !== instanceId));
   };
 
-  const handleDoneForToday = () => {
-    const completedIds = workout
-      .filter((item) => item.completed)
-      .map((item) => item.exercise.id);
-    const idsToRecord =
-      completedIds.length > 0
-        ? completedIds
-        : workout.map((item) => item.exercise.id);
-    const updatedHistory = recordCompletedWorkout(idsToRecord);
-    setHistory(updatedHistory);
-    setDoneForToday(true);
+  const handleUndo = () => {
+    setUndoStack((prev) => {
+      if (prev.length === 0) return prev;
+      const previousWorkout = prev[prev.length - 1];
+      setWorkout(previousWorkout);
+      return prev.slice(0, -1);
+    });
   };
 
   const handleStartFresh = () => {
     const nextSeed = createSessionSeed();
     saveSessionSeed(nextSeed);
     setSessionSeed(nextSeed);
+    setUndoStack([]);
     setDoneForToday(false);
     setShowWizard(true);
   };
@@ -183,6 +207,10 @@ export function App() {
     );
   }
 
+  const remainingEntries = workout
+    .map((item, originalIndex) => ({ item, originalIndex }))
+    .filter(({ item }) => !item.completed);
+
   const completedCount = workout.filter((w) => w.completed).length;
   const activeLocation = LOCATION_PRESETS[preferences.location];
   const eqSummary =
@@ -195,20 +223,42 @@ export function App() {
       <header className="plan-topbar">
         <div className="plan-topbar-inner">
           <div className="plan-topbar-row">
-            <button
-              type="button"
-              className="plan-summary-btn"
-              onClick={() => setShowWizard(true)}
-              aria-label="Edit workout settings"
-            >
-              <span>{capitalize(preferences.difficulty)}</span>
-              <span className="dot">·</span>
-              <span>{preferences.duration} min</span>
-              <span className="dot">·</span>
-              <span>{activeLocation.label}</span>
-              <span className="dot">·</span>
-              <span>{eqSummary}</span>
-            </button>
+            <div className="plan-topbar-left">
+              {!doneForToday && undoStack.length > 0 && (
+                <button
+                  type="button"
+                  className="undo-btn"
+                  onClick={handleUndo}
+                  aria-label="Undo last action"
+                >
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path
+                      d="M7.5 6.5L4 10L7.5 13.5M4.5 10H12.5A3.5 3.5 0 1 1 12.5 17H10"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  Undo
+                </button>
+              )}
+
+              <button
+                type="button"
+                className="plan-summary-btn"
+                onClick={() => setShowWizard(true)}
+                aria-label="Edit workout settings"
+              >
+                <span>{capitalize(preferences.difficulty)}</span>
+                <span className="dot">·</span>
+                <span>{preferences.duration} min</span>
+                <span className="dot">·</span>
+                <span>{activeLocation.label}</span>
+                <span className="dot">·</span>
+                <span>{eqSummary}</span>
+              </button>
+            </div>
 
             {!doneForToday && (
               <button
@@ -243,7 +293,7 @@ export function App() {
           totalCount={workout.length}
           onStartFresh={handleStartFresh}
         />
-      ) : workout.length === 0 ? (
+      ) : remainingEntries.length === 0 ? (
         <div className="empty-full">
           <div className="empty-band tone-sand">
             <p className="empty-text">No exercises left</p>
@@ -259,14 +309,14 @@ export function App() {
       ) : (
         <>
           <ul className="exercise-band-list" aria-label="Today's exercises">
-            {workout.map((item, idx) => (
+            {remainingEntries.map(({ item, originalIndex }) => (
               <ExerciseCard
                 key={item.instanceId}
                 item={item}
-                tone={BAND_TONES[idx % BAND_TONES.length]}
-                canSwap={canSwapExercise(workout, idx, preferences)}
-                onToggleComplete={() => handleToggleComplete(item.instanceId)}
-                onSwap={() => handleSwap(idx)}
+                tone={BAND_TONES[originalIndex % BAND_TONES.length]}
+                canSwap={canSwapExercise(workout, originalIndex, preferences)}
+                onComplete={() => handleCompleteExercise(item.instanceId)}
+                onSwap={() => handleSwap(originalIndex)}
                 onRemove={() => handleRemove(item.instanceId)}
               />
             ))}
@@ -275,7 +325,7 @@ export function App() {
           <button
             type="button"
             className="wizard-go-bar"
-            onClick={handleDoneForToday}
+            onClick={() => finishWorkout(workout)}
           >
             Done for today
           </button>

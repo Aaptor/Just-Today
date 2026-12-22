@@ -315,6 +315,37 @@ button:focus-visible {
   gap: 12px;
 }
 
+.plan-topbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.undo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  flex-shrink: 0;
+  transition: opacity 0.14s ease;
+}
+
+.undo-btn:hover {
+  opacity: 0.82;
+}
+
+.undo-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
 .plan-summary-btn {
   display: flex;
   flex-wrap: wrap;

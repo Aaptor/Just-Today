@@ -5,7 +5,7 @@ interface ExerciseCardProps {
   item: PlannedExercise;
   tone: string;
   canSwap: boolean;
-  onToggleComplete: () => void;
+  onComplete: () => void;
   onSwap: () => void;
   onRemove: () => void;
 }
@@ -14,50 +14,23 @@ export function ExerciseCard({
   item,
   tone,
   canSwap,
-  onToggleComplete,
+  onComplete,
   onSwap,
   onRemove,
 }: ExerciseCardProps) {
   return (
-    <li
-      className={`exercise-band ${tone} ${item.completed ? 'completed' : ''}`}
-      onClick={onToggleComplete}
-    >
+    <li className={`exercise-band ${tone}`} onClick={onComplete}>
       <div className="exercise-band-inner">
         <button
           type="button"
           className="exercise-band-toggle"
-          aria-pressed={item.completed}
-          aria-label={
-            item.completed
-              ? `Mark ${item.exercise.name} incomplete`
-              : `Mark ${item.exercise.name} complete`
-          }
+          aria-label={`Complete ${item.exercise.name}`}
           onClick={(e) => {
             e.stopPropagation();
-            onToggleComplete();
+            onComplete();
           }}
         >
-          <span
-            className={`check-circle ${item.completed ? 'checked' : ''}`}
-            aria-hidden="true"
-          >
-            {item.completed && (
-              <svg
-                viewBox="0 0 16 16"
-                fill="none"
-                className="check-icon"
-              >
-                <path
-                  d="M3.5 8.5L6.5 11.5L12.5 5"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            )}
-          </span>
+          <span className="check-circle" aria-hidden="true" />
 
           <span className="exercise-info">
             <span className="exercise-name">{item.exercise.name}</span>
