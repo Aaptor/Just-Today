@@ -1,31 +1,31 @@
 :root {
-  --bg: #fcfcfa;
-  --surface: #ffffff;
-  --surface-muted: #f6f5f2;
-  --border: #eceae4;
-  --text: #222226;
-  --text-muted: #767570;
-  --accent: #14b8a6;
-  --accent-hover: #0d9488;
-  --accent-soft: #ecfaf8;
-  --accent-text: #0f766e;
-  --danger-hover: #dc2626;
+  --bg: #ffffff;
+  --surface: rgba(255, 255, 255, 0.8);
+  --surface-muted: rgba(242, 243, 245, 0.75);
+  --border: rgba(210, 214, 220, 0.55);
+  --text: #52555c;
+  --text-muted: #8b8f98;
+  --accent: #2bb5a5;
+  --accent-hover: #219d8f;
+  --accent-soft: rgba(43, 181, 165, 0.12);
+  --accent-text: #2e7d74;
+  --danger-hover: #dc6868;
   --radius-pill: 999px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #181a1e;
-    --surface: #22252a;
-    --surface-muted: #2c3037;
-    --border: #363b44;
-    --text: #f5f5f7;
-    --text-muted: #a9adb5;
-    --accent: #2dd4bf;
-    --accent-hover: #5eead4;
-    --accent-soft: rgba(45, 212, 191, 0.16);
-    --accent-text: #7ef2e2;
-    --danger-hover: #f87171;
+    --bg: #202328;
+    --surface: rgba(42, 46, 52, 0.72);
+    --surface-muted: rgba(58, 63, 71, 0.7);
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #d6dae0;
+    --text-muted: #9ca3af;
+    --accent: #4fd1c1;
+    --accent-hover: #6de0d2;
+    --accent-soft: rgba(79, 209, 193, 0.16);
+    --accent-text: #9ae8de;
+    --danger-hover: #f28b82;
   }
 }
 
@@ -42,10 +42,10 @@ body {
   min-height: 100%;
   background-color: var(--bg);
   background-image:
-    radial-gradient(at 12% 10%, rgba(167, 243, 208, 0.42) 0px, transparent 52%),
-    radial-gradient(at 88% 18%, rgba(186, 230, 253, 0.48) 0px, transparent 50%),
-    radial-gradient(at 82% 86%, rgba(221, 214, 254, 0.44) 0px, transparent 52%),
-    radial-gradient(at 15% 84%, rgba(254, 215, 170, 0.38) 0px, transparent 50%);
+    radial-gradient(at 12% 10%, rgba(167, 243, 208, 0.28) 0px, transparent 52%),
+    radial-gradient(at 88% 18%, rgba(186, 230, 253, 0.32) 0px, transparent 50%),
+    radial-gradient(at 82% 86%, rgba(221, 214, 254, 0.28) 0px, transparent 52%),
+    radial-gradient(at 15% 84%, rgba(254, 215, 170, 0.24) 0px, transparent 50%);
   background-attachment: fixed;
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto,
@@ -84,46 +84,41 @@ button:focus-visible {
   opacity: 0.45;
 }
 
-/* Almost-glassy translucent tile tones (light mode) */
+/* Ultra-light frosted-glass tile tones (light mode) */
 .tone-sage,
 .tone-sand,
 .tone-rose,
 .tone-sky,
 .tone-lavender,
 .tone-peach {
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  color: var(--text);
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
 }
 
 .tone-sage {
-  background: rgba(236, 250, 244, 0.62);
-  color: #1b3d30;
+  background: rgba(244, 252, 248, 0.72);
 }
 
 .tone-sand {
-  background: rgba(253, 248, 236, 0.64);
-  color: #49361d;
+  background: rgba(254, 251, 244, 0.74);
 }
 
 .tone-rose {
-  background: rgba(253, 240, 239, 0.62);
-  color: #4f2825;
+  background: rgba(254, 246, 246, 0.72);
 }
 
 .tone-sky {
-  background: rgba(235, 246, 254, 0.62);
-  color: #1b3850;
+  background: rgba(243, 249, 255, 0.72);
 }
 
 .tone-lavender {
-  background: rgba(244, 240, 253, 0.62);
-  color: #362850;
+  background: rgba(248, 246, 254, 0.72);
 }
 
 .tone-peach {
-  background: rgba(254, 243, 234, 0.62);
-  color: #4c301c;
+  background: rgba(254, 248, 242, 0.72);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -133,37 +128,32 @@ button:focus-visible {
   .tone-sky,
   .tone-lavender,
   .tone-peach {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    color: var(--text);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
   }
 
   .tone-sage {
-    background: rgba(45, 76, 66, 0.44);
-    color: #e6f8f0;
+    background: rgba(58, 90, 80, 0.42);
   }
 
   .tone-sand {
-    background: rgba(74, 65, 48, 0.44);
-    color: #faf0dc;
+    background: rgba(88, 79, 62, 0.42);
   }
 
   .tone-rose {
-    background: rgba(78, 54, 52, 0.44);
-    color: #fae5e3;
+    background: rgba(92, 68, 66, 0.42);
   }
 
   .tone-sky {
-    background: rgba(44, 66, 86, 0.44);
-    color: #e4f2fc;
+    background: rgba(56, 80, 102, 0.42);
   }
 
   .tone-lavender {
-    background: rgba(62, 54, 82, 0.44);
-    color: #f0ebfc;
+    background: rgba(76, 68, 98, 0.42);
   }
 
   .tone-peach {
-    background: rgba(78, 60, 48, 0.44);
-    color: #fbece0;
+    background: rgba(92, 74, 62, 0.42);
   }
 }
 
@@ -300,10 +290,10 @@ button:focus-visible {
   min-height: 74px;
   flex-shrink: 0;
   width: 100%;
-  background: rgba(20, 184, 166, 0.84);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  background: rgba(43, 181, 165, 0.68);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
   color: #ffffff;
   font-size: 1.1875rem;
   font-weight: 700;
@@ -313,7 +303,7 @@ button:focus-visible {
 }
 
 .wizard-go-bar:hover {
-  background: rgba(13, 148, 136, 0.92);
+  background: rgba(33, 157, 143, 0.78);
 }
 
 @media (prefers-color-scheme: dark) {
