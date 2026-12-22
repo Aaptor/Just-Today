@@ -1,0 +1,162 @@
+import { createSessionSeed } from './generator';
+import type {
+  SavedDayState,
+  WorkoutHistory,
+  WorkoutPreferences,
+} from '../types';
+
+const PREFS_KEY = 'daily_workout_prefs_v1';
+const DAY_STATE_KEY = 'daily_workout_day_v2';
+const HISTORY_KEY = 'daily_workout_history_v2';
+const SESSION_SEED_KEY = 'daily_workout_session_seed_v1';
+
+export const DEFAULT_PREFERENCES: WorkoutPreferences = {
+  difficulty: 'medium',
+  duration: 20,
+  location: 'home',
+  equipment: ['bodyweight'],
+};
+
+export function formatDateKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function getTodayDateKey(): string {
+  return formatDateKey(new Date());
+}
+
+/**
+ * Returns a stable seed for the current browser session.
+ * A brand-new session gets a fresh seed automatically.
+ */
+export function getOrCreateSessionSeed(): number {
+  try {
+    const existing = sessionStorage.getItem(SESSION_SEED_KEY);
+    if (existing) {
+      const parsed = Number(existing);
+      if (Number.isFinite(parsed)) return parsed;
+    }
+    const fresh = createSessionSeed();
+    sessionStorage.setItem(SESSION_SEED_KEY, String(fresh));
+    return fresh;
+  } catch {
+    return createSessionSeed();
+  }
+}
+
+export function saveSessionSeed(seed: number): void {
+  try {
+    sessionStorage.setItem(SESSION_SEED_KEY, String(seed));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function loadPreferences(): WorkoutPreferences {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    if (!raw) return DEFAULT_PREFERENCES;
+    const parsed = JSON.parse(raw) as Partial<WorkoutPreferences>;
+    return {
+      difficulty: parsed.difficulty ?? DEFAULT_PREFERENCES.difficulty,
+      duration: parsed.duration ?? DEFAULT_PREFERENCES.duration,
+      location: parsed.location ?? DEFAULT_PREFERENCES.location,
+      equipment:
+        Array.isArray(parsed.equipment) && parsed.equipment.length > 0
+          ? parsed.equipment
+          : DEFAULT_PREFERENCES.equipment,
+    };
+  } catch {
+    return DEFAULT_PREFERENCES;
+  }
+}
+
+export function savePreferences(prefs: WorkoutPreferences): void {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  } catch {
+    // Ignore storage quota or private browsing errors
+  }
+}
+
+export function loadTodayState(): SavedDayState | null {
+  try {
+    const raw = localStorage.getItem(DAY_STATE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SavedDayState;
+    if (parsed.dateKey !== getTodayDateKey()) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function saveTodayState(state: SavedDayState): void {
+  try {
+    localStorage.setItem(DAY_STATE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function loadHistory(): WorkoutHistory {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    if (!raw) {
+      return {
+        recentExerciseIds: [],
+        lastCompletedDate: null,
+        completedDates: [],
+        totalWorkouts: 0,
+      };
+    }
+    const parsed = JSON.parse(raw) as Partial<WorkoutHistory>;
+    return {
+      recentExerciseIds: Array.isArray(parsed.recentExerciseIds)
+        ? parsed.recentExerciseIds
+        : [],
+      lastCompletedDate: parsed.lastCompletedDate ?? null,
+      completedDates: Array.isArray(parsed.completedDates)
+        ? parsed.completedDates
+        : [],
+      totalWorkouts:
+        typeof parsed.totalWorkouts === 'number' ? parsed.totalWorkouts : 0,
+    };
+  } catch {
+    return {
+      recentExerciseIds: [],
+      lastCompletedDate: null,
+      completedDates: [],
+      totalWorkouts: 0,
+    };
+  }
+}
+
+export function recordCompletedWorkout(exerciseIds: string[]): WorkoutHistory {
+  const prev = loadHistory();
+  const today = getTodayDateKey();
+  const mergedIds = Array.from(
+    new Set([...exerciseIds, ...prev.recentExerciseIds])
+  ).slice(0, 12);
+  const completedDates = prev.completedDates.includes(today)
+    ? prev.completedDates
+    : [...prev.completedDates, today];
+
+  const next: WorkoutHistory = {
+    recentExerciseIds: mergedIds,
+    lastCompletedDate: today,
+    completedDates,
+    totalWorkouts: prev.totalWorkouts + 1,
+  };
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage errors
+  }
+  return next;
+}

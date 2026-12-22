@@ -1,0 +1,289 @@
+import { EXERCISES } from '../data/exercises';
+import type {
+  Difficulty,
+  DurationMinutes,
+  Equipment,
+  Exercise,
+  LocationPreset,
+  MovementPattern,
+  PlannedExercise,
+  WorkoutPreferences,
+} from '../types';
+
+export const LOCATION_PRESETS: Record<
+  LocationPreset,
+  {
+    label: string;
+    hint: string;
+    defaultEquipment: Equipment[];
+    quietOnly: boolean;
+    compactSpace: boolean;
+  }
+> = {
+  home: {
+    label: 'Home',
+    hint: 'Living room or bedroom',
+    defaultEquipment: ['bodyweight'],
+    quietOnly: false,
+    compactSpace: false,
+  },
+  quiet: {
+    label: 'Quiet / Small Space',
+    hint: 'No jumping, tiny footprint',
+    defaultEquipment: ['bodyweight'],
+    quietOnly: true,
+    compactSpace: true,
+  },
+  gym: {
+    label: 'Gym',
+    hint: 'Machines, weights & cables',
+    defaultEquipment: ['bodyweight', 'dumbbells', 'pullup-bar', 'full-gym'],
+    quietOnly: false,
+    compactSpace: false,
+  },
+  outdoors: {
+    label: 'Outdoors',
+    hint: 'Park, yard, or open space',
+    defaultEquipment: ['bodyweight', 'pullup-bar'],
+    quietOnly: false,
+    compactSpace: false,
+  },
+};
+
+export const PATTERN_LABELS: Record<MovementPattern, string> = {
+  push: 'Push',
+  pull: 'Pull',
+  squat: 'Legs',
+  hinge: 'Glutes & Back',
+  core: 'Core',
+  conditioning: 'Full Body',
+};
+
+const DURATION_SLOTS: Record<DurationMinutes, MovementPattern[]> = {
+  10: ['squat', 'push', 'hinge', 'pull'],
+  20: ['squat', 'push', 'hinge', 'pull', 'core'],
+  30: ['squat', 'push', 'hinge', 'pull', 'core', 'conditioning'],
+  45: ['squat', 'push', 'hinge', 'pull', 'squat', 'push', 'core', 'conditioning'],
+};
+
+/** Deterministic FNV-1a 32-bit string hash */
+function hashString(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/** Deterministic Mulberry32 PRNG returning [0, 1) */
+function createSeededRng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function createSessionSeed(): number {
+  return Math.floor(Math.random() * 1_000_000_000);
+}
+
+export function getPreferencesKey(prefs: WorkoutPreferences): string {
+  const sortedEq = [...prefs.equipment].sort().join(',');
+  return `${prefs.difficulty}|${prefs.duration}|${prefs.location}|${sortedEq}`;
+}
+
+function getSets(duration: DurationMinutes, difficulty: Difficulty): number {
+  if (duration === 10) return difficulty === 'hard' ? 3 : 2;
+  if (duration === 20) return difficulty === 'easy' ? 2 : 3;
+  if (duration === 30) return 3;
+  return difficulty === 'easy' ? 3 : 4;
+}
+
+function getTargetLabel(exercise: Exercise, difficulty: Difficulty): string {
+  if (exercise.prescriptionType === 'seconds') {
+    const secs =
+      difficulty === 'easy' ? 25 : difficulty === 'medium' ? 35 : 45;
+    return `${secs} sec`;
+  }
+  if (exercise.prescriptionType === 'per-side') {
+    const reps =
+      difficulty === 'easy' ? 8 : difficulty === 'medium' ? 10 : 12;
+    return `${reps} / side`;
+  }
+  const reps =
+    difficulty === 'easy' ? 10 : difficulty === 'medium' ? 12 : 15;
+  return `${reps} reps`;
+}
+
+export function getEligibleExercises(
+  pattern: MovementPattern,
+  prefs: WorkoutPreferences,
+  excludeIds: Set<string> = new Set()
+): Exercise[] {
+  const preset = LOCATION_PRESETS[prefs.location];
+  const allowedEquipment = new Set<Equipment>(
+    prefs.equipment.length > 0 ? prefs.equipment : ['bodyweight']
+  );
+
+  const matchesConstraints = (ex: Exercise, strictDifficulty: boolean) => {
+    if (ex.pattern !== pattern) return false;
+    if (excludeIds.has(ex.id)) return false;
+    if (!allowedEquipment.has(ex.equipment)) return false;
+    if (preset.quietOnly && ex.noisy) return false;
+    if (preset.compactSpace && ex.needsSpace) return false;
+    if (strictDifficulty && !ex.difficulties.includes(prefs.difficulty)) {
+      return false;
+    }
+    return true;
+  };
+
+  let pool = EXERCISES.filter((ex) => matchesConstraints(ex, true));
+
+  if (pool.length === 0) {
+    pool = EXERCISES.filter((ex) => matchesConstraints(ex, false));
+  }
+
+  if (pool.length === 0) {
+    pool = EXERCISES.filter((ex) => {
+      if (ex.pattern !== pattern) return false;
+      if (excludeIds.has(ex.id)) return false;
+      if (ex.equipment !== 'bodyweight') return false;
+      if (preset.quietOnly && ex.noisy) return false;
+      if (preset.compactSpace && ex.needsSpace) return false;
+      return true;
+    });
+  }
+
+  return pool;
+}
+
+function pickWeightedExercise(
+  candidates: Exercise[],
+  prefs: WorkoutPreferences,
+  recentIds: Set<string>,
+  rand: () => number
+): Exercise {
+  const hasGearBeyondBodyweight = prefs.equipment.some(
+    (eq) => eq !== 'bodyweight'
+  );
+
+  const scored = candidates.map((ex) => {
+    let weight = 10;
+    if (recentIds.has(ex.id)) {
+      weight *= 0.2;
+    }
+    if (hasGearBeyondBodyweight && ex.equipment !== 'bodyweight') {
+      weight *= 2.4;
+    }
+    if (ex.difficulties.includes(prefs.difficulty)) {
+      weight *= 1.3;
+    }
+    return { ex, weight };
+  });
+
+  const totalWeight = scored.reduce((sum, item) => sum + item.weight, 0);
+  let r = rand() * totalWeight;
+  for (const item of scored) {
+    r -= item.weight;
+    if (r <= 0) return item.ex;
+  }
+  return scored[scored.length - 1].ex;
+}
+
+/**
+ * Generates a full-body workout deterministically for a given (sessionSeed, prefs).
+ * Switching settings back and forth within the same session returns the exact same plan
+ * for each setting combination; only Shuffle or a new session changes the seed.
+ */
+export function generateWorkout(
+  prefs: WorkoutPreferences,
+  sessionSeed: number,
+  recentExerciseIds: string[] = []
+): PlannedExercise[] {
+  const slots = DURATION_SLOTS[prefs.duration];
+  const usedIds = new Set<string>();
+  const recentSet = new Set<string>(recentExerciseIds);
+  const sets = getSets(prefs.duration, prefs.difficulty);
+
+  const combinedSeed = hashString(`${sessionSeed}::${getPreferencesKey(prefs)}`);
+  const rand = createSeededRng(combinedSeed);
+
+  const plan: PlannedExercise[] = [];
+
+  for (let i = 0; i < slots.length; i++) {
+    const pattern = slots[i];
+    const candidates = getEligibleExercises(pattern, prefs, usedIds);
+    if (candidates.length === 0) continue;
+
+    const chosen = pickWeightedExercise(candidates, prefs, recentSet, rand);
+    usedIds.add(chosen.id);
+
+    plan.push({
+      instanceId: `${sessionSeed}-${i}-${chosen.id}`,
+      exercise: chosen,
+      sets,
+      targetLabel: getTargetLabel(chosen, prefs.difficulty),
+      completed: false,
+    });
+  }
+
+  return plan;
+}
+
+export function canSwapExercise(
+  workout: PlannedExercise[],
+  index: number,
+  prefs: WorkoutPreferences
+): boolean {
+  const current = workout[index];
+  if (!current) return false;
+  const usedIds = new Set(workout.map((item) => item.exercise.id));
+  const candidates = getEligibleExercises(
+    current.exercise.pattern,
+    prefs,
+    usedIds
+  );
+  return candidates.length > 0;
+}
+
+export function swapExerciseInWorkout(
+  workout: PlannedExercise[],
+  index: number,
+  prefs: WorkoutPreferences,
+  recentExerciseIds: string[] = []
+): PlannedExercise[] {
+  const current = workout[index];
+  if (!current) return workout;
+
+  const usedIds = new Set(workout.map((item) => item.exercise.id));
+  const candidates = getEligibleExercises(
+    current.exercise.pattern,
+    prefs,
+    usedIds
+  );
+
+  if (candidates.length === 0) return workout;
+
+  const replacement = pickWeightedExercise(
+    candidates,
+    prefs,
+    new Set(recentExerciseIds),
+    Math.random
+  );
+  const sets = getSets(prefs.duration, prefs.difficulty);
+
+  const next = [...workout];
+  next[index] = {
+    instanceId: `swap-${Date.now()}-${replacement.id}`,
+    exercise: replacement,
+    sets,
+    targetLabel: getTargetLabel(replacement, prefs.difficulty),
+    completed: false,
+  };
+  return next;
+}
