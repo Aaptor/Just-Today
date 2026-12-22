@@ -1,26 +1,26 @@
 :root {
-  --bg: #ffffff;
+  --bg: #f4f5f6;
   --surface: rgba(255, 255, 255, 0.8);
-  --surface-muted: rgba(242, 243, 245, 0.75);
-  --border: rgba(210, 214, 220, 0.55);
-  --text: #686d76;
-  --text-muted: #9398a2;
+  --surface-muted: rgba(235, 237, 240, 0.8);
+  --border: rgba(200, 204, 210, 0.55);
+  --text: #3d4148;
+  --text-muted: #6c717a;
   --accent: #2bb5a5;
   --accent-hover: #219d8f;
   --accent-soft: rgba(43, 181, 165, 0.12);
-  --accent-text: #3a857c;
-  --danger-hover: #dc6868;
+  --accent-text: #27736b;
+  --danger-hover: #d44d4d;
   --radius-pill: 999px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #202328;
+    --bg: #1b1d21;
     --surface: rgba(42, 46, 52, 0.72);
     --surface-muted: rgba(58, 63, 71, 0.7);
     --border: rgba(255, 255, 255, 0.12);
-    --text: #b8bec8;
-    --text-muted: #8a919e;
+    --text: #cfd4dc;
+    --text-muted: #939aa6;
     --accent: #4fd1c1;
     --accent-hover: #6de0d2;
     --accent-soft: rgba(79, 209, 193, 0.16);
@@ -41,28 +41,11 @@ body {
   padding: 0;
   min-height: 100%;
   background-color: var(--bg);
-  background-image:
-    radial-gradient(at 12% 10%, rgba(167, 243, 208, 0.28) 0px, transparent 52%),
-    radial-gradient(at 88% 18%, rgba(186, 230, 253, 0.32) 0px, transparent 50%),
-    radial-gradient(at 82% 86%, rgba(221, 214, 254, 0.28) 0px, transparent 52%),
-    radial-gradient(at 15% 84%, rgba(254, 215, 170, 0.24) 0px, transparent 50%);
-  background-attachment: fixed;
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto,
     sans-serif;
   -webkit-font-smoothing: antialiased;
   line-height: 1.45;
-}
-
-@media (prefers-color-scheme: dark) {
-  html,
-  body {
-    background-image:
-      radial-gradient(at 12% 10%, rgba(45, 212, 191, 0.22) 0px, transparent 54%),
-      radial-gradient(at 88% 18%, rgba(96, 165, 250, 0.22) 0px, transparent 52%),
-      radial-gradient(at 82% 86%, rgba(167, 139, 250, 0.22) 0px, transparent 54%),
-      radial-gradient(at 15% 84%, rgba(251, 146, 60, 0.16) 0px, transparent 52%);
-  }
 }
 
 button {
