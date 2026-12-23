@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { playBack, playStepSelect } from '../lib/sound';
 import type { AvatarConfig } from '../types';
-import { CliveIllustration } from './CliveIllustration';
+import { MascotAvatar } from './MascotAvatar';
 
 interface AboutScreenProps {
   avatarConfig: AvatarConfig;
@@ -81,16 +81,14 @@ export function AboutScreen({
 
       <main className="about-main">
         <section className="about-card about-hero-card tile-enter">
-          <div className="about-dossier-frame" aria-hidden="true">
-            <CliveIllustration
-              variant="dossier"
-              config={avatarConfig}
-              mood="smug"
-            />
-          </div>
-          <div className="about-hero-heading">
-            <span className="about-kicker">// A WORD FROM CLIVE</span>
-            <h1 className="about-title">ONE PLAN. TODAY ONLY.</h1>
+          <div className="about-hero-row">
+            <div className="about-mascot" aria-hidden="true">
+              <MascotAvatar config={avatarConfig} mood="smug" />
+            </div>
+            <div>
+              <span className="about-kicker">// A WORD FROM CLIVE</span>
+              <h1 className="about-title">ONE PLAN. TODAY ONLY.</h1>
+            </div>
           </div>
           <p className="about-copy">
             <strong>Just Today</strong> strips away 12-week spreadsheets,

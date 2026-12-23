@@ -10,7 +10,6 @@ import type {
 } from '../types';
 import { ActivityHeatmap } from './ActivityHeatmap';
 import { BackgroundDoodles } from './BackgroundDoodles';
-import { CliveIllustration } from './CliveIllustration';
 import { MascotAvatar } from './MascotAvatar';
 
 interface StartScreenProps {
@@ -135,9 +134,8 @@ export function StartScreen({
       {/* Artsy diagonal poster slashes & mascot doing random workout stuff */}
       <BackgroundDoodles variant="menu" />
       <div className="start-backdrop" aria-hidden="true">
-        <div className="start-ghost-mascot is-illustrated">
-          <CliveIllustration
-            variant="backdrop"
+        <div className="start-ghost-mascot">
+          <MascotAvatar
             config={avatarConfig}
             mood={doneForToday ? 'furious' : 'smug'}
           />

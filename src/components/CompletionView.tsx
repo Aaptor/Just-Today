@@ -3,7 +3,7 @@ import { pickQuip } from '../lib/quips';
 import { countAffordableNewItems } from '../lib/shop';
 import type { AvatarConfig, OwnedAvatarItems, WorkoutMode } from '../types';
 import { BackgroundDoodles } from './BackgroundDoodles';
-import { CliveIllustration } from './CliveIllustration';
+import { MascotAvatar } from './MascotAvatar';
 
 interface CompletionViewProps {
   earnedPoints: number;
@@ -89,9 +89,8 @@ export function CompletionView({
         <span className="hype-corner bl" aria-hidden="true" />
         <span className="hype-corner br" aria-hidden="true" />
 
-        <div className="victory-mascot is-illustrated" aria-hidden="true">
-          <CliveIllustration
-            variant="verdict"
+        <div className="victory-mascot" aria-hidden="true">
+          <MascotAvatar
             config={avatarConfig}
             mood={isZero ? 'disappointed' : 'smug'}
           />

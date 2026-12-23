@@ -1,5 +1,5 @@
 import type { AvatarConfig } from '../types';
-import { CliveIllustration } from './CliveIllustration';
+import { MascotAvatar } from './MascotAvatar';
 
 interface CliveInterruptModalProps {
   avatarConfig: AvatarConfig;
@@ -36,12 +36,8 @@ export function CliveInterruptModal({
           <span className="interrupt-badge">+1 EXTRA SET</span>
         </div>
 
-        <div className="interrupt-mascot is-illustrated" aria-hidden="true">
-          <CliveIllustration
-            variant="interrupt"
-            config={avatarConfig}
-            mood="smug"
-          />
+        <div className="interrupt-mascot" aria-hidden="true">
+          <MascotAvatar config={avatarConfig} mood="smug" />
         </div>
 
         <p className="interrupt-quote">“{line}”</p>

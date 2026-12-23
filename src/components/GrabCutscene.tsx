@@ -15,8 +15,7 @@ import {
   playReluctantLift,
 } from '../lib/sound';
 import type { AvatarConfig } from '../types';
-import { CliveIllustration } from './CliveIllustration';
-import { AVATAR_COLOR_HEX } from './MascotAvatar';
+import { AVATAR_COLOR_HEX, MascotAvatar } from './MascotAvatar';
 
 interface GrabCutsceneProps {
   avatarConfig: AvatarConfig;
@@ -281,9 +280,8 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
         )}
 
         <div className="grab-mascot-wrap">
-          <div className="grab-mascot-actor is-illustrated">
-            <CliveIllustration
-              variant="bust"
+          <div className="grab-mascot-actor">
+            <MascotAvatar
               config={avatarConfig}
               mood={mascotMood}
               className="grab-mascot-svg"
