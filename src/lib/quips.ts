@@ -11,12 +11,14 @@ const QUIPS: Record<QuipTrigger, string[]> = {
     'Alright, get your kit on and stop pissing about. You’re lucky to have 1998 county-trial pedigree in your corner.',
     'Not cold out, mate — you’ve just got the circulation of a wet crisp. Look at me, shorts in November.',
     'Would’ve gone semi-pro if my hamstring hadn’t gone in ’98. Now press Start before I shove the bleep test up your arse.',
-    'Everyone’s banging on about “wellness” and oat-milk bollocks these days. Back in my day we ran through dog shit and said thank you.',
+    'Everyone’s banging on about “wellness” and oat-milk bollocks these days. Bloody liberals ruined proper PE — back in my day we ran through dog shit and said thank you.',
     'I’d demonstrate the whole session myself, obviously, but I’m resting my rotator cuff and I’m not sweating through my good polo for you.',
     'No excuses, no bullshit notes from your mum. Whistle’s ready whenever you grow a pair, champ.',
     'Look alive. Forget your kit today and you’re doing burpees in the crusty lost-property plimsolls that smell like a dead badger.',
-    'Country went completely soft the day they started handing out participation medals. Hit Start, you absolute melt.',
-    'Staffroom lads ask how I keep this godlike physique at forty-five. Pure genetics, four sugars in my tea, and zero give-a-shit.',
+    'Country went completely soft the day those bloody leftists banned British Bulldog and started handing out participation ribbons. Hit Start, you melt.',
+    'Bloody liberals on the school board tried to replace cross-country with “mindful stretching”. Over my dead body — get your kit on.',
+    'Half the leftists in the staffroom couldn’t do three press-ups without crying to HR. Press Start and prove you’ve got a backbone.',
+    'Staffroom lads ask how I keep this godlike physique at forty-five. Pure genetics, four sugars in my tea, and zero liberal nonsense.',
   ],
   clear: [
     'Not terrible, champ. Looked like you were about to shit a lung on the last two, mind — spotted it instantly.',
@@ -27,21 +29,23 @@ const QUIPS: Record<QuipTrigger, string[]> = {
     'Fair play, nearly looked like an actual human athlete for two seconds. Don’t let it go to your head.',
     'Acceptable. Still piss-poor compared to my Level 11.2 bleep test, obviously, which I did hungover.',
     'Better. See what happens when you stop faffing about and listen to a man who knows his shit?',
+    'Proper graft, that — none of this soft liberal “listen to your body” bollocks. Keep moving.',
   ],
   remove: [
     'Bottling that one? What a load of bollocks. Got a sick note from your mum too, have you?',
     'Funny how nobody ever bins the easy crap. Never ducked a drill in my life, personally — built different.',
     'Crossed it off my clipboard, you absolute lightweight. Don’t whine to me when you collapse at Level 3 on the bleep test.',
-    'Too hard? Bloody hell. Health and safety gone mad — never had this pathetic whining in the nineties.',
-    'Taking the soft arse option. Classic bottom-set, sits-on-the-bench-picking-grass mentality.',
+    'Too hard? Bloody hell. Soft leftists and their health-and-safety bollocks ruined this country — never had this pathetic whining in the nineties.',
+    'Taking the soft arse option. Classic liberal sit-on-the-bench-picking-grass mentality.',
     'Fine, bin it. Just know I’m standing here in shorts judging every single life choice that led you here.',
+    'Binning a proper compound drill? What next, non-contact rugby and oat milk at half-time? Bloody liberals.',
   ],
   swap: [
     'Swapping drills already? Stop pissing about and lift something heavy, sunshine.',
     'Picking and choosing now, are we? Back in ’98 you did what the gaffer shouted or you got a Mitre football kicked at your arse.',
     'Hunting for something cushy? I can smell kit-forgetting bullshit from forty yards, mate.',
-    'Everyone wants a “personalised” little routine now. Sod off — do what’s on the bloody board.',
-    'Keep shuffling, champ. I’m sure there’s a nice gentle sit-down in there somewhere for your delicate little legs.',
+    'Everyone wants a “personalised” little safe-space routine now. Bloody leftists — sod off and do what’s on the board.',
+    'Keep shuffling, champ. I’m sure the liberals down at the council have a nice gentle sit-down yoga class for your delicate little legs.',
   ],
   undo: [
     'Oi! Caught you tapping early, you sneaky little chancer. Nothing gets past the Head of PE.',
@@ -49,6 +53,7 @@ const QUIPS: Record<QuipTrigger, string[]> = {
     'Classic half-arsed shortcut merchant. Good job I’ve got eyes like a hawk and trust nobody.',
     'Knew you hadn’t done those reps. Stop bullshitting yourself and get back down there.',
     'Right, try again properly or it’s twenty minutes of cross-country in sideways pissing rain.',
+    'Trying to bend the rules like a bloody leftist on the PTA? Back on the line, sunshine.',
   ],
   victory: [
     'Whistle’s blown — full time. Obviously you’ve got my god-tier PE coaching to thank for dragging your arse across the line.',
@@ -58,6 +63,7 @@ const QUIPS: Record<QuipTrigger, string[]> = {
     'Decent effort for the bottom set. Go drink some lukewarm tap water from the rusty drinking fountain, you’ve earned it.',
     'Properly done. Half the schools in this county would sell a kidney for my touchline presence.',
     'Full marks for not bottling it, sunshine. Same again tomorrow — and wash your bloody kit.',
+    'See? Proper old-fashioned graft beats all that liberal wellness rubbish every single time. Still took ninety percent of my coaching, mind.',
   ],
 };
 
@@ -115,7 +121,7 @@ const GRAB_SCRIPTS: GrabCutsceneScript[] = [
     sting: 'hang on a second.',
     stamp: 'COUNTY TRIALS ’98',
     setup:
-      'Clive here. Shorts in November, whistle on the lanyard, zero patience for soft modern bullshit.',
+      'Clive here. Shorts in November, whistle on the lanyard, zero patience for soft liberal bullshit.',
     punchline:
       'Don’t tell me you’re tired before we’ve even started — you’re built like an unbaked sausage roll. Proper reps or laps of the astroturf.',
     dropOff: '*sigh* ...line up. on my bloody whistle.',
@@ -133,7 +139,7 @@ const GRAB_SCRIPTS: GrabCutsceneScript[] = [
     sting: 'excuse me, mate.',
     stamp: 'NATURAL ATHLETE',
     setup:
-      'Clive. People always say I’ve still got the physique of a semi-pro centre-half. Pure genetics — none of this oat-milk nonsense.',
+      'Clive. People always say I’ve still got the physique of a semi-pro centre-half. Pure genetics — none of this leftist oat-milk nonsense.',
     punchline:
       'Obviously I don’t expect a specimen like you to get anywhere near my level today. Just try not to pull a muscle tying your shoelaces.',
     dropOff: '*sigh* ...down you go. chop-chop.',
@@ -160,7 +166,8 @@ const INTERRUPT_LINES: string[] = [
   'Tapped complete awfully bloody fast there, didn’t we, mate? Pure bollocks. +1 extra set on the clipboard.',
   'Saw your knees wobble like a shitting dog on that final rep. Nothing escapes the Head of PE. +1 set — do it properly.',
   'Nice try, lad, we don’t stop just because your legs feel mildly spicy. +1 extra set. No notes from your mum.',
-  'No participation trophies in my sports hall, sunshine. +1 extra set — proper old-fashioned graft.',
+  'No liberal participation trophies in my sports hall, sunshine. +1 extra set — proper old-fashioned graft.',
+  'What is this, a soft leftist protest? You don’t just knock off early because your legs ache. +1 extra set, now.',
 ];
 
 export function pickInterruptLine(): string {

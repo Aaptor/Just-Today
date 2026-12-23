@@ -57,7 +57,7 @@ const INITIAL_REACTION =
 
 const POKE_LINES_UNFAZED = [
   'Is that supposed to bother me? I survived ’98 county rugby trials, mate.',
-  'Tickles, sunshine. Weak wrists as usual.',
+  'Tickles, sunshine. Soft liberal wrists as usual.',
   'Go on then, wear your finger out. Doesn’t faze a seasoned professional.',
   'Pathetic little prod, that. Put half that energy into your press-ups.',
 ];
@@ -65,24 +65,24 @@ const POKE_LINES_UNFAZED = [
 const POKE_LINES_MILD = [
   'Oi! Watch the face, sunshine — do I look like a bloody iPad?',
   'Keep your greasy sausage fingers off the merchandise, lad.',
+  'Bloody leftists think they can just touch anything they like with zero consequences. Hands off!',
   'Touch my comb-over again and you’re doing bleep tests in the rain.',
-  'Personal space, mate. Even my ex-wife had better manners than that.',
   'Stop prodding me like a supermarket avocado, you absolute melt.',
 ];
 
 const POKE_LINES_HEATED = [
   'Keep jabbing my forehead and I’ll have you doing bear crawls through dog shit on the rugby pitch.',
-  'Oi, dickhead — one more poke and you’re doing burpees till your eyeballs pop.',
+  'Oi, dickhead — is this some liberal protest? One more poke and you’re doing burpees till your eyeballs pop.',
   'Pack it in! I’m a ’98 county-trial athlete, not a bloody stress ball.',
   'You’ve got a lot of nerve poking a man who still benches more than your dad.',
-  'Finger off my noggin right now before I confiscate your trainers and make you train barefoot.',
+  'Bloody soft leftists ruined respect for authority! Finger off my noggin right now!',
 ];
 
 const POKE_LINES_MELTDOWN = [
   'STOP FINGER-BLASTING MY FACE! I AM THE ACTING HEAD OF PE, NOT A BLOODY TAMAGOTCHI!',
-  'RIGHT, THAT’S IT — TEN LAPS OF THE ASTRO IN YOUR PANTS! NO NOTES FROM MUM!',
+  'RIGHT, THAT’S IT — TEN LAPS OF THE ASTRO IN YOUR PANTS! NO LIBERAL NOTES FROM MUM!',
   'KEEP POKING ME AND I’LL SHOVE THIS WHISTLE SO FAR UP YOUR ARSE YOU’LL PLAY THE NATIONAL ANTHEM WHEN YOU FART!',
-  'OI! GET YOUR FILTHY HANDS OFF ME BEFORE I LOSE MY BLOODY RAG AND CALL OFSTED ON YOUR BLOODLINE!',
+  'BLOODY LEFTISTS HAVE DESTROYED THIS COUNTRY — CAN’T EVEN STAND IN MY OWN WARDROBE WITHOUT GETTING PRODDED BY A MELT!',
   'MY BLOOD PRESSURE IS THROUGH THE CEILING, YOU LITTLE WEAPON — TOUCH ME AGAIN AND SEE WHAT HAPPENS!',
 ];
 
