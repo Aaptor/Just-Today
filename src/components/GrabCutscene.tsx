@@ -299,7 +299,7 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
               >
                 <path
                   d="M10 6V48M22 2V58M34 10V52M46 6V42"
-                  stroke="#7AA2F7"
+                  stroke="#A1A1AA"
                   strokeWidth="3.2"
                   strokeLinecap="square"
                   opacity="0.78"

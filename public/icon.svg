@@ -1,24 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <polygon points="12,0 52,0 64,12 64,52 52,64 12,64 0,52 0,12" fill="#0B0D12" />
-  <polygon
-    points="13,4 51,4 60,13 60,51 51,60 13,60 4,51 4,13"
-    stroke="#C8FF2E"
-    stroke-width="3.2"
-    stroke-linejoin="miter"
-  />
-  <path
-    d="M14 21L29 27.5M50 21L35 27.5"
-    stroke="#C8FF2E"
-    stroke-width="4.5"
-    stroke-linecap="square"
-  />
-  <rect x="19" y="29.5" width="6.5" height="6.5" fill="#C8FF2E" />
-  <rect x="38.5" y="29.5" width="6.5" height="6.5" fill="#C8FF2E" />
-  <path
-    d="M19 46.5L27 42L35 45L45 41"
-    stroke="#C8FF2E"
-    stroke-width="4.2"
-    stroke-linecap="square"
-    stroke-linejoin="miter"
-  />
+  <defs>
+    <filter id="c" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0.89 0 0 0 0.047  0 0.89 0 0 0.047  0 0 0.90 0 0.051  0 0 0 1 0" result="d"/>
+      <feComposite in="d" in2="SourceAlpha" operator="in"/>
+    </filter>
+  </defs>
+  <rect width="64" height="64" fill="#0C0C0D"/>
+  <rect x="2" y="2" width="60" height="60" stroke="#E62B3F" stroke-width="3"/>
+  <image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACGUlEQVR42u1a224EIQgdJv3/X6Yv3a2ZIopyFLucFzNZs8r9IteVSCQSiUQi8aGgDWdypDvdC4nmknhmFtfnvpM14A8RzHwRUUms+L1SG1AHsESs+XK/zKDjGPCUeCnZ5/fDBCRNgN2X0MRLBJZM0fZJ+73vTCjiNSKk1WgWFJEBrKnyjC9AMoHQkne3WWdzIO+Qt4oJXve/nWNfzXsjiA/jA1gLZwuYQCekwmE14PbI+FZJHnEOISo7BDOkpCmkCaA0waO2WOIEvZgg1Q4IDfiKJKmag0NIHmYCjfreRDwzv/8LlV/A8oDWhS0FU+Q8gDXVfEmwg4j3d0l0afPPtWAi79IAliTecFjV/oAlulT6CbRcA16H9xIvSbbWJNXMpKYR2zSgVvO3GqA9DrTXV2zRgN5Lajav7Zc0pfX78lTY0tOblbySFtPWWmCmx2dNdirdZdqWCFkkN9tMqYTIrXkAlQ6wlwhjtddspYfIBC3qr6XL1v+ZpYEQ74A9UWHUnKJ2hYda4yPRw/u98N7Vs7Pk/Nchr8Ps2QxBV4EwBrTmAHoLnw4mhGNAszyeTZIQ8wKEnguwdoA6435YBgwzoaUZqGkRQs4GzcwDKL4iPAPcXos96/5tDBh9L/Cu+lY/jhIgSaITJ0V5pgRGE7/ieZx6GpyNximdPipLtZAndYKRDm83+CdTVNfrH80KHzEtnkgkEolE4nPxDSSNIVafFwzTAAAAAElFTkSuQmCC" x="2" y="2" width="60" height="60" style="image-rendering:pixelated" filter="url(#c)"/>
 </svg>
