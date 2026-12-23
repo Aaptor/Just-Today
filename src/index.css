@@ -7920,7 +7920,176 @@ button:focus-visible {
   .avatar-poke-jolt.is-jolting,
   .avatar-stage-grand.is-meltdown .avatar-preview-svg,
   .avatar-poke-burst,
-  .avatar-real-hand-swat {
+  .avatar-real-hand-swat,
+  .failure-advice-float,
+  .failure-advice-copy {
     animation: none !important;
+  }
+}
+
+/* ===== FAILURE MODE FLOATING ADVICE HUD ===== */
+.failure-advice-float {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  background: #161111;
+  border: 2px solid var(--red-crimson);
+  border-left: 5px solid var(--red-scarlet);
+  box-shadow:
+    5px 5px 0 #0a0908,
+    inset 0 0 0 1px rgba(232, 59, 59, 0.16);
+  padding: 9px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: failureAdviceBob 3.6s ease-in-out infinite;
+}
+
+.failure-advice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.failure-advice-badge {
+  padding: 2px 8px;
+  background: var(--red-oxblood);
+  border: 2px solid var(--red-crimson);
+  color: var(--text);
+  font-family: var(--font-pixel);
+  font-size: 0.84rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.failure-advice-badge.is-why {
+  background: var(--red-crimson);
+  border-color: var(--text);
+  color: #ffffff;
+}
+
+.failure-advice-badge.is-how {
+  background: #24211f;
+  border-color: var(--text);
+  color: var(--text);
+}
+
+.failure-advice-badge.is-mental {
+  background: var(--red-oxblood);
+  border-color: var(--red-scarlet);
+  color: #ffffff;
+}
+
+.failure-advice-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.failure-advice-counter {
+  font-family: var(--font-pixel);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.failure-advice-btn {
+  padding: 2px 7px;
+  background: #221d1c;
+  border: 2px solid rgba(234, 228, 215, 0.24);
+  color: var(--text);
+  font-family: var(--font-pixel);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.failure-advice-btn:hover {
+  background: var(--red-crimson);
+  border-color: var(--text);
+  color: #ffffff;
+}
+
+.failure-advice-btn.is-close {
+  padding: 2px 7px;
+  font-size: 0.92rem;
+  line-height: 1;
+}
+
+.failure-advice-body-btn {
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.failure-advice-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  animation: failureTipFade 0.24s ease-out;
+}
+
+.failure-advice-headline {
+  font-family: var(--font-pixel);
+  font-size: clamp(0.96rem, 3vw, 1.1rem);
+  letter-spacing: 0.06em;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.failure-advice-text {
+  font-family: var(--font-body);
+  font-size: clamp(0.92rem, 2.8vw, 1.02rem);
+  line-height: 1.28;
+  color: var(--text-muted);
+}
+
+.failure-advice-collapsed-wrap {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.failure-advice-pill {
+  padding: 4px 10px;
+  background: #161111;
+  border: 2px solid var(--red-crimson);
+  box-shadow: 3px 3px 0 #0a0908;
+  color: var(--text);
+  font-family: var(--font-pixel);
+  font-size: 0.84rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.failure-advice-pill:hover {
+  background: var(--red-crimson);
+  color: #ffffff;
+}
+
+@keyframes failureAdviceBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes failureTipFade {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }

@@ -2,6 +2,7 @@ import { type CSSProperties } from 'react';
 import { PATTERN_LABELS } from '../lib/generator';
 import type { PlannedExercise, WorkoutMode } from '../types';
 import { ExercisePoseIcon } from './ExercisePoseIcon';
+import { FailureAdviceFloat } from './FailureAdviceFloat';
 
 export interface DeckEntry {
   item: PlannedExercise;
@@ -86,6 +87,8 @@ export function WorkoutDeck({
           })}
         </div>
       </div>
+
+      {isFailure && <FailureAdviceFloat />}
 
       {/* CENTER STAGE: GIANT ACTIVE HERO CARD */}
       <div className="deck-stage">
