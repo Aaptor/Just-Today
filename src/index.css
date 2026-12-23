@@ -130,6 +130,81 @@ button:focus-visible {
   opacity: 0.72;
 }
 
+/* Slow ambient radar scan beam sweeping across the grid */
+.bg-scan-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 160px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(200, 255, 46, 0.045) 50%,
+    transparent 100%
+  );
+  animation: bgScanSweep 11s linear infinite;
+  pointer-events: none;
+}
+
+/* Drifting geometric micro-particles */
+.bg-drift-particle {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  opacity: 0;
+  user-select: none;
+  pointer-events: none;
+  animation: bgParticleFloat 14s linear infinite;
+}
+
+.bg-drift-particle.p1 {
+  left: 14%;
+  font-size: 0.85rem;
+  color: var(--accent);
+  animation-duration: 13s;
+  animation-delay: -2s;
+}
+
+.bg-drift-particle.p2 {
+  left: 34%;
+  font-size: 0.72rem;
+  color: #22e5ff;
+  animation-duration: 16s;
+  animation-delay: -7s;
+}
+
+.bg-drift-particle.p3 {
+  left: 58%;
+  font-size: 1.05rem;
+  color: #ffb800;
+  animation-duration: 12s;
+  animation-delay: -4s;
+}
+
+.bg-drift-particle.p4 {
+  left: 76%;
+  font-size: 0.9rem;
+  color: #c084fc;
+  animation-duration: 15s;
+  animation-delay: -10s;
+}
+
+.bg-drift-particle.p5 {
+  left: 88%;
+  font-size: 0.7rem;
+  color: #ff2e63;
+  animation-duration: 17s;
+  animation-delay: -5s;
+}
+
+.bg-drift-particle.p6 {
+  left: 24%;
+  font-size: 0.75rem;
+  color: #22e5ff;
+  animation-duration: 14s;
+  animation-delay: -11s;
+}
+
 .hud-mark {
   position: absolute;
   font-family: var(--font-mono);
@@ -143,6 +218,7 @@ button:focus-visible {
   left: 7%;
   font-size: 1.5rem;
   color: #22e5ff;
+  animation: hudSpinSlow 18s linear infinite;
 }
 
 .mark-plus-2 {
@@ -150,6 +226,7 @@ button:focus-visible {
   right: 8%;
   font-size: 1.75rem;
   color: var(--accent);
+  animation: hudSpinSlow 22s linear infinite reverse;
 }
 
 .mark-hashes {
@@ -159,6 +236,7 @@ button:focus-visible {
   letter-spacing: 0.25em;
   color: #ff2e63;
   transform: rotate(-90deg);
+  animation: hudHashDrift 7s ease-in-out infinite;
 }
 
 .mark-diamond-1 {
@@ -179,44 +257,128 @@ button:focus-visible {
 
 .doodle {
   position: absolute;
-  opacity: 0.115;
+  opacity: 0.125;
   pointer-events: none;
 }
 
+/* Repositioned Clive holding the barbell cleanly to mid-right */
 .doodle-lifter {
-  top: 6%;
-  right: -12px;
-  width: clamp(130px, 28vw, 220px);
+  top: 44%;
+  right: -18px;
+  width: clamp(132px, 28vw, 224px);
   color: #22e5ff;
-  transform: rotate(9deg);
-  animation: doodleLiftTremble 3.8s ease-in-out infinite;
+  animation: doodleLiftSway 4.6s ease-in-out infinite;
 }
 
+.doodle-barbell-press {
+  animation: doodleBarbellPress 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Upper-left flexing Clive */
 .doodle-flex {
-  top: 40%;
-  left: -20px;
-  width: clamp(115px, 24vw, 185px);
+  top: 18%;
+  left: -16px;
+  width: clamp(112px, 23vw, 182px);
   color: var(--accent);
-  transform: rotate(-12deg);
-  animation: doodleBob 4.8s ease-in-out infinite;
+  animation: doodleFloatLeft 5.4s ease-in-out infinite;
 }
 
+.doodle-flex-arms {
+  transform-origin: 75px 55px;
+  animation: doodleFlexPump 2.4s ease-in-out infinite;
+}
+
+/* Bottom-left push-up Clive */
 .doodle-pushup {
-  bottom: 6%;
+  bottom: 5%;
   left: -8px;
   width: clamp(140px, 30vw, 225px);
   color: #ff2e63;
   transform: rotate(-5deg);
-  animation: doodlePushupPump 2.8s ease-in-out infinite;
+  animation: doodlePushupDrift 6s ease-in-out infinite;
 }
 
+.doodle-pushup-body {
+  transform-origin: 156px 86px;
+  animation: doodlePushupRep 2.4s ease-in-out infinite;
+}
+
+/* Bottom-right hydrating Clive */
 .doodle-hydrate {
-  bottom: 10%;
+  bottom: 8%;
   right: -14px;
   width: clamp(120px, 26vw, 195px);
   color: #ffb800;
-  transform: rotate(8deg);
-  animation: doodleBob 5.2s ease-in-out infinite reverse;
+  animation: doodleFloatRight 5.6s ease-in-out infinite;
+}
+
+.doodle-bottle-tilt {
+  transform-origin: 86px 64px;
+  animation: doodleSipTilt 3.2s ease-in-out infinite;
+}
+
+/* Upper-right ticking stopwatch */
+.doodle-stopwatch {
+  top: 11%;
+  right: 4%;
+  width: clamp(72px, 15vw, 114px);
+  color: #c084fc;
+  opacity: 0.13;
+  animation: doodleStopwatchBob 4.8s ease-in-out infinite;
+}
+
+.doodle-stopwatch-hand {
+  transform-origin: 55px 63px;
+  animation: stopwatchTick 8s steps(16, end) infinite;
+}
+
+.doodle-spark-blink {
+  animation: sparkBlink 1.8s ease-in-out infinite;
+}
+
+@keyframes bgScanSweep {
+  0% {
+    transform: translateY(-180px);
+  }
+  100% {
+    transform: translateY(115vh);
+  }
+}
+
+@keyframes bgParticleFloat {
+  0% {
+    transform: translate3d(0, 106vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.14;
+  }
+  85% {
+    opacity: 0.12;
+  }
+  100% {
+    transform: translate3d(26px, -12vh, 0) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+@keyframes hudSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hudHashDrift {
+  0%,
+  100% {
+    transform: rotate(-90deg) translateX(0px);
+  }
+  50% {
+    transform: rotate(-90deg) translateX(14px);
+  }
 }
 
 @keyframes doodleBob {
@@ -225,38 +387,126 @@ button:focus-visible {
     transform: translateY(0px) rotate(-6deg);
   }
   50% {
-    transform: translateY(-9px) rotate(-3deg);
+    transform: translateY(-10px) rotate(-2deg);
   }
 }
 
-@keyframes doodleLiftTremble {
+@keyframes doodleLiftSway {
   0%,
   100% {
-    transform: rotate(9deg) translateY(0px);
-  }
-  45% {
-    transform: rotate(8.2deg) translateY(-5px);
+    transform: rotate(-7deg) translate3d(0px, 0px, 0);
   }
   50% {
-    transform: rotate(9.8deg) translateY(-6px);
-  }
-  55% {
-    transform: rotate(8.5deg) translateY(-5px);
+    transform: rotate(-3.5deg) translate3d(-8px, -10px, 0);
   }
 }
 
-@keyframes doodlePushupPump {
+@keyframes doodleBarbellPress {
   0%,
   100% {
-    transform: rotate(-5deg) translateY(0px);
+    transform: translateY(4px);
+  }
+  45%,
+  60% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes doodleFloatLeft {
+  0%,
+  100% {
+    transform: rotate(-11deg) translate3d(0px, 0px, 0);
   }
   50% {
-    transform: rotate(-5deg) translateY(6px);
+    transform: rotate(-6deg) translate3d(8px, -12px, 0);
+  }
+}
+
+@keyframes doodleFlexPump {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes doodlePushupDrift {
+  0%,
+  100% {
+    transform: rotate(-5deg) translateX(0px);
+  }
+  50% {
+    transform: rotate(-3.5deg) translateX(8px);
+  }
+}
+
+@keyframes doodlePushupRep {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-8deg);
+  }
+}
+
+@keyframes doodleFloatRight {
+  0%,
+  100% {
+    transform: rotate(8deg) translate3d(0px, 0px, 0);
+  }
+  50% {
+    transform: rotate(4deg) translate3d(-8px, -10px, 0);
+  }
+}
+
+@keyframes doodleSipTilt {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  45%,
+  65% {
+    transform: rotate(-16deg) translate(-4px, -2px);
+  }
+}
+
+@keyframes doodleStopwatchBob {
+  0%,
+  100% {
+    transform: rotate(10deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(15deg) translateY(-9px);
+  }
+}
+
+@keyframes stopwatchTick {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sparkBlink {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .doodle,
+  .doodle *,
+  .bg-scan-beam,
+  .bg-drift-particle,
   .hud-mark {
     animation: none;
   }
