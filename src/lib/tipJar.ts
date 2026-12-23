@@ -62,7 +62,7 @@ export const CLIVE_TIP_TIERS: CliveTipTier[] = [
     id: 'title',
     amountLabel: '£2',
     amountGbp: 2,
-    pointPrice: 10000,
+    pointPrice: 5000,
     title: 'CUSTOM TITLE FOR CLIVE',
     subtitle: 'REWRITE HIS NAMEPLATE EVERYWHERE IN THE APP',
     perkSummary:
@@ -75,7 +75,7 @@ export const CLIVE_TIP_TIERS: CliveTipTier[] = [
     id: 'girlfriend',
     amountLabel: '£4',
     amountGbp: 4,
-    pointPrice: 25000,
+    pointPrice: 12000,
     title: 'BUY CLIVE A GIRLFRIEND',
     subtitle: 'UNLOCK “SHARON FROM ACCOUNTS” PIXEL CO-STAR',
     perkSummary:
@@ -88,7 +88,7 @@ export const CLIVE_TIP_TIERS: CliveTipTier[] = [
     id: 'overlord',
     amountLabel: '£7',
     amountGbp: 7,
-    pointPrice: 50000,
+    pointPrice: 25000,
     title: 'FULL PE OVERLORD BUNDLE',
     subtitle: 'TITLE + SHARON + 3 GOLD ITEMS + 5,000 PTS',
     perkSummary:
