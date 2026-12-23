@@ -110,13 +110,14 @@ export function playLaunch(): void {
   playTone(659.25, 0.18, { type: 'sine', gain: 0.07, delay: 0.11, endFreq: 1046.5 });
 }
 
-/** Arcade race-start countdown beep (3, 2, 1) and high-energy GO chime (0) */
+/** Arcade race-start countdown beep (3, 2, 1) and high-energy GO firing chime (0) */
 export function playCountdownBeep(count: 3 | 2 | 1 | 0): void {
   if (count === 0) {
-    // High-energy GO! launch tone
-    playTone(880, 0.26, { type: 'triangle', gain: 0.11, endFreq: 987.77 });
-    playTone(1318.51, 0.3, { type: 'sine', gain: 0.075, delay: 0.03 });
-    playTone(440, 0.22, { type: 'square', gain: 0.032 });
+    // Crisp firing recoil thump + high-energy GO! launch chord
+    playTone(150, 0.16, { type: 'sine', gain: 0.16, endFreq: 42 });
+    playTone(880, 0.28, { type: 'triangle', gain: 0.11, endFreq: 987.77 });
+    playTone(1318.51, 0.3, { type: 'sine', gain: 0.075, delay: 0.025 });
+    playTone(440, 0.22, { type: 'square', gain: 0.035 });
     return;
   }
   // 3 -> 2 -> 1 crisp escalating digital countdown beeps
