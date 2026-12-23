@@ -393,8 +393,9 @@ export function SettingsScreen({
               <div className="settings-row-copy">
                 <h2 className="settings-label">RESET EVERYTHING (0 PTS)</h2>
                 <p className="settings-desc">
-                  Clear points, activity calendar, Clive’s wardrobe, today’s plan,
-                  and restore all default settings.
+                  Clear points, activity calendar, point-bought wardrobe items,
+                  today’s plan, and restore default settings. Paid supporter
+                  perks are always kept.
                 </p>
               </div>
               <button
@@ -412,8 +413,9 @@ export function SettingsScreen({
             <div className="settings-confirm-box">
               <p className="settings-desc">
                 <strong>Confirm full reset?</strong> This wipes your points back
-                to 0, clears your activity heat map, and resets Clive &amp;
-                settings to defaults.
+                to 0, clears your activity heat map, and resets workouts &amp;
+                settings to defaults. Any paid supporter perks (Custom Title,
+                Sharon, Overlord) stay unlocked.
               </p>
               <div className="sync-actions">
                 <button

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   decodeBackupCode,
   encodeBackupCode,
@@ -15,8 +15,41 @@ import {
   normalizeSupporterPerks,
   OVERLORD_BONUS_POINTS,
 } from '../src/lib/entitlements';
-import { DEFAULT_AVATAR, DEFAULT_OWNED_AVATAR, DEFAULT_PREFERENCES } from '../src/lib/storage';
+import {
+  DEFAULT_AVATAR,
+  DEFAULT_OWNED_AVATAR,
+  DEFAULT_PREFERENCES,
+  loadHistory,
+  loadSupporterPerks,
+  recordCompletedWorkout,
+  resetAllAppData,
+  saveSupporterPerks,
+} from '../src/lib/storage';
 import { redeemSupporterCode } from '../src/lib/tipJar';
+
+function createMemoryStorage(): Storage {
+  const store = new Map<string, string>();
+  return {
+    get length() {
+      return store.size;
+    },
+    clear() {
+      store.clear();
+    },
+    getItem(key: string) {
+      return store.has(key) ? store.get(key)! : null;
+    },
+    key(index: number) {
+      return Array.from(store.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      store.delete(key);
+    },
+    setItem(key: string, value: string) {
+      store.set(key, String(value));
+    },
+  };
+}
 
 describe('Future-proof Entitlements registry & Supporter Perks', () => {
   it('expands bundle entitlements so PE Overlord implies Custom Title, Sharon & exclusive Gold items', () => {
@@ -129,5 +162,37 @@ describe('Future-proof Entitlements registry & Supporter Perks', () => {
     const mergedSnap = mergeSnapshots(snap, freeSnap);
     expect(hasEntitlement(mergedSnap.supporterPerks, 'pe-overlord')).toBe(true);
     expect(mergedSnap.history.totalPoints).toBe(5120);
+  });
+
+  describe('resetAllAppData safety for paid perks', () => {
+    beforeEach(() => {
+      vi.stubGlobal('localStorage', createMemoryStorage());
+      vi.stubGlobal('sessionStorage', createMemoryStorage());
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('resets workout points and history to 0 while strictly preserving real-money supporter perks', () => {
+      const overlord = normalizeSupporterPerks({
+        ...redeemSupporterCode('CLIVE-BOSS', EMPTY_SUPPORTER_PERKS).nextPerks,
+        customTitle: 'SIR CLIVE ’98',
+      });
+      saveSupporterPerks(overlord);
+      recordCompletedWorkout(['pushup'], 620);
+
+      resetAllAppData();
+
+      // Progress & points wiped cleanly
+      expect(loadHistory().totalPoints).toBe(0);
+
+      // Paid entitlements & custom title remain 100% intact
+      const afterReset = loadSupporterPerks();
+      expect(hasEntitlement(afterReset, 'pe-overlord')).toBe(true);
+      expect(hasEntitlement(afterReset, 'girlfriend-sharon')).toBe(true);
+      expect(hasEntitlement(afterReset, 'custom-title')).toBe(true);
+      expect(afterReset.customTitle).toBe('SIR CLIVE ’98');
+    });
   });
 });

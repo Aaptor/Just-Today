@@ -54,7 +54,6 @@ import {
   DEFAULT_AVATAR,
   DEFAULT_OWNED_AVATAR,
   DEFAULT_PREFERENCES,
-  DEFAULT_SUPPORTER_PERKS,
   EMPTY_HISTORY,
   getOrCreateSessionSeed,
   getTodayDateKey,
@@ -430,7 +429,6 @@ export function App() {
     setPendingSeshTarget(null);
     setPendingInterrupt(null);
     setAppSettings({ ...DEFAULT_APP_SETTINGS });
-    setSupporterPerks({ ...DEFAULT_SUPPORTER_PERKS });
     setShowWizard(false);
     setShowAvatar(false);
     setShowAbout(false);

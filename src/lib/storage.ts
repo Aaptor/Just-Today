@@ -553,7 +553,10 @@ export function saveSupporterPerks(perks: SupporterPerks): void {
   }
 }
 
-/** Clears all persisted workouts, preferences, Clive gear, points, settings, and session seed */
+/**
+ * Clears all persisted workouts, preferences, point-bought Clive gear, points,
+ * settings, and session seed — while ALWAYS preserving real-money Supporter Perks.
+ */
 export function resetAllAppData(): void {
   try {
     localStorage.removeItem(PREFS_KEY);
@@ -563,7 +566,6 @@ export function resetAllAppData(): void {
     localStorage.removeItem(AVATAR_KEY);
     localStorage.removeItem(OWNED_AVATAR_KEY);
     localStorage.removeItem(SETTINGS_KEY);
-    localStorage.removeItem(SUPPORTER_PERKS_KEY);
   } catch {
     // Ignore storage errors
   }
