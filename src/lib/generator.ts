@@ -8,6 +8,7 @@ import type {
   MovementPattern,
   MovementSubType,
   PlannedExercise,
+  WorkoutMode,
   WorkoutPreferences,
 } from '../types';
 
@@ -112,7 +113,23 @@ const DURATION_SLOTS: Record<DurationMinutes, SlotSpec[]> = {
   ],
 };
 
-export function getPlannedExerciseCount(duration: DurationMinutes): number {
+/**
+ * Failure Mode (High-Intensity / Low-Volume):
+ * Exactly 4 big multi-joint full-body compounds — 2 all-out sets each,
+ * built to push cleanly to true muscular failure on set 2 with zero filler.
+ */
+const FAILURE_SLOTS: SlotSpec[] = [
+  { pattern: 'squat', preferredSubType: 'bilateral' },
+  { pattern: 'push', preferredSubType: 'horizontal' },
+  { pattern: 'hinge', preferredSubType: 'bilateral' },
+  { pattern: 'pull', preferredSubType: 'vertical' },
+];
+
+export function getPlannedExerciseCount(
+  duration: DurationMinutes,
+  mode: WorkoutMode = 'standard'
+): number {
+  if (mode === 'failure') return FAILURE_SLOTS.length;
   return DURATION_SLOTS[duration].length;
 }
 
@@ -150,6 +167,10 @@ export function createSessionSeed(): number {
 
 export function getPreferencesKey(prefs: WorkoutPreferences): string {
   const sortedEq = [...prefs.equipment].sort().join(',');
+  const mode = prefs.mode ?? 'standard';
+  if (mode === 'failure') {
+    return `failure|${prefs.location}|${sortedEq}`;
+  }
   return `${prefs.difficulty}|${prefs.duration}|${prefs.location}|${sortedEq}`;
 }
 
@@ -160,8 +181,13 @@ export function getPreferencesKey(prefs: WorkoutPreferences): string {
 function getSetsForExercise(
   exercise: Exercise,
   duration: DurationMinutes,
-  difficulty: Difficulty
+  difficulty: Difficulty,
+  mode: WorkoutMode = 'standard'
 ): number {
+  if (mode === 'failure') {
+    return 2;
+  }
+
   const isFinisher =
     exercise.pattern === 'core' || exercise.pattern === 'conditioning';
 
@@ -188,7 +214,15 @@ function getSetsForExercise(
  * - Endurance / postural accessories (face pulls, band pull-aparts, bridges): 12 / 16 / 20 reps
  * - Isometric holds & carries: 25 / 40 / 55 sec
  */
-function getTargetLabel(exercise: Exercise, difficulty: Difficulty): string {
+function getTargetLabel(
+  exercise: Exercise,
+  difficulty: Difficulty,
+  mode: WorkoutMode = 'standard'
+): string {
+  if (mode === 'failure') {
+    return 'TO FAILURE';
+  }
+
   if (exercise.prescriptionType === 'seconds' || exercise.loadProfile === 'isometric') {
     const secs =
       difficulty === 'easy' ? 25 : difficulty === 'medium' ? 40 : 55;
@@ -226,26 +260,54 @@ export function getEligibleExercises(
   excludeIds: Set<string> = new Set()
 ): Exercise[] {
   const preset = LOCATION_PRESETS[prefs.location];
+  const isFailure = prefs.mode === 'failure';
   const allowedEquipment = new Set<Equipment>(
     prefs.equipment.length > 0 ? prefs.equipment : ['bodyweight']
   );
 
-  const matchesConstraints = (ex: Exercise, strictDifficulty: boolean) => {
+  const matchesConstraints = (
+    ex: Exercise,
+    strictDifficulty: boolean,
+    compoundsOnly: boolean
+  ) => {
     if (ex.pattern !== pattern) return false;
     if (excludeIds.has(ex.id)) return false;
     if (!allowedEquipment.has(ex.equipment)) return false;
     if (preset.quietOnly && ex.noisy) return false;
     if (preset.compactSpace && ex.needsSpace) return false;
-    if (strictDifficulty && !ex.difficulties.includes(prefs.difficulty)) {
+    if (
+      compoundsOnly &&
+      (ex.prescriptionType === 'seconds' ||
+        ex.loadProfile === 'isometric' ||
+        ex.loadProfile === 'endurance')
+    ) {
       return false;
+    }
+    if (strictDifficulty) {
+      if (isFailure) {
+        if (
+          !ex.difficulties.includes('hard') &&
+          !ex.difficulties.includes('medium')
+        ) {
+          return false;
+        }
+      } else if (!ex.difficulties.includes(prefs.difficulty)) {
+        return false;
+      }
     }
     return true;
   };
 
-  let pool = EXERCISES.filter((ex) => matchesConstraints(ex, true));
+  let pool = isFailure
+    ? EXERCISES.filter((ex) => matchesConstraints(ex, true, true))
+    : EXERCISES.filter((ex) => matchesConstraints(ex, true, false));
+
+  if (pool.length === 0 && isFailure) {
+    pool = EXERCISES.filter((ex) => matchesConstraints(ex, false, true));
+  }
 
   if (pool.length === 0) {
-    pool = EXERCISES.filter((ex) => matchesConstraints(ex, false));
+    pool = EXERCISES.filter((ex) => matchesConstraints(ex, false, false));
   }
 
   if (pool.length === 0) {
@@ -269,6 +331,7 @@ function pickWeightedExercise(
   rand: () => number,
   preferredSubType?: MovementSubType
 ): Exercise {
+  const isFailure = prefs.mode === 'failure';
   const hasGearBeyondBodyweight = prefs.equipment.some(
     (eq) => eq !== 'bodyweight'
   );
@@ -287,8 +350,13 @@ function pickWeightedExercise(
     if (hasGearBeyondBodyweight && ex.equipment !== 'bodyweight') {
       weight *= 2.4;
     }
-    // Boost exact difficulty match
-    if (ex.difficulties.includes(prefs.difficulty)) {
+    if (isFailure) {
+      // Strongly bias heavy strength & hypertrophy multi-joint compounds
+      if (ex.loadProfile === 'strength') weight *= 2.6;
+      else if (ex.loadProfile === 'hypertrophy') weight *= 2.0;
+      else weight *= 0.35;
+    } else if (ex.difficulties.includes(prefs.difficulty)) {
+      // Boost exact difficulty match
       weight *= 1.3;
     }
     return { ex, weight };
@@ -312,7 +380,8 @@ export function generateWorkout(
   sessionSeed: number,
   recentExerciseIds: string[] = []
 ): PlannedExercise[] {
-  const slots = DURATION_SLOTS[prefs.duration];
+  const mode: WorkoutMode = prefs.mode ?? 'standard';
+  const slots = mode === 'failure' ? FAILURE_SLOTS : DURATION_SLOTS[prefs.duration];
   const usedIds = new Set<string>();
   const recentSet = new Set<string>(recentExerciseIds);
 
@@ -345,8 +414,8 @@ export function generateWorkout(
     plan.push({
       instanceId: `${sessionSeed}-${i}-${chosen.id}`,
       exercise: chosen,
-      sets: getSetsForExercise(chosen, prefs.duration, prefs.difficulty),
-      targetLabel: getTargetLabel(chosen, prefs.difficulty),
+      sets: getSetsForExercise(chosen, prefs.duration, prefs.difficulty, mode),
+      targetLabel: getTargetLabel(chosen, prefs.difficulty, mode),
       completed: false,
     });
   }
@@ -396,12 +465,13 @@ export function swapExerciseInWorkout(
     current.exercise.subType
   );
 
+  const mode: WorkoutMode = prefs.mode ?? 'standard';
   const next = [...workout];
   next[index] = {
     instanceId: `swap-${Date.now()}-${replacement.id}`,
     exercise: replacement,
-    sets: getSetsForExercise(replacement, prefs.duration, prefs.difficulty),
-    targetLabel: getTargetLabel(replacement, prefs.difficulty),
+    sets: getSetsForExercise(replacement, prefs.duration, prefs.difficulty, mode),
+    targetLabel: getTargetLabel(replacement, prefs.difficulty, mode),
     completed: false,
   };
   return next;

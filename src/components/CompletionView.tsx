@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { pickQuip } from '../lib/quips';
 import { countAffordableNewItems } from '../lib/shop';
-import type { AvatarConfig, OwnedAvatarItems } from '../types';
+import type { AvatarConfig, OwnedAvatarItems, WorkoutMode } from '../types';
 import { BackgroundDoodles } from './BackgroundDoodles';
 import { MascotAvatar } from './MascotAvatar';
 
@@ -10,6 +10,7 @@ interface CompletionViewProps {
   totalPoints: number;
   completedCount: number;
   plannedCount: number;
+  mode?: WorkoutMode;
   avatarConfig: AvatarConfig;
   ownedItems: OwnedAvatarItems;
   canUndo: boolean;
@@ -24,6 +25,7 @@ export function CompletionView({
   totalPoints,
   completedCount,
   plannedCount,
+  mode = 'standard',
   avatarConfig,
   ownedItems,
   canUndo,
@@ -32,6 +34,7 @@ export function CompletionView({
   onBackToMenu,
   onStartFresh,
 }: CompletionViewProps) {
+  const isFailure = mode === 'failure';
   const isZero = completedCount <= 0;
   const isPartial = !isZero && completedCount < plannedCount;
 
@@ -42,11 +45,14 @@ export function CompletionView({
     if (isPartial) {
       return `Wrapping up after ${completedCount} of ${plannedCount}? Right. Partial credit where it’s due, I suppose.`;
     }
+    if (isFailure) {
+      return 'Survived Failure Mode? Fair enough. Though my 2014 Swindon 5K into a headwind was arguably tougher.';
+    }
     return (
       pickQuip('victory', true) ??
       'Not bad at all. Naturally I take partial credit.'
     );
-  }, [isZero, isPartial, completedCount, plannedCount]);
+  }, [isZero, isPartial, isFailure, completedCount, plannedCount]);
   const previousTotal = Math.max(0, totalPoints - earnedPoints);
   const affordableCount = countAffordableNewItems(totalPoints, ownedItems);
 
@@ -95,10 +101,18 @@ export function CompletionView({
             ? `// 0 OF ${plannedCount} COMPLETED`
             : isPartial
               ? `// ${completedCount} OF ${plannedCount} COMPLETED`
-              : '// STAGE CLEAR'}
+              : isFailure
+                ? '// ☠ FAILURE MODE CLEARED'
+                : '// STAGE CLEAR'}
         </span>
         <h1 className="victory-title">
-          {isZero ? 'EARLY EXIT' : isPartial ? 'SESSION LOGGED' : 'WELL DONE'}
+          {isZero
+            ? 'EARLY EXIT'
+            : isPartial
+              ? 'SESSION LOGGED'
+              : isFailure
+                ? 'SURVIVED'
+                : 'WELL DONE'}
         </h1>
         <p className="victory-line">CLIVE: “{subtitleLine}”</p>
 

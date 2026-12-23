@@ -494,7 +494,9 @@ export function SetupWizard({
   onCancel,
   onComplete,
 }: SetupWizardProps) {
-  const [step, setStep] = useState<number>(0);
+  const isFailureMode = initialPreferences.mode === 'failure';
+  const minStep = isFailureMode ? 2 : 0;
+  const [step, setStep] = useState<number>(minStep);
   const [draft, setDraft] = useState<WorkoutPreferences>(initialPreferences);
   const [slashingKey, setSlashingKey] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -574,11 +576,11 @@ export function SetupWizard({
     onComplete(draft);
   };
 
-  const showBack = step > 0 || canCancel;
+  const showBack = step > minStep || canCancel;
   const handleBack = () => {
     if (slashingKey !== null) return;
     playBack();
-    if (step > 0) {
+    if (step > minStep) {
       setStep((s) => s - 1);
     } else if (canCancel) {
       onCancel();
@@ -591,7 +593,7 @@ export function SetupWizard({
   };
 
   return (
-    <div className="wizard-full">
+    <div className={`wizard-full ${isFailureMode ? 'is-failure-mode' : ''}`}>
       <BackgroundDoodles variant="wizard" />
       {showBack && (
         <button
@@ -602,6 +604,12 @@ export function SetupWizard({
         >
           ←
         </button>
+      )}
+
+      {isFailureMode && (
+        <div className="wizard-mode-badge" aria-label="Failure Mode">
+          ☠ FAILURE MODE · 4 COMPOUNDS · 2 SETS
+        </div>
       )}
 
       <div className="wizard-floating-mascot" aria-hidden="true">
@@ -803,10 +811,10 @@ export function SetupWizard({
           </div>
           <button
             type="button"
-            className="wizard-go-bar"
+            className={`wizard-go-bar ${isFailureMode ? 'is-failure-bar' : ''}`}
             onClick={handleFinish}
           >
-            GO ▸▸
+            {isFailureMode ? 'LAUNCH FAILURE ▸▸' : 'GO ▸▸'}
           </button>
         </div>
       )}

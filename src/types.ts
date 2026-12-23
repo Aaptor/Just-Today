@@ -1,5 +1,7 @@
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
+export type WorkoutMode = 'standard' | 'failure';
+
 export type DurationMinutes = 20 | 40 | 60 | 90;
 
 export type LocationPreset = 'home' | 'quiet' | 'gym' | 'outdoors';
@@ -64,6 +66,7 @@ export interface WorkoutPreferences {
   duration: DurationMinutes;
   location: LocationPreset;
   equipment: Equipment[];
+  mode?: WorkoutMode;
 }
 
 export interface SavedDayState {

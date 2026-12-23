@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { playCountdownBeep } from '../lib/sound';
-import type { AvatarConfig } from '../types';
+import type { AvatarConfig, WorkoutMode } from '../types';
 import { MascotAvatar } from './MascotAvatar';
 
 interface HypeLoaderProps {
   avatarConfig: AvatarConfig;
+  mode?: WorkoutMode;
   onDone: () => void;
 }
 
@@ -17,12 +18,25 @@ const HYPE_MESSAGES = [
   'CLIVE: LET US SEE WHAT YOU CAN MANAGE.',
 ];
 
+const FAILURE_HYPE_MESSAGES = [
+  'CLIVE: FAILURE MODE? AMBITIOUS FOR YOUR CALIBRE.',
+  'CLIVE: TWO SETS. EMPTY THE TANK. DO TRY NOT TO FAINT.',
+  'CLIVE: FOUR COMPOUNDS. ZERO FLUFF. WATCHING CLOSELY.',
+  'CLIVE: SET TWO GOES UNTIL NOTHING MOVES. CHARMING.',
+];
+
 const COUNTDOWN_STEPS: (3 | 2 | 1 | 0)[] = [3, 2, 1, 0];
 
-export function HypeLoader({ avatarConfig, onDone }: HypeLoaderProps) {
+export function HypeLoader({
+  avatarConfig,
+  mode = 'standard',
+  onDone,
+}: HypeLoaderProps) {
+  const isFailure = mode === 'failure';
+  const messages = isFailure ? FAILURE_HYPE_MESSAGES : HYPE_MESSAGES;
   const startIndex = useMemo(
-    () => Math.floor(Math.random() * HYPE_MESSAGES.length),
-    []
+    () => Math.floor(Math.random() * messages.length),
+    [messages]
   );
   const [phase, setPhase] = useState<number>(0);
 
@@ -67,11 +81,13 @@ export function HypeLoader({ avatarConfig, onDone }: HypeLoaderProps) {
   const currentCount = COUNTDOWN_STEPS[phase];
   const isFiring = currentCount === 0;
   const countLabel = isFiring ? 'GO' : `0${currentCount}`;
-  const message = HYPE_MESSAGES[(startIndex + phase) % HYPE_MESSAGES.length];
+  const message = messages[(startIndex + phase) % messages.length];
 
   return (
     <div
-      className={`hype-screen ${isFiring ? 'is-firing' : ''}`}
+      className={`hype-screen ${isFiring ? 'is-firing' : ''} ${
+        isFailure ? 'is-failure-mode' : ''
+      }`}
       role="status"
       aria-live="polite"
       onClick={onDone}

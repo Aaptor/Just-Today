@@ -8,6 +8,7 @@ import type {
   OwnedAvatarItems,
   SavedDayState,
   WorkoutHistory,
+  WorkoutMode,
   WorkoutPreferences,
 } from '../types';
 
@@ -46,10 +47,14 @@ const DIFFICULTY_MULTIPLIER: Record<Difficulty, number> = {
   hard: 3,
 };
 
+export const FAILURE_MODE_POINTS = 120;
+
 export function calculateWorkoutPoints(
   duration: DurationMinutes,
-  difficulty: Difficulty
+  difficulty: Difficulty,
+  mode: WorkoutMode = 'standard'
 ): number {
+  if (mode === 'failure') return FAILURE_MODE_POINTS;
   return duration * DIFFICULTY_MULTIPLIER[difficulty];
 }
 
@@ -57,10 +62,11 @@ export function calculateEarnedPoints(
   duration: DurationMinutes,
   difficulty: Difficulty,
   completedCount: number,
-  plannedCount: number
+  plannedCount: number,
+  mode: WorkoutMode = 'standard'
 ): number {
   if (completedCount <= 0 || plannedCount <= 0) return 0;
-  const maxPoints = calculateWorkoutPoints(duration, difficulty);
+  const maxPoints = calculateWorkoutPoints(duration, difficulty, mode);
   const ratio = Math.min(1, completedCount / plannedCount);
   return Math.round(maxPoints * ratio);
 }
@@ -163,6 +169,7 @@ export function loadPreferences(): WorkoutPreferences {
         Array.isArray(parsed.equipment) && parsed.equipment.length > 0
           ? parsed.equipment
           : DEFAULT_PREFERENCES.equipment,
+      ...(parsed.mode === 'failure' ? { mode: 'failure' as const } : {}),
     };
   } catch {
     return DEFAULT_PREFERENCES;

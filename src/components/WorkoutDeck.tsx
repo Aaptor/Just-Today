@@ -1,6 +1,6 @@
 import { type CSSProperties } from 'react';
 import { PATTERN_LABELS } from '../lib/generator';
-import type { PlannedExercise } from '../types';
+import type { PlannedExercise, WorkoutMode } from '../types';
 import { ExercisePoseIcon } from './ExercisePoseIcon';
 
 export interface DeckEntry {
@@ -16,6 +16,7 @@ interface WorkoutDeckProps {
   totalCount: number;
   completedCount: number;
   canSwapActive: boolean;
+  mode?: WorkoutMode;
   onSelectActive: (instanceId: string) => void;
   onCompleteActive: (instanceId: string) => void;
   onSwapActive: (originalIndex: number) => void;
@@ -29,11 +30,13 @@ export function WorkoutDeck({
   totalCount,
   completedCount,
   canSwapActive,
+  mode = 'standard',
   onSelectActive,
   onCompleteActive,
   onSwapActive,
   onRemoveActive,
 }: WorkoutDeckProps) {
+  const isFailure = mode === 'failure';
   const activeEntry =
     entries.find((e) => e.item.instanceId === activeId) ?? entries[0];
 
@@ -61,7 +64,7 @@ export function WorkoutDeck({
         aria-label="Workout progress"
       >
         <div className="mission-progress-head">
-          <span>// RUN PROGRESS</span>
+          <span>{isFailure ? '// ☠ FAILURE MODE' : '// RUN PROGRESS'}</span>
           <span className="mission-progress-stat">
             {completedCount} / {totalCount} CLEARED · {percent}%
           </span>
@@ -187,7 +190,9 @@ export function WorkoutDeck({
           <div className="hero-card-footer" aria-hidden="true">
             <span className="hero-tap-hint">
               <span className="hero-diamond" />
-              TAP CARD TO CLEAR
+              {isFailure
+                ? 'SET 2 TO ABSOLUTE FAILURE · TAP TO CLEAR'
+                : 'TAP CARD TO CLEAR'}
             </span>
           </div>
         </article>

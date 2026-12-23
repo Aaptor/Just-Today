@@ -24,6 +24,7 @@ interface StartScreenProps {
   soundOn: boolean;
   onToggleSound: () => void;
   onStartSetup: () => void;
+  onStartFailureMode: () => void;
   onResumePlan: () => void;
   onQuickLaunch: () => void;
   onOpenAvatar: () => void;
@@ -68,6 +69,7 @@ export function StartScreen({
   soundOn,
   onToggleSound,
   onStartSetup,
+  onStartFailureMode,
   onResumePlan,
   onQuickLaunch,
   onOpenAvatar,
@@ -93,6 +95,14 @@ export function StartScreen({
     onStartSetup();
   };
 
+  const handleFailureMode = () => {
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate([16, 22, 18]);
+    }
+    playStepSelect(3);
+    onStartFailureMode();
+  };
+
   const handleResume = () => {
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
       navigator.vibrate(12);
@@ -110,7 +120,10 @@ export function StartScreen({
   };
 
   const showResume = hasActivePlan && !doneForToday && remainingCount > 0;
-  const quickSummary = `${lastPreferences.difficulty.toUpperCase()} / ${formatDurationShort(lastPreferences.duration).toUpperCase()} / ${LOCATION_PRESETS[lastPreferences.location].label.toUpperCase()}`;
+  const isResumingFailure = lastPreferences.mode === 'failure';
+  const quickSummary = isResumingFailure
+    ? `FAILURE / ${LOCATION_PRESETS[lastPreferences.location].label.toUpperCase()} / 4 COMPOUNDS`
+    : `${lastPreferences.difficulty.toUpperCase()} / ${formatDurationShort(lastPreferences.duration).toUpperCase()} / ${LOCATION_PRESETS[lastPreferences.location].label.toUpperCase()}`;
 
   return (
     <div className="start-screen">
@@ -250,12 +263,34 @@ export function StartScreen({
             <>
               <button
                 type="button"
-                className="start-primary-btn"
+                className={`start-primary-btn ${
+                  isResumingFailure ? 'is-failure-resume' : ''
+                }`}
                 onClick={handleResume}
               >
-                <span>RESUME TODAY ▸▸</span>
+                <span>
+                  {isResumingFailure
+                    ? 'RESUME FAILURE RUN ▸▸'
+                    : 'RESUME TODAY ▸▸'}
+                </span>
                 <span className="start-btn-sub">
                   {remainingCount} {remainingCount === 1 ? 'MOVE' : 'MOVES'} LEFT
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="start-failure-btn"
+                onClick={handleFailureMode}
+              >
+                <span className="start-failure-top">
+                  <span className="start-failure-title">
+                    ☠ FAILURE MODE ▸▸
+                  </span>
+                  <span className="start-failure-badge">HIGH INTENSITY</span>
+                </span>
+                <span className="start-failure-meta">
+                  4 COMPOUNDS · 2 SETS · TO ABSOLUTE FAILURE
                 </span>
               </button>
 
@@ -287,6 +322,22 @@ export function StartScreen({
                 onClick={handleStart}
               >
                 <span>{doneForToday ? 'NEW RUN ▸▸' : 'START TODAY ▸▸'}</span>
+              </button>
+
+              <button
+                type="button"
+                className="start-failure-btn"
+                onClick={handleFailureMode}
+              >
+                <span className="start-failure-top">
+                  <span className="start-failure-title">
+                    ☠ FAILURE MODE ▸▸
+                  </span>
+                  <span className="start-failure-badge">HIGH INTENSITY</span>
+                </span>
+                <span className="start-failure-meta">
+                  4 COMPOUNDS · 2 SETS · TO ABSOLUTE FAILURE
+                </span>
               </button>
 
               <button

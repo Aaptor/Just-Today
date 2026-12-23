@@ -99,6 +99,12 @@ describe('storage utilities', () => {
       expect(calculateEarnedPoints(40, 'medium', 6, 6)).toBe(80);
       // Never exceeds 100% even if completed > planned
       expect(calculateEarnedPoints(40, 'medium', 8, 6)).toBe(80);
+
+      // Failure Mode awards 120 pts max scaled across 4 compounds
+      expect(calculateWorkoutPoints(20, 'easy', 'failure')).toBe(120);
+      expect(calculateEarnedPoints(20, 'easy', 0, 4, 'failure')).toBe(0);
+      expect(calculateEarnedPoints(20, 'easy', 2, 4, 'failure')).toBe(60);
+      expect(calculateEarnedPoints(20, 'easy', 4, 4, 'failure')).toBe(120);
     });
   });
 

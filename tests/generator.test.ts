@@ -627,3 +627,62 @@ describe('canSwapExercise & swapExerciseInWorkout', () => {
     );
   });
 });
+
+describe('Failure Mode (High-Intensity Compound Game Mode)', () => {
+  it('generates exactly 4 compound exercises with 2 sets each and TO FAILURE targets across all locations & gear', () => {
+    const expectedPatterns = ['squat', 'push', 'hinge', 'pull'];
+    const gearPresets: Equipment[][] = [
+      ['bodyweight'],
+      ['bodyweight', 'dumbbells'],
+      ['bodyweight', 'kettlebell'],
+      ['bodyweight', 'bands'],
+      ['bodyweight', 'pullup-bar'],
+      ['bodyweight', 'full-gym'],
+    ];
+
+    for (const location of LOCATIONS) {
+      for (const equipment of gearPresets) {
+        const prefs: WorkoutPreferences = {
+          difficulty: 'medium',
+          duration: 40,
+          location,
+          equipment,
+          mode: 'failure',
+        };
+        const plan = generateWorkout(prefs, 2026);
+        expect(plan).toHaveLength(4);
+        expect(plan.map((p) => p.exercise.pattern)).toEqual(expectedPatterns);
+
+        const ids = new Set<string>();
+        for (const item of plan) {
+          expect(ids.has(item.exercise.id)).toBe(false);
+          ids.add(item.exercise.id);
+          expect(item.sets).toBe(2);
+          expect(item.targetLabel).toBe('TO FAILURE');
+          if (location === 'quiet') {
+            expect(item.exercise.noisy).not.toBe(true);
+            expect(item.exercise.needsSpace).not.toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it('keeps Failure Mode deterministic within a session and preserves 2 sets TO FAILURE on swap', () => {
+    const prefs: WorkoutPreferences = {
+      difficulty: 'hard',
+      duration: 60,
+      location: 'gym',
+      equipment: ['bodyweight', 'dumbbells', 'full-gym'],
+      mode: 'failure',
+    };
+    const first = generateWorkout(prefs, 777);
+    const second = generateWorkout(prefs, 777);
+    expect(second).toEqual(first);
+
+    const swapped = swapExerciseInWorkout(first, 0, prefs);
+    expect(swapped[0].sets).toBe(2);
+    expect(swapped[0].targetLabel).toBe('TO FAILURE');
+    expect(swapped[0].exercise.pattern).toBe('squat');
+  });
+});

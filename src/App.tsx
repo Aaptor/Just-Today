@@ -65,6 +65,7 @@ import type {
   OwnedAvatarItems,
   PlannedExercise,
   WorkoutHistory,
+  WorkoutMode,
   WorkoutPreferences,
 } from './types';
 
@@ -186,11 +187,12 @@ export function App() {
   const [showAvatar, setShowAvatar] = useState<boolean>(false);
   const [showSync, setShowSync] = useState<boolean>(false);
   const [showWizard, setShowWizard] = useState<boolean>(false);
+  const [wizardMode, setWizardMode] = useState<WorkoutMode>('standard');
   const [wizardFromMenu, setWizardFromMenu] = useState<boolean>(true);
   const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(false);
   const [hasSeenGrabCutscene, setHasSeenGrabCutscene] = useState<boolean>(false);
   const [pendingSeshTarget, setPendingSeshTarget] = useState<
-    null | 'wizard-from-menu' | 'wizard-fresh' | 'quick-launch'
+    null | 'wizard-from-menu' | 'wizard-failure' | 'wizard-fresh' | 'quick-launch'
   >(null);
   const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
   const [hasGeneratedPlan, setHasGeneratedPlan] = useState<boolean>(
@@ -322,17 +324,19 @@ export function App() {
     workoutBeforeFinish: PlannedExercise[],
     finishedWorkout: PlannedExercise[]
   ) => {
+    const activeMode: WorkoutMode = preferences.mode ?? 'standard';
     const completedItems = finishedWorkout.filter((item) => item.completed);
     const completedIds = completedItems.map((item) => item.exercise.id);
     const plannedTotal = Math.max(
       finishedWorkout.length,
-      getPlannedExerciseCount(preferences.duration)
+      getPlannedExerciseCount(preferences.duration, activeMode)
     );
     const earned = calculateEarnedPoints(
       preferences.duration,
       preferences.difficulty,
       completedItems.length,
-      plannedTotal
+      plannedTotal,
+      activeMode
     );
 
     if (earned > 0) {
@@ -405,11 +409,16 @@ export function App() {
     setCompletionSnapshot(null);
     setDoneForToday(false);
     setShowMenu(false);
+    setWizardMode(preferences.mode ?? 'standard');
     setShowWizard(true);
   };
 
   const launchNewSesh = (
-    target: 'wizard-from-menu' | 'wizard-fresh' | 'quick-launch'
+    target:
+      | 'wizard-from-menu'
+      | 'wizard-failure'
+      | 'wizard-fresh'
+      | 'quick-launch'
   ) => {
     if (!hasSeenGrabCutscene) {
       setHasSeenGrabCutscene(true);
@@ -420,9 +429,16 @@ export function App() {
       executeQuickLaunch();
     } else if (target === 'wizard-fresh') {
       executeStartFresh();
+    } else if (target === 'wizard-failure') {
+      setShowAbout(false);
+      setWizardFromMenu(true);
+      setWizardMode('failure');
+      setShowMenu(false);
+      setShowWizard(true);
     } else {
       setShowAbout(false);
       setWizardFromMenu(true);
+      setWizardMode('standard');
       setShowMenu(false);
       setShowWizard(true);
     }
@@ -435,9 +451,16 @@ export function App() {
       executeQuickLaunch();
     } else if (target === 'wizard-fresh') {
       executeStartFresh();
+    } else if (target === 'wizard-failure') {
+      setShowAbout(false);
+      setWizardFromMenu(true);
+      setWizardMode('failure');
+      setShowMenu(false);
+      setShowWizard(true);
     } else if (target === 'wizard-from-menu') {
       setShowAbout(false);
       setWizardFromMenu(true);
+      setWizardMode('standard');
       setShowMenu(false);
       setShowWizard(true);
     }
@@ -644,6 +667,9 @@ export function App() {
           onStartSetup={() => {
             launchNewSesh('wizard-from-menu');
           }}
+          onStartFailureMode={() => {
+            launchNewSesh('wizard-failure');
+          }}
           onResumePlan={() => {
             setShowMenu(false);
             setShowWizard(false);
@@ -674,7 +700,8 @@ export function App() {
   if (showWizard) {
     return (
       <SetupWizard
-        initialPreferences={preferences}
+        key={`wizard-${wizardMode}`}
+        initialPreferences={{ ...preferences, mode: wizardMode }}
         avatarConfig={avatarConfig}
         canCancel={true}
         soundOn={soundOn}
@@ -692,7 +719,11 @@ export function App() {
 
   if (isLoadingPlan) {
     return (
-      <HypeLoader avatarConfig={avatarConfig} onDone={handleLoaderDone} />
+      <HypeLoader
+        avatarConfig={avatarConfig}
+        mode={preferences.mode ?? 'standard'}
+        onDone={handleLoaderDone}
+      />
     );
   }
 
@@ -703,6 +734,7 @@ export function App() {
         totalPoints={history.totalPoints}
         completedCount={lastCompletedStats.completed}
         plannedCount={lastCompletedStats.planned}
+        mode={preferences.mode ?? 'standard'}
         avatarConfig={avatarConfig}
         ownedItems={ownedItems}
         canUndo={completionSnapshot !== null}
@@ -738,10 +770,12 @@ export function App() {
     remainingEntries.find((e) => e.item.instanceId === activeCardId) ??
     remainingEntries[0];
 
+  const activeMode: WorkoutMode = preferences.mode ?? 'standard';
+  const isFailureMode = activeMode === 'failure';
   const completedCount = workout.filter((w) => w.completed).length;
   const plannedCount = Math.max(
     workout.length,
-    getPlannedExerciseCount(preferences.duration)
+    getPlannedExerciseCount(preferences.duration, activeMode)
   );
 
   const activeLocation = LOCATION_PRESETS[preferences.location];
@@ -751,17 +785,19 @@ export function App() {
       : `${preferences.equipment.length} gear`;
   const workoutPoints = calculateWorkoutPoints(
     preferences.duration,
-    preferences.difficulty
+    preferences.difficulty,
+    activeMode
   );
   const earnedIfDoneNow = calculateEarnedPoints(
     preferences.duration,
     preferences.difficulty,
     completedCount,
-    plannedCount
+    plannedCount,
+    activeMode
   );
 
   return (
-    <div className="plan-screen">
+    <div className={`plan-screen ${isFailureMode ? 'is-failure-mode' : ''}`}>
       <BackgroundDoodles variant="board" />
       <div className="plan-ghost-mascot" aria-hidden="true">
         <MascotAvatar config={avatarConfig} mood="angry" />
@@ -814,17 +850,30 @@ export function App() {
                 className="plan-summary-btn"
                 onClick={() => {
                   setWizardFromMenu(false);
+                  setWizardMode(activeMode);
                   setShowWizard(true);
                 }}
                 aria-label="Edit workout settings"
               >
-                <span>{capitalize(preferences.difficulty)}</span>
-                <span className="slash">/</span>
-                <span>{formatDurationShort(preferences.duration)}</span>
-                <span className="slash">/</span>
-                <span>{activeLocation.label}</span>
-                <span className="slash">/</span>
-                <span>{eqSummary}</span>
+                {isFailureMode ? (
+                  <>
+                    <span className="failure-pill-tag">☠ FAILURE</span>
+                    <span className="slash">/</span>
+                    <span>{activeLocation.label}</span>
+                    <span className="slash">/</span>
+                    <span>{eqSummary}</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{capitalize(preferences.difficulty)}</span>
+                    <span className="slash">/</span>
+                    <span>{formatDurationShort(preferences.duration)}</span>
+                    <span className="slash">/</span>
+                    <span>{activeLocation.label}</span>
+                    <span className="slash">/</span>
+                    <span>{eqSummary}</span>
+                  </>
+                )}
               </button>
             </div>
 
@@ -936,6 +985,7 @@ export function App() {
             exitingId={exitingId}
             totalCount={workout.length}
             completedCount={completedCount}
+            mode={activeMode}
             canSwapActive={
               activeEntry
                 ? canSwapExercise(workout, activeEntry.originalIndex, preferences)
