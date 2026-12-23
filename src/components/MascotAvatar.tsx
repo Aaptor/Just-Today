@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { AvatarColor, AvatarConfig } from '../types';
 
 export const AVATAR_COLOR_HEX: Record<
@@ -69,9 +69,20 @@ export function MascotAvatar({
     };
   }, [idleSolemn, mood]);
 
+  const uid = useId().replace(/:/g, '');
   const effectiveMood = isSolemnMoment ? 'solemn' : mood;
   const palette = AVATAR_COLOR_HEX[config.color] ?? AVATAR_COLOR_HEX.volt;
   const main = palette.hex;
+  const isPainted = config.color !== 'volt';
+  const paintFilterId = `clive-paint-${uid}`;
+
+  const spriteFile =
+    effectiveMood === 'furious' || effectiveMood === 'angry'
+      ? 'clive-furious.png'
+      : effectiveMood === 'disappointed' || effectiveMood === 'solemn'
+        ? 'clive-disappointed.png'
+        : 'clive-smug.png';
+  const spriteSrc = `${import.meta.env.BASE_URL}clive/${spriteFile}`;
 
   return (
     <svg
@@ -80,6 +91,26 @@ export function MascotAvatar({
       className={className}
       aria-hidden="true"
     >
+      {isPainted && (
+        <defs>
+          <filter id={paintFilterId} colorInterpolationFilters="sRGB">
+            <feFlood floodColor={main} floodOpacity="1" result="tint" />
+            <feComposite
+              in="tint"
+              in2="SourceAlpha"
+              operator="in"
+              result="clippedTint"
+            />
+            <feBlend
+              in="SourceGraphic"
+              in2="clippedTint"
+              mode="color"
+              result="colored"
+            />
+            <feComposite in="colored" in2="SourceAlpha" operator="in" />
+          </filter>
+        </defs>
+      )}
       {/* ===== BACK BODY HINDRANCE LAYER (BIN BAG SHOULDERS) ===== */}
       {config.outfit === 'trash' && (
         <polygon
@@ -156,455 +187,17 @@ export function MascotAvatar({
         </>
       )}
 
-      {/* ===== ANGULAR MIDDLE-AGED EARS (HEAD-ONLY, STICKING OUT SIDES) ===== */}
-      <g>
-        <polygon
-          points="16.5,41 9.5,44.5 10.5,57.5 16.5,59.5"
-          fill="#0B0D12"
-          stroke={main}
-          strokeWidth="2.8"
-          strokeLinejoin="miter"
-        />
-        <path
-          d="M14.5 46.5L12 49.5L14.5 54.5"
-          stroke={main}
-          strokeOpacity="0.6"
-          strokeWidth="1.4"
-          strokeLinecap="square"
-        />
-        {/* Stray middle-aged ear-hair ticks */}
-        <path
-          d="M11 52.5L8.2 53.5M11.4 55L8.6 56.2"
-          stroke={main}
-          strokeOpacity="0.52"
-          strokeWidth="1.15"
-          strokeLinecap="square"
-        />
-
-        <polygon
-          points="79.5,41 86.5,44.5 85.5,57.5 79.5,59.5"
-          fill="#0B0D12"
-          stroke={main}
-          strokeWidth="2.8"
-          strokeLinejoin="miter"
-        />
-        <path
-          d="M81.5 46.5L84 49.5L81.5 54.5"
-          stroke={main}
-          strokeOpacity="0.6"
-          strokeWidth="1.4"
-          strokeLinecap="square"
-        />
-        <path
-          d="M85 52.5L87.8 53.5M84.6 55L87.4 56.2"
-          stroke={main}
-          strokeOpacity="0.52"
-          strokeWidth="1.15"
-          strokeLinecap="square"
-        />
-      </g>
-
-      {/* ===== EXPANDED CORE CHAMFERED OCTAGON HEAD (64x62 FULL-FRAME PRESENCE) ===== */}
-      <polygon
-        points="26,18 70,18 80,28 80,70 70,80 26,80 16,70 16,28"
-        fill="#0B0D12"
-        stroke={main}
-        strokeWidth="3.6"
-        strokeLinejoin="miter"
+      {/* ===== PIXELATED REALISTIC MIDDLE-AGED HUMAN HEAD (CLIVE) ===== */}
+      <image
+        href={spriteSrc}
+        x="0"
+        y="0"
+        width="96"
+        height="96"
+        preserveAspectRatio="xMidYMid meet"
+        className="clive-pixel-head"
+        filter={isPainted ? `url(#${paintFilterId})` : undefined}
       />
-
-      {/* ===== DETAILED MIDDLE-AGED LOSER FACIAL SCULPTING ===== */}
-      {/* Right-side dramatic comic shadow plane + soft sagging jowl contour */}
-      <polygon
-        points="68,20 78,29 78,69 69,78 58,78 66,67 66,30"
-        fill={main}
-        fillOpacity="0.1"
-      />
-      {/* Subtle 5-o'clock beard-shadow zone along lower jaw & jowls */}
-      <polygon
-        points="18.5,57 26,57 32,63 64,63 70,57 77.5,57 77.5,69 69,78 27,78 18.5,69"
-        fill={main}
-        fillOpacity="0.09"
-      />
-      {/* Gleaming receding bald forehead sheen */}
-      <polygon
-        points="32,20.5 53,20.5 48,26.5 29,26.5"
-        fill={main}
-        fillOpacity="0.18"
-      />
-      <polygon
-        points="56,21 63,21 60.5,24.5 54.5,24.5"
-        fill={main}
-        fillOpacity="0.12"
-      />
-
-      {/* Unkempt balding side-tufts hugging temples */}
-      <polygon
-        points="17.5,29 24.5,32 20.5,35.5 24,39 17.5,42"
-        fill={main}
-        fillOpacity="0.72"
-      />
-      <polygon
-        points="78.5,29 71.5,32 75.5,35.5 72,39 78.5,42"
-        fill={main}
-        fillOpacity="0.72"
-      />
-
-      {/* Desperate 4-strand comb-over plastered across receding forehead */}
-      <path
-        d="M20 27.5L35 22.5L55 22.5L72 26.5"
-        stroke={main}
-        strokeOpacity="0.82"
-        strokeWidth="2.2"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
-      />
-      <path
-        d="M22 30.5L39 26L58 26L69 29"
-        stroke={main}
-        strokeOpacity="0.62"
-        strokeWidth="1.75"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
-      />
-      <path
-        d="M25.5 33L42 29.2L57 29.5L65 31.2"
-        stroke={main}
-        strokeOpacity="0.42"
-        strokeWidth="1.35"
-        strokeLinecap="square"
-      />
-      <path
-        d="M31 34.5L45 32.2L54 32.6"
-        stroke={main}
-        strokeOpacity="0.28"
-        strokeWidth="1.1"
-        strokeLinecap="square"
-      />
-
-      {/* Forehead worry/condescension creases + "11" frown lines between brows */}
-      <path
-        d="M33 34.2H59M38 36.8H54"
-        stroke={main}
-        strokeOpacity="0.44"
-        strokeWidth="1.3"
-        strokeLinecap="square"
-      />
-      <path
-        d="M46.2 38.5V42.2M49.8 38.5V42.2"
-        stroke={main}
-        strokeOpacity="0.52"
-        strokeWidth="1.3"
-        strokeLinecap="square"
-      />
-
-      {/* Middle-aged forehead age-spot / mole */}
-      <rect x="65.5" y="31.5" width="2.2" height="2.2" fill={main} fillOpacity="0.55" />
-
-      {/* Outer crow's-feet wrinkles */}
-      <path
-        d="M21 44.5L26 46.5M20.5 48.2L26 48.2M21.5 51.8L26 50.2"
-        stroke={main}
-        strokeOpacity="0.54"
-        strokeWidth="1.3"
-        strokeLinecap="square"
-      />
-      <path
-        d="M75 44.5L70 46.5M75.5 48.2L70 48.2M74.5 51.8L70 50.2"
-        stroke={main}
-        strokeOpacity="0.54"
-        strokeWidth="1.3"
-        strokeLinecap="square"
-      />
-
-      {/* Puffy dark exhausted under-eye bags (shaded hollow + crisp double creases) */}
-      <polygon
-        points="27.5,51.2 43.2,51.2 41.8,55.8 34.5,57.2 28.5,54.8"
-        fill={main}
-        fillOpacity="0.14"
-      />
-      <polygon
-        points="52.8,51.2 68.5,51.2 67.5,54.8 61.5,57.2 54.2,55.8"
-        fill={main}
-        fillOpacity="0.14"
-      />
-      <path
-        d="M27.5 53.5L35 56.5L43 54.5M53 54.5L61 56.5L68.5 53.5"
-        stroke={main}
-        strokeOpacity="0.76"
-        strokeWidth="1.85"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
-      />
-      <path
-        d="M30 56.6L36 58.6L41.5 57.2M54.5 57.2L60 58.6L66 56.6"
-        stroke={main}
-        strokeOpacity="0.4"
-        strokeWidth="1.25"
-        strokeLinecap="square"
-      />
-
-      {/* Prominent sculpted middle-aged nose (bridge highlight, bulbous tip, nostrils) */}
-      <polygon
-        points="46.5,44 50.8,44 53.6,53 48.8,56.2 44,53"
-        fill={main}
-        fillOpacity="0.17"
-      />
-      <path
-        d="M46.8 43.5L44 53L48.8 55.8L53.6 53L51.2 46.8"
-        stroke={main}
-        strokeOpacity="0.92"
-        strokeWidth="2.1"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
-      />
-      {/* Nose bridge glint + flared nostril shadow ticks */}
-      <line
-        x1="47.8"
-        y1="45.8"
-        x2="47.2"
-        y2="51.2"
-        stroke={main}
-        strokeOpacity="0.45"
-        strokeWidth="1.2"
-      />
-      <path
-        d="M45.6 53.8H47.4M50.4 53.8H52.2"
-        stroke={main}
-        strokeOpacity="0.72"
-        strokeWidth="1.5"
-      />
-
-      {/* Deep nasolabial cheek folds */}
-      <path
-        d="M37.5 56L30.5 62L31 67.5M58.5 56L65.5 62L65 67.5"
-        stroke={main}
-        strokeOpacity="0.62"
-        strokeWidth="1.75"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
-      />
-
-      {/* Patchy 5-o'clock jaw stubble stippling */}
-      <g fill={main} fillOpacity="0.48">
-        <rect x="21.5" y="61" width="1.8" height="2.2" />
-        <rect x="25" y="65" width="1.8" height="2.2" />
-        <rect x="28.5" y="69" width="1.8" height="2" />
-        <rect x="33" y="72" width="1.8" height="2" />
-        <rect x="38" y="74.2" width="1.8" height="2" />
-        <rect x="43.5" y="75.6" width="1.8" height="1.8" />
-        <rect x="50.5" y="75.6" width="1.8" height="1.8" />
-        <rect x="56" y="74.2" width="1.8" height="2" />
-        <rect x="61" y="72" width="1.8" height="2" />
-        <rect x="65.5" y="69" width="1.8" height="2" />
-        <rect x="69" y="65" width="1.8" height="2.2" />
-        <rect x="72.5" y="61" width="1.8" height="2.2" />
-        <rect x="26" y="60.5" width="1.6" height="1.8" />
-        <rect x="68.5" y="60.5" width="1.6" height="1.8" />
-        <rect x="34" y="67.5" width="1.5" height="1.6" />
-        <rect x="60.5" y="67.5" width="1.5" height="1.6" />
-      </g>
-
-      {/* Distinct middle-aged double-chin & under-lip fold */}
-      <path
-        d="M39.5 69.5L48 71.8L56.5 69.5"
-        stroke={main}
-        strokeOpacity="0.72"
-        strokeWidth="1.8"
-        strokeLinecap="square"
-      />
-      <path
-        d="M37 74L48 76.2L59 74"
-        stroke={main}
-        strokeOpacity="0.46"
-        strokeWidth="1.55"
-        strokeLinecap="square"
-      />
-
-      {/* ===== FACE (BROWS, EYES, MOUTH) ===== */}
-      {effectiveMood === 'smug' ? (
-        <>
-          {/* One flat bushy bored brow + one high cocked patronizing eyebrow */}
-          <path
-            d="M26.5 40.5H43.5"
-            stroke={main}
-            strokeWidth="4"
-            strokeLinecap="square"
-          />
-          <path
-            d="M52.5 36.2L61 32.8L70 37.5"
-            stroke={main}
-            strokeWidth="4"
-            strokeLinecap="square"
-            strokeLinejoin="miter"
-          />
-          {/* Heavy-lidded superior eyes with sclera box, thick lids & judging pupils */}
-          <polygon points="28.5,44.8 43,44.8 42,51.4 29.5,51.4" fill={main} fillOpacity="0.2" />
-          <polygon points="53,44 67.5,44 66.5,51 54,51" fill={main} fillOpacity="0.2" />
-          <path
-            d="M27.5 44.8H43.8M52.2 44H68.5"
-            stroke={main}
-            strokeWidth="3.2"
-            strokeLinecap="square"
-          />
-          <rect x="34.5" y="46.2" width="6" height="5" fill={main} />
-          <rect x="56.5" y="45.6" width="6" height="5.2" fill={main} />
-          <rect x="35.6" y="47" width="1.8" height="1.8" fill="#0B0D12" />
-          <rect x="57.6" y="46.4" width="1.8" height="1.8" fill="#0B0D12" />
-          {/* Insufferable one-sided upturned smirk + lower lip line & corner dimple */}
-          <path
-            d="M36.5 64L51 63.2L61.8 58"
-            stroke={main}
-            strokeWidth="3.8"
-            strokeLinecap="square"
-            strokeLinejoin="miter"
-          />
-          <path
-            d="M42.5 66.8L53.5 66.2"
-            stroke={main}
-            strokeOpacity="0.55"
-            strokeWidth="1.5"
-            strokeLinecap="square"
-          />
-          <path
-            d="M61 56.2L63.8 59"
-            stroke={main}
-            strokeOpacity="0.72"
-            strokeWidth="1.7"
-            strokeLinecap="square"
-          />
-        </>
-      ) : effectiveMood === 'solemn' ? (
-        <>
-          {/* Drooped weary middle-aged brows */}
-          <path
-            d="M27 41.8L43.2 38.2M69 41.8L52.8 38.2"
-            stroke={main}
-            strokeWidth="3.8"
-            strokeLinecap="square"
-          />
-          {/* Heavy half-shut exhausted eyes */}
-          <path
-            d="M28.5 46.8H43M53 46.8H67.5"
-            stroke={main}
-            strokeWidth="2.8"
-            strokeLinecap="square"
-          />
-          <rect x="32.5" y="48.2" width="8" height="3.2" fill={main} />
-          <rect x="55.5" y="48.2" width="8" height="3.2" fill={main} />
-          {/* Quiet disappointed flat frown */}
-          <path
-            d="M36.5 64.5L48 62.2L59.5 64.5"
-            stroke={main}
-            strokeWidth="3.6"
-            strokeLinecap="square"
-            strokeLinejoin="miter"
-          />
-        </>
-      ) : effectiveMood === 'disappointed' ? (
-        <>
-          {/* Flat unimpressed heavy deadpan brows */}
-          <path
-            d="M26.5 40.8H43.8M52.2 42.2L69.5 39.8"
-            stroke={main}
-            strokeWidth="3.9"
-            strokeLinecap="square"
-          />
-          {/* Heavy upper eyelids + judging side-eye pupils */}
-          <polygon points="28.5,46 43,46 42.2,51.4 29.2,51.4" fill={main} fillOpacity="0.18" />
-          <polygon points="53,46 67.5,46 66.8,51.4 53.8,51.4" fill={main} fillOpacity="0.18" />
-          <path
-            d="M27.8 46H43.6M52.4 46H68.2"
-            stroke={main}
-            strokeWidth="3.2"
-            strokeLinecap="square"
-          />
-          <rect x="37" y="47.8" width="5.2" height="4" fill={main} />
-          <rect x="60.5" y="47.8" width="5.2" height="4" fill={main} />
-          {/* Tight unimpressed sideways grimace */}
-          <path
-            d="M35.5 64.2L59.5 62.2"
-            stroke={main}
-            strokeWidth="3.5"
-            strokeLinecap="square"
-          />
-        </>
-      ) : effectiveMood === 'furious' ? (
-        <>
-          {/* Throbbing middle-aged rage temple vein */}
-          <path
-            d="M65.5 26.5L68.5 29.5L71.5 26.5M65.5 33.5L68.5 30.5L71.5 33.5"
-            stroke="#FF2E63"
-            strokeWidth="2"
-            strokeLinecap="square"
-          />
-          {/* Steep collided rage brows */}
-          <path
-            d="M24.5 34.5L45 43.8M71.5 34.5L51 43.8"
-            stroke={main}
-            strokeWidth="5"
-            strokeLinecap="square"
-          />
-          {/* Razor glaring wedge eyes */}
-          <polygon points="27.5,43 44,46.8 32,52.5" fill={main} />
-          <polygon points="68.5,43 52,46.8 64,52.5" fill={main} />
-          {/* Wide shouting angular mouth */}
-          <polygon
-            points="32,59 64,59 67,64.5 62,70.5 34,70.5 29,64.5"
-            fill="#FF2E63"
-            stroke={main}
-            strokeWidth="2.8"
-            strokeLinejoin="miter"
-          />
-          {/* Clenched top teeth bar */}
-          <polygon points="34.5,60.5 61.5,60.5 60,64 36,64" fill="#F4F6FA" />
-        </>
-      ) : (
-        <>
-          {effectiveMood === 'proud' ? (
-            <path
-              d="M27.5 37.8L43.5 41.8M68.5 37.8L52.5 41.8"
-              stroke={main}
-              strokeWidth="4.2"
-              strokeLinecap="square"
-            />
-          ) : (
-            <path
-              d="M26.5 37.2L44 43.6M69.5 37.2L52 43.6"
-              stroke={main}
-              strokeWidth="4.4"
-              strokeLinecap="square"
-            />
-          )}
-
-          <path
-            d="M28.5 44.8H43M53 44.8H67.5"
-            stroke={main}
-            strokeWidth="2.6"
-            strokeLinecap="square"
-          />
-          <rect x="33.5" y="46" width="6.5" height="5.8" fill={main} />
-          <rect x="56" y="46" width="6.5" height="5.8" fill={main} />
-
-          {effectiveMood === 'proud' ? (
-            <path
-              d="M34 61L44 65.8L63 59.5"
-              stroke={main}
-              strokeWidth="4"
-              strokeLinecap="square"
-              strokeLinejoin="miter"
-            />
-          ) : (
-            <path
-              d="M34 64.8L43 60.8L52 63.8L62 60"
-              stroke={main}
-              strokeWidth="4"
-              strokeLinecap="square"
-              strokeLinejoin="miter"
-            />
-          )}
-        </>
-      )}
 
       {/* ===== FRONT HEADGEAR HINDRANCES ===== */}
       {config.headgear === 'cone' && (

@@ -5536,6 +5536,11 @@ button:focus-visible {
   }
 }
 
+.clive-pixel-head {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
 /* ===== ADAPTIVE WORKOUT MUSIC BUTTON & EQUALIZER ===== */
 .music-btn.is-playing {
   border-color: rgba(200, 255, 46, 0.5);
