@@ -7,13 +7,20 @@ import type {
   AvatarOutfit,
   Difficulty,
   DurationMinutes,
+  EntitlementId,
   Equipment,
   LocationPreset,
   OwnedAvatarItems,
   SavedDayState,
+  SupporterPerks,
   WorkoutHistory,
   WorkoutPreferences,
 } from '../types';
+import {
+  mergeSupporterPerks,
+  normalizeSupporterPerks,
+  VALID_ENTITLEMENTS,
+} from './entitlements';
 import {
   DEFAULT_AVATAR,
   DEFAULT_OWNED_AVATAR,
@@ -25,6 +32,7 @@ export interface SyncSnapshot {
   history: WorkoutHistory;
   avatarConfig: AvatarConfig;
   ownedItems: OwnedAvatarItems;
+  supporterPerks?: SupporterPerks;
   todayState?: SavedDayState | null;
   updatedAt: string;
 }
@@ -69,6 +77,7 @@ const VALID_COLORS = new Set<AvatarColor>([
   'cyan',
   'orange',
   'crimson',
+  'gold',
 ]);
 const VALID_HEADGEAR = new Set<AvatarHeadgear>([
   'none',
@@ -82,6 +91,7 @@ const VALID_HEADGEAR = new Set<AvatarHeadgear>([
   'anvil',
   'crown-cardboard',
   'clown',
+  'overlord-crown',
 ]);
 const VALID_EYEWEAR = new Set<AvatarEyewear>([
   'none',
@@ -104,6 +114,7 @@ const VALID_OUTFITS = new Set<AvatarOutfit>([
   'sign',
   'tutu',
   'trash',
+  'gold-lanyard',
 ]);
 
 const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -117,6 +128,8 @@ interface CompactBackupPayloadV1 {
   h: [number, string | null, string[]];
   a: [AvatarColor, AvatarHeadgear, AvatarEyewear, AvatarOutfit];
   o: [AvatarColor[], AvatarHeadgear[], AvatarEyewear[], AvatarOutfit[]];
+  /** Optional supporter entitlements tuple: [entitlements[], customTitle, bonusClaimed] */
+  s?: [EntitlementId[], string, boolean];
 }
 
 interface RemoteWorkoutRow {
@@ -542,6 +555,14 @@ export function mergeSnapshots(
     updatedAt: mergedUpdatedAt,
   };
 
+  if (local.supporterPerks || remote.supporterPerks) {
+    merged.supporterPerks = mergeSupporterPerks(
+      local.supporterPerks,
+      remote.supporterPerks,
+      remoteIsNewer
+    );
+  }
+
   if (local.todayState !== undefined || remote.todayState !== undefined) {
     merged.todayState =
       newer.todayState !== undefined ? newer.todayState : older.todayState;
@@ -649,6 +670,17 @@ export function encodeBackupCode(snapshot: SyncSnapshot): string {
       unionUnique(DEFAULT_OWNED_AVATAR.outfits, snapshot.ownedItems.outfits),
     ],
   };
+
+  if (snapshot.supporterPerks) {
+    const normalizedPerks = normalizeSupporterPerks(snapshot.supporterPerks);
+    if (normalizedPerks.entitlements.length > 0 || normalizedPerks.customTitle) {
+      payload.s = [
+        normalizedPerks.entitlements,
+        normalizedPerks.customTitle,
+        normalizedPerks.bonusClaimed,
+      ];
+    }
+  }
 
   return `${BACKUP_PREFIX}${toBase64Url(JSON.stringify(payload))}`;
 }
@@ -778,6 +810,17 @@ export function decodeBackupCode(code: string): SyncSnapshot | null {
     ),
   };
 
+  let supporterPerks: SupporterPerks | undefined;
+  if (Array.isArray(record.s) && record.s.length >= 2) {
+    const [rawEnts, rawTitle, rawBonus] = record.s;
+    const validEnts = filterValidSet(rawEnts, VALID_ENTITLEMENTS);
+    supporterPerks = normalizeSupporterPerks({
+      entitlements: validEnts,
+      customTitle: typeof rawTitle === 'string' ? rawTitle : '',
+      bonusClaimed: Boolean(rawBonus),
+    });
+  }
+
   return {
     preferences: {
       difficulty: difficulty as Difficulty,
@@ -792,6 +835,7 @@ export function decodeBackupCode(code: string): SyncSnapshot | null {
     },
     avatarConfig,
     ownedItems,
+    ...(supporterPerks ? { supporterPerks } : {}),
     updatedAt: record.u,
   };
 }

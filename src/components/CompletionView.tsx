@@ -1,9 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { getCliveDisplayTitle, hasEntitlement } from '../lib/entitlements';
 import { pickQuip } from '../lib/quips';
 import { shareOrDownloadCard } from '../lib/shareCard';
 import { countAffordableNewItems } from '../lib/shop';
 import { playStepSelect } from '../lib/sound';
-import type { AvatarConfig, OwnedAvatarItems, WorkoutMode } from '../types';
+import { SHARON_VICTORY_QUIPS } from '../lib/tipJar';
+import type {
+  AvatarConfig,
+  OwnedAvatarItems,
+  SupporterPerks,
+  WorkoutMode,
+} from '../types';
 import { BackgroundDoodles } from './BackgroundDoodles';
 import { MascotAvatar } from './MascotAvatar';
 
@@ -15,6 +22,7 @@ interface CompletionViewProps {
   mode?: WorkoutMode;
   avatarConfig: AvatarConfig;
   ownedItems: OwnedAvatarItems;
+  supporterPerks?: SupporterPerks;
   canUndo: boolean;
   onUndo: () => void;
   onOpenAvatar: () => void;
@@ -31,6 +39,7 @@ export function CompletionView({
   mode = 'standard',
   avatarConfig,
   ownedItems,
+  supporterPerks,
   canUndo,
   onUndo,
   onOpenAvatar,
@@ -67,6 +76,18 @@ export function CompletionView({
   >('idle');
   const mascotWrapRef = useRef<HTMLDivElement | null>(null);
 
+  const hasSharon = hasEntitlement(supporterPerks, 'girlfriend-sharon');
+  const isOverlord = hasEntitlement(supporterPerks, 'pe-overlord');
+  const displayTitle = getCliveDisplayTitle(supporterPerks);
+  const sharonSpriteUrl = `${import.meta.env.BASE_URL}clive/sharon.png`;
+
+  const sharonVictoryLine = useMemo(() => {
+    if (!hasSharon || isZero) return null;
+    return SHARON_VICTORY_QUIPS[
+      Math.floor(Math.random() * SHARON_VICTORY_QUIPS.length)
+    ];
+  }, [hasSharon, isZero]);
+
   const handleShareVerdict = async () => {
     if (shareState === 'busy') return;
     playStepSelect(2);
@@ -77,8 +98,13 @@ export function CompletionView({
       const result = await shareOrDownloadCard(
         {
           variant: 'verdict',
-          kicker: 'KIT ON // OFFICIAL PE VERDICT',
+          kicker: isOverlord
+            ? 'KIT ON // ★ PE OVERLORD VERDICT'
+            : 'KIT ON // OFFICIAL PE VERDICT',
           badge: isFailure ? '☠ FAILURE MODE' : 'STANDARD RUN',
+          nameplate: displayTitle,
+          isOverlord,
+          sharonPortraitUrl: hasSharon ? sharonSpriteUrl : undefined,
           headline: isZero
             ? 'EARLY EXIT'
             : isPartial
@@ -98,7 +124,7 @@ export function CompletionView({
           footerUrl: 'KITON.ARKODAY.COM',
           footerSub: '4 COMPOUNDS · 2 SETS TO FAILURE',
           filename: 'kit-on-verdict.png',
-          shareText: `Cleared ${completedCount}/${plannedCount} on Kit On (+${earnedPoints} pts). Mr. Clive’s verdict: "${subtitleLine}" — https://kiton.arkoday.com`,
+          shareText: `Cleared ${completedCount}/${plannedCount} on Kit On (+${earnedPoints} pts). ${displayTitle}’s verdict: "${subtitleLine}" — https://kiton.arkoday.com`,
         },
         svgEl
       );
@@ -173,6 +199,21 @@ export function CompletionView({
                 : 'WELL DONE'}
         </h1>
         <p className="victory-line">CLIVE: “{subtitleLine}”</p>
+
+        {sharonVictoryLine && (
+          <div className="sharon-reaction-strip is-victory">
+            <img
+              src={sharonSpriteUrl}
+              alt=""
+              aria-hidden="true"
+              className="sharon-mini-head"
+            />
+            <span>
+              <strong className="sharon-speaker-name">SHARON:</strong> “
+              {sharonVictoryLine}”
+            </span>
+          </div>
+        )}
 
         <p className="completion-points">+{displayEarned} PTS</p>
         <p className="completion-subtitle">

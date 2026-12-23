@@ -19,6 +19,7 @@ import { AVATAR_COLOR_HEX, MascotAvatar } from './MascotAvatar';
 
 interface GrabCutsceneProps {
   avatarConfig: AvatarConfig;
+  customTitle?: string;
   onDone: () => void;
 }
 
@@ -46,7 +47,12 @@ function GrabHand({ side }: { side: 'left' | 'right' }) {
   );
 }
 
-export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
+export function GrabCutscene({
+  avatarConfig,
+  customTitle,
+  onDone,
+}: GrabCutsceneProps) {
+  const speakerLabel = customTitle?.trim() || 'CLIVE';
   const script = useMemo(() => pickGrabScript(), []);
   const palette = AVATAR_COLOR_HEX[avatarConfig.color] ?? AVATAR_COLOR_HEX.volt;
 
@@ -210,7 +216,7 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
       <div className="grab-pov-stage">
         {(phase === 'lift' || phase === 'judge-1') && (
           <span className="grab-impact-stamp is-gloom" aria-hidden="true">
-            // {script.stamp}
+            // {customTitle?.trim() || script.stamp}
           </span>
         )}
 
@@ -271,7 +277,7 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
         {/* Dry deadpan two-beat dialogue */}
         {phase === 'judge-1' && (
           <div key="judge-1" className="grab-speech-box is-gloom-box">
-            <span className="grab-speech-tag is-cool">// CLIVE</span>
+            <span className="grab-speech-tag is-cool">// {speakerLabel}</span>
             <p className="grab-speech-text is-dry">{script.setup}</p>
           </div>
         )}
@@ -279,7 +285,7 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
         {phase === 'judge-2' && (
           <div key="judge-2" className="grab-speech-box is-verdict-box">
             <span className="grab-speech-tag is-muted-amber">
-              // CLIVE
+              // {speakerLabel}
             </span>
             <p className="grab-speech-text is-dry">{script.punchline}</p>
           </div>

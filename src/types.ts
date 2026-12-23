@@ -110,7 +110,8 @@ export type AvatarColor =
   | 'ice'
   | 'cyan'
   | 'orange'
-  | 'crimson';
+  | 'crimson'
+  | 'gold';
 
 export type AvatarHeadgear =
   | 'none'
@@ -123,7 +124,8 @@ export type AvatarHeadgear =
   | 'pigeon'
   | 'anvil'
   | 'crown-cardboard'
-  | 'clown';
+  | 'clown'
+  | 'overlord-crown';
 
 export type AvatarEyewear =
   | 'none'
@@ -145,7 +147,8 @@ export type AvatarOutfit =
   | 'cone-collar'
   | 'sign'
   | 'tutu'
-  | 'trash';
+  | 'trash'
+  | 'gold-lanyard';
 
 export interface AvatarConfig {
   color: AvatarColor;
@@ -161,7 +164,22 @@ export interface OwnedAvatarItems {
   outfits: AvatarOutfit[];
 }
 
+export type EntitlementId =
+  | 'custom-title'
+  | 'girlfriend-sharon'
+  | 'pe-overlord';
+
+export type EntitlementSource = 'code' | 'stripe-redirect' | 'cloud';
+
+export interface EntitlementRecord {
+  id: EntitlementId;
+  grantedAt: string;
+  source: EntitlementSource;
+}
+
 export interface SupporterPerks {
+  entitlements: EntitlementId[];
+  records?: EntitlementRecord[];
   hasCustomTitle: boolean;
   customTitle: string;
   hasGirlfriend: boolean;

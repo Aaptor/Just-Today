@@ -15,6 +15,7 @@ export const AVATAR_COLOR_HEX: Record<
   cyan: { hex: '#22E5FF', label: 'Mint Fresh', secondary: '#C8FF2E' },
   orange: { hex: '#FF6B2B', label: 'Hazard Orange', secondary: '#C8FF2E' },
   crimson: { hex: '#EF4444', label: 'Tomato Red', secondary: '#FFB800' },
+  gold: { hex: '#D9B44A', label: '1998 Gold', secondary: '#CF262E' },
 };
 
 function hexToRgb01(hex: string): [number, number, number] {
@@ -133,6 +134,32 @@ export function MascotAvatar({
       )}
 
       {/* ===== BACK HEADGEAR LAYER (CLOWN WIG SIDE BURSTS) ===== */}
+      {config.headgear === 'overlord-crown' && (
+        <>
+          {/* Sovereign PE Overlord retro pixel gold-and-crimson crown */}
+          <polygon
+            points="21,25 23,8 34,17 48,4 62,17 73,8 75,25"
+            fill="#D9B44A"
+            stroke="#0B0D12"
+            strokeWidth="2.4"
+            strokeLinejoin="miter"
+          />
+          <rect
+            x="21"
+            y="21"
+            width="54"
+            height="6"
+            fill="#CF262E"
+            stroke="#0B0D12"
+            strokeWidth="2"
+          />
+          <rect x="44.5" y="13" width="7" height="7" fill="#CF262E" stroke="#0B0D12" strokeWidth="1.6" />
+          <rect x="30" y="17" width="4" height="4" fill="#EAE4D7" />
+          <rect x="62" y="17" width="4" height="4" fill="#EAE4D7" />
+          <rect x="46" y="2" width="4" height="4" fill="#EAE4D7" stroke="#0B0D12" strokeWidth="1.2" />
+        </>
+      )}
+
       {config.headgear === 'clown' && (
         <>
           {/* Left giant multi-color jagged clown hair puffs */}
@@ -385,6 +412,32 @@ export function MascotAvatar({
             strokeWidth="1.8"
             strokeLinecap="square"
           />
+        </>
+      )}
+
+      {config.headgear === 'overlord-crown' && (
+        <>
+          {/* Sovereign PE Overlord retro pixel gold-and-crimson crown */}
+          <polygon
+            points="21,25 23,8 34,17 48,4 62,17 73,8 75,25"
+            fill="#D9B44A"
+            stroke="#0B0D12"
+            strokeWidth="2.4"
+            strokeLinejoin="miter"
+          />
+          <rect
+            x="21"
+            y="21"
+            width="54"
+            height="6"
+            fill="#CF262E"
+            stroke="#0B0D12"
+            strokeWidth="2"
+          />
+          <rect x="44.5" y="13" width="7" height="7" fill="#CF262E" stroke="#0B0D12" strokeWidth="1.6" />
+          <rect x="30" y="17" width="4" height="4" fill="#EAE4D7" />
+          <rect x="62" y="17" width="4" height="4" fill="#EAE4D7" />
+          <rect x="46" y="2" width="4" height="4" fill="#EAE4D7" stroke="#0B0D12" strokeWidth="1.2" />
         </>
       )}
 
@@ -1116,6 +1169,40 @@ export function MascotAvatar({
             opacity="0.7"
           />
           <rect x="22" y="72" width="52" height="4.5" fill="#EC4899" stroke="#0B0D12" strokeWidth="1.4" />
+        </>
+      )}
+
+      {config.outfit === 'gold-lanyard' && (
+        <>
+          {/* 1998 semi-pro championship gold-striped tracksuit collar & gleaming gold whistle */}
+          <polygon
+            points="16,74 34,74 48,86 62,74 80,74 84,92 12,92"
+            fill="#1B1918"
+            stroke="#0B0D12"
+            strokeWidth="2.4"
+            strokeLinejoin="miter"
+          />
+          <path
+            d="M18 78L34 78M62 78L78 78M16 83L32 83M64 83L80 83"
+            stroke="#D9B44A"
+            strokeWidth="2.4"
+            strokeLinecap="square"
+          />
+          <path
+            d="M34 74L48 87L62 74"
+            stroke="#CF262E"
+            strokeWidth="3.2"
+            strokeLinejoin="miter"
+          />
+          {/* Gleaming solid-gold PE Overlord whistle */}
+          <polygon
+            points="42,84 54,84 56,90 48,93 42,90"
+            fill="#D9B44A"
+            stroke="#0B0D12"
+            strokeWidth="2"
+            strokeLinejoin="miter"
+          />
+          <rect x="45" y="86" width="4" height="2" fill="#EAE4D7" />
         </>
       )}
     </svg>

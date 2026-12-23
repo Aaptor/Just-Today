@@ -1,4 +1,7 @@
-import type { SupporterPerks } from '../types';
+import type { EntitlementSource, SupporterPerks } from '../types';
+import { grantEntitlement, OVERLORD_BONUS_POINTS } from './entitlements';
+
+export { OVERLORD_BONUS_POINTS };
 
 export interface CliveTipTier {
   id: 'title' | 'girlfriend' | 'overlord';
@@ -12,14 +15,7 @@ export interface CliveTipTier {
   url?: string;
 }
 
-/**
- * Paste your Ko-fi (e.g. 'https://ko-fi.com/yourname'),
- * Buy Me a Coffee (e.g. 'https://buymeacoffee.com/yourname'),
- * or Stripe Payment Link here to activate live checkout!
- */
 export const TIP_JAR_BASE_URL = '';
-
-export const OVERLORD_BONUS_POINTS = 5000;
 
 export const CUSTOM_TITLE_PRESETS = [
   'HEAD OF PE (REAL)',
@@ -28,6 +24,8 @@ export const CUSTOM_TITLE_PRESETS = [
   'SIR CLIVE ’98',
   'DIVORCED LEGEND',
   'FLAT 4B EMPEROR',
+  'BLEEP TEST KING',
+  'ASTRA DRIVER',
 ];
 
 export const SHARON_BOYFRIEND_QUIPS = [
@@ -38,6 +36,26 @@ export const SHARON_BOYFRIEND_QUIPS = [
   'Sharon says you lot actually work pretty hard. Soft liberal talk if you ask me, but I’m not arguing before date night at Nando’s.',
 ];
 
+export const SHARON_WARDROBE_REACTIONS = [
+  'Honestly Clive, it brings out your eyes — stop whinging.',
+  'Oh bless you, you look smashing in that, love. Keep it on for Accounts.',
+  'Don’t listen to him — he secretly loves the attention.',
+  'Much better than that stained 2007 polo shirt he wears to Nando’s.',
+  'I’m taking a photo of this for Brenda in HR immediately.',
+];
+
+export const SHARON_POKE_INTERVENTIONS = [
+  'Leave him alone love, his forehead vein’s starting to pulse again!',
+  'Clive, deep breaths — remember what the nurse said about your blood pressure.',
+  'Honestly, poke him one more time and he’ll be sulking in the Astra all evening.',
+];
+
+export const SHARON_VICTORY_QUIPS = [
+  'Well done love! Ignore Clive — he got winded carrying a ream of A4 paper to Accounts this morning.',
+  'Cracking session! I’ve told Clive to let you off the extra laps, though he’s still glaring at his stopwatch.',
+  'Proper shift, that. If Clive gives you any cheek, remind him I still beat his Tesco unloading time.',
+];
+
 export const CLIVE_TIP_TIERS: CliveTipTier[] = [
   {
     id: 'title',
@@ -46,7 +64,7 @@ export const CLIVE_TIP_TIERS: CliveTipTier[] = [
     title: 'CUSTOM TITLE FOR CLIVE',
     subtitle: 'REWRITE HIS NAMEPLATE EVERYWHERE IN THE APP',
     perkSummary:
-      'Unlocks a custom title (up to 24 chars) displayed on Clive’s cover portrait, Wardrobe plinth & Share Cards.',
+      'Unlocks a custom title (up to 24 chars) across Clive’s Home cover, Intro Cutscene stamp, Briefing Desk, Wardrobe plinth & Share Cards.',
     cliveLine:
       'Finally peeling “Acting” off my door after twenty-two years?! Careful what you type, sunshine — I’m framing it.',
     url: 'https://buy.stripe.com/28E14n3zre4e7j9gX728807',
@@ -56,9 +74,9 @@ export const CLIVE_TIP_TIERS: CliveTipTier[] = [
     amountLabel: '£4',
     amountGbp: 4,
     title: 'BUY CLIVE A GIRLFRIEND',
-    subtitle: 'UNLOCK “SHARON FROM ACCOUNTS” IN-APP',
+    subtitle: 'UNLOCK “SHARON FROM ACCOUNTS” PIXEL CO-STAR',
     perkSummary:
-      'Pins a “♥ TAKEN · SHARON” badge on Clive’s portrait & Wardrobe + unlocks smug boyfriend quips about moving on from Carol.',
+      'Adds Sharon’s 2-colour pixel portrait on Home, Wardrobe & Share Cards, live Sharon reactions when you dress/poke Clive, Victory cameos & secret Desk Drawer Page 09.',
     cliveLine:
       'A proper girlfriend?! Sharon from Accounts?! Tell my ex-wife Carol I’m thriving and I didn’t even need her bloody Dualit toaster!',
     url: 'https://buy.stripe.com/7sY00j1rj6BM9rhfT328806',
@@ -68,11 +86,11 @@ export const CLIVE_TIP_TIERS: CliveTipTier[] = [
     amountLabel: '£7',
     amountGbp: 7,
     title: 'FULL PE OVERLORD BUNDLE',
-    subtitle: 'CUSTOM TITLE + SHARON + 5,000 WARDROBE PTS',
+    subtitle: 'TITLE + SHARON + 3 GOLD ITEMS + 5,000 PTS',
     perkSummary:
-      'Unlocks Custom Title, Sharon from Accounts, a permanent ★ SUPPORTER seal, plus +5,000 pts to humiliate Clive immediately.',
+      'Unlocks Custom Title, Sharon from Accounts, 3 exclusive PE Overlord Wardrobe items (1998 Gold coat, Overlord Crown, Gold Lanyard), Overlord prestige frames & +5,000 pts.',
     cliveLine:
-      'Custom title, a bird from Accounts, AND five grand of novelty torture gear?! Bloody hell, you’ve bought the entire PE department.',
+      'Custom title, Sharon from Accounts, solid-gold PE kit, AND five grand of novelty gear?! Bloody hell, you’ve bought the entire department.',
     url: 'https://buy.stripe.com/6oUaEXb1Tf8ieLB8qB28805',
   },
 ];
@@ -84,12 +102,12 @@ export function getTipCheckoutUrl(tier: CliveTipTier): string | null {
 }
 
 /**
- * Offline supporter code redemption (put the matching code in your Ko-fi /
- * Buy Me a Coffee / Stripe thank-you message so buyers unlock instantly with zero login).
+ * Offline supporter code redemption backed by the Entitlements registry.
  */
 export function redeemSupporterCode(
   rawCode: string,
-  current: SupporterPerks
+  current: SupporterPerks,
+  source: EntitlementSource = 'code'
 ): {
   ok: boolean;
   nextPerks: SupporterPerks;
@@ -99,46 +117,49 @@ export function redeemSupporterCode(
   const code = rawCode.trim().toUpperCase().replace(/\s+/g, '');
 
   if (code === 'CLIVE-TITLE' || code === 'TITLE') {
+    const { nextPerks, bonusPoints } = grantEntitlement(
+      current,
+      'custom-title',
+      source
+    );
     return {
       ok: true,
-      nextPerks: {
-        ...current,
-        hasCustomTitle: true,
-        customTitle: current.customTitle || 'HEAD OF PE (REAL)',
-      },
-      bonusPoints: 0,
-      message: 'Custom Title unlocked! Type whatever you want on Clive’s nameplate below.',
+      nextPerks,
+      bonusPoints,
+      message:
+        'Custom Title unlocked! Edit Clive’s nameplate below — it updates everywhere in the app.',
     };
   }
 
   if (code === 'CLIVE-SHARON' || code === 'SHARON') {
+    const { nextPerks, bonusPoints } = grantEntitlement(
+      current,
+      'girlfriend-sharon',
+      source
+    );
     return {
       ok: true,
-      nextPerks: {
-        ...current,
-        hasGirlfriend: true,
-      },
-      bonusPoints: 0,
-      message: '♥ Sharon from Accounts unlocked! Clive is now insufferably smug about being taken.',
+      nextPerks,
+      bonusPoints,
+      message:
+        '♥ Sharon from Accounts unlocked! Check Clive’s cover, Wardrobe, Victory screen & Desk Drawer Page 09.',
     };
   }
 
   if (code === 'CLIVE-BOSS' || code === 'OVERLORD') {
-    const grantBonus = !current.bonusClaimed;
+    const { nextPerks, bonusPoints } = grantEntitlement(
+      current,
+      'pe-overlord',
+      source
+    );
     return {
       ok: true,
-      nextPerks: {
-        ...current,
-        hasCustomTitle: true,
-        customTitle: current.customTitle || 'PE OVERLORD',
-        hasGirlfriend: true,
-        hasOverlordBundle: true,
-        bonusClaimed: true,
-      },
-      bonusPoints: grantBonus ? OVERLORD_BONUS_POINTS : 0,
-      message: grantBonus
-        ? '★ Full PE Overlord Bundle unlocked! Custom Title + Sharon + 5,000 Wardrobe pts added!'
-        : '★ Full PE Overlord Bundle active! (5,000 bonus pts already claimed.)',
+      nextPerks,
+      bonusPoints,
+      message:
+        bonusPoints > 0
+          ? '★ Full PE Overlord Bundle unlocked! Custom Title + Sharon + 3 exclusive Gold Wardrobe items + 5,000 pts!'
+          : '★ Full PE Overlord Bundle active! Custom Title + Sharon + 3 exclusive Gold Wardrobe items unlocked.',
     };
   }
 
@@ -146,6 +167,6 @@ export function redeemSupporterCode(
     ok: false,
     nextPerks: current,
     bonusPoints: 0,
-    message: 'Unrecognised code. Check your receipt thank-you note and try again.',
+    message: 'Unrecognised code. Check your receipt and try again.',
   };
 }

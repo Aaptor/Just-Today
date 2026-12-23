@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { getCliveDisplayTitle, hasEntitlement } from '../lib/entitlements';
 import {
   playBack,
   playEquipToggle,
@@ -7,12 +8,13 @@ import {
   playStageClear,
   playStepSelect,
 } from '../lib/sound';
-import type { AvatarConfig } from '../types';
+import type { AvatarConfig, SupporterPerks } from '../types';
 import { CliveStoryView } from './CliveStoryView';
 import { MascotAvatar } from './MascotAvatar';
 
 interface AboutScreenProps {
   avatarConfig: AvatarConfig;
+  supporterPerks?: SupporterPerks;
   onBack: () => void;
   onStartSetup: () => void;
   onOpenTipJar?: () => void;
@@ -122,7 +124,23 @@ interface DrawerNotePage {
   crossedOut?: string;
   footnote: string;
   cliveShout: string;
+  isSharonNote?: boolean;
 }
+
+const SHARON_DRAWER_PAGE: DrawerNotePage = {
+  id: 'sharon-note',
+  dateStamp: 'TUE 12:35 PM · FROM ACCOUNTS ♥',
+  title: 'POST-IT FROM SHARON (ACCOUNTS)',
+  lines: [
+    'Clive love — left your shepherd’s pie in the staffroom fridge behind the oat milk so you don’t have a meltdown.',
+    'Please stop timing me unloading the Tesco shop on your Casio stopwatch. Four minutes is plenty fast for two bags of tins.',
+    'Also take your Boots “Comfort Cloud” insoles out of the office microwave before the caretaker finds them. See you at Nando’s at seven. ♥',
+  ],
+  footnote: 'LOVE, SHARON (ACCOUNTS) — X',
+  cliveShout:
+    'OI!! DON’T TOUCH SHARON’S NOTE!! THAT’S PRIVATE COUPLES CORRESPONDENCE — TELL CAROL I’M THRIVING!!',
+  isSharonNote: true,
+};
 
 const DRAWER_NOTE_PAGES: DrawerNotePage[] = [
   {
@@ -315,6 +333,7 @@ const HABIT_GRIDS = {
 
 export function AboutScreen({
   avatarConfig,
+  supporterPerks,
   onBack,
   onStartSetup,
   onOpenTipJar,
@@ -362,8 +381,15 @@ export function AboutScreen({
     selectedArtifact !== null &&
     revealedRealityIds.includes(selectedArtifact.id);
 
+  const hasSharon = hasEntitlement(supporterPerks, 'girlfriend-sharon');
+  const displayTitle = getCliveDisplayTitle(supporterPerks);
+  const drawerPages = hasSharon
+    ? [...DRAWER_NOTE_PAGES, SHARON_DRAWER_PAGE]
+    : DRAWER_NOTE_PAGES;
+
   // Dynamic Clive mood escalates as you dig deeper into his life!
-  const activeDrawerPage = DRAWER_NOTE_PAGES[notePageIdx];
+  const safePageIdx = Math.min(notePageIdx, drawerPages.length - 1);
+  const activeDrawerPage = drawerPages[safePageIdx];
   const cliveMood: 'smug' | 'disappointed' | 'furious' =
     incidentOpened || (drawerOpen && notePageIdx >= 3)
       ? 'furious'
@@ -564,13 +590,16 @@ export function AboutScreen({
                     ? 'COMPOSURE: LOST'
                     : unlockedCount >= 3
                       ? 'SWEATING'
-                      : 'HEAD OF PE (ACTING)'}
+                      : supporterPerks?.hasCustomTitle &&
+                          supporterPerks.customTitle
+                        ? displayTitle
+                        : 'HEAD OF PE (ACTING)'}
                 </span>
               </div>
 
               <div className="briefing-live-feed" role="status" aria-live="polite">
                 <div className="briefing-feed-head">
-                  <span className="about-kicker">// MR. CLIVE</span>
+                  <span className="about-kicker">// {displayTitle}</span>
                   <span className="briefing-progress-dots" aria-hidden="true">
                     {DESK_ARTIFACTS.map((art) => (
                       <span
@@ -719,7 +748,7 @@ export function AboutScreen({
                   <span className="desk-drawer-title">
                     {drawerOpen
                       ? 'SHUT DRAWER (HIDE NOTEPAD) ▲'
-                      : `PULL OPEN DRAWER · CRUMPLED NOTEPAD [${DRAWER_NOTE_PAGES.length} PAGES] ▼`}
+                      : `PULL OPEN DRAWER · CRUMPLED NOTEPAD [${drawerPages.length} PAGES] ▼`}
                   </span>
                 </span>
                 <span className="desk-drawer-handle" aria-hidden="true" />
@@ -729,8 +758,10 @@ export function AboutScreen({
                 <div className="desk-drawer-cavity">
                   <article
                     key={activeDrawerPage.id}
-                    className="clive-paper-page"
-                    aria-label={`Clive's notepad page ${notePageIdx + 1} of ${DRAWER_NOTE_PAGES.length}`}
+                    className={`clive-paper-page ${
+                      activeDrawerPage.isSharonNote ? 'is-sharon-note' : ''
+                    }`}
+                    aria-label={`Clive's notepad page ${safePageIdx + 1} of ${drawerPages.length}`}
                   >
                     <div className="paper-perf-edge" aria-hidden="true" />
                     <div className="paper-margin-line" aria-hidden="true" />
@@ -739,7 +770,9 @@ export function AboutScreen({
                     <div className="paper-page-inner">
                       <div className="paper-page-header">
                         <span className="paper-stamp">
-                          PRIVATE // DO NOT READ
+                          {activeDrawerPage.isSharonNote
+                            ? '♥ FROM SHARON (ACCOUNTS)'
+                            : 'PRIVATE // DO NOT READ'}
                         </span>
                         <span className="paper-date">
                           {activeDrawerPage.dateStamp}
@@ -774,23 +807,21 @@ export function AboutScreen({
                       className="paper-nav-btn"
                       onClick={() =>
                         handleFlipNotePage(
-                          (notePageIdx + DRAWER_NOTE_PAGES.length - 1) %
-                            DRAWER_NOTE_PAGES.length
+                          (safePageIdx + drawerPages.length - 1) %
+                            drawerPages.length
                         )
                       }
                     >
                       ‹ PREV PAGE
                     </button>
                     <span className="paper-nav-count">
-                      PAGE 0{notePageIdx + 1} / 0{DRAWER_NOTE_PAGES.length}
+                      PAGE 0{safePageIdx + 1} / 0{drawerPages.length}
                     </span>
                     <button
                       type="button"
                       className="paper-nav-btn"
                       onClick={() =>
-                        handleFlipNotePage(
-                          (notePageIdx + 1) % DRAWER_NOTE_PAGES.length
-                        )
+                        handleFlipNotePage((safePageIdx + 1) % drawerPages.length)
                       }
                     >
                       NEXT PAGE ›

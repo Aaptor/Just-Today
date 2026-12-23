@@ -1,4 +1,8 @@
 import { useMemo } from 'react';
+import {
+  getCliveDisplayTitle,
+  hasEntitlement,
+} from '../lib/entitlements';
 import { pickQuip } from '../lib/quips';
 import { countAffordableNewItems } from '../lib/shop';
 import { playStepSelect } from '../lib/sound';
@@ -94,17 +98,17 @@ export function StartScreen({
     return SPLASH_TEXTS[Math.floor(Math.random() * SPLASH_TEXTS.length)];
   }, [affordableCount]);
 
+  const hasSharon = hasEntitlement(supporterPerks, 'girlfriend-sharon');
+  const isOverlord = hasEntitlement(supporterPerks, 'pe-overlord');
   const menuQuip = useMemo(() => {
-    if (supporterPerks?.hasGirlfriend && Math.random() < 0.45) {
+    if (hasSharon && Math.random() < 0.45) {
       return SHARON_BOYFRIEND_QUIPS[
         Math.floor(Math.random() * SHARON_BOYFRIEND_QUIPS.length)
       ];
     }
     return pickQuip('menu');
-  }, [supporterPerks?.hasGirlfriend]);
-  const coverPlateLabel =
-    (supporterPerks?.hasCustomTitle && supporterPerks.customTitle.trim()) ||
-    'MR. CLIVE';
+  }, [hasSharon]);
+  const coverPlateLabel = getCliveDisplayTitle(supporterPerks);
   // Comical occasional realistic pointing hand nagging you toward START TODAY (~42% of menu visits)
   const showMenuPointingHand = useMemo(() => Math.random() < 0.42, []);
 
@@ -254,7 +258,9 @@ export function StartScreen({
           <div className="start-cover-row">
             <button
               type="button"
-              className="start-mark is-cover-face"
+              className={`start-mark is-cover-face ${
+                isOverlord ? 'is-overlord-cover' : ''
+              }`}
               onClick={() => {
                 playStepSelect(1);
                 onOpenAvatar();
@@ -264,15 +270,21 @@ export function StartScreen({
             >
               <span className="start-cover-corner tl" aria-hidden="true" />
               <span className="start-cover-corner br" aria-hidden="true" />
-              {supporterPerks?.hasGirlfriend && (
+              {hasSharon && (
                 <span
                   className="clive-sharon-badge"
                   title="Taken: Sharon from Accounts"
                 >
-                  ♥ SHARON
+                  <img
+                    src={`${import.meta.env.BASE_URL}clive/sharon.png`}
+                    alt=""
+                    aria-hidden="true"
+                    className="clive-sharon-mini-img"
+                  />
+                  <span>♥ SHARON</span>
                 </span>
               )}
-              {supporterPerks?.hasOverlordBundle && (
+              {isOverlord && (
                 <span className="clive-overlord-seal" aria-hidden="true">
                   ★
                 </span>

@@ -1,21 +1,24 @@
 import { useState } from 'react';
+import { getCliveDisplayTitle, hasEntitlement } from '../lib/entitlements';
 import {
   playBack,
   playEquipToggle,
   playRemove,
   playStepSelect,
 } from '../lib/sound';
-import type { AppSettings, CliveInterruptMode } from '../types';
+import type { AppSettings, CliveInterruptMode, SupporterPerks } from '../types';
 
 interface SettingsScreenProps {
   settings: AppSettings;
   soundOn: boolean;
   musicOn: boolean;
+  supporterPerks?: SupporterPerks;
   onUpdateSettings: (next: AppSettings) => void;
   onToggleSound: () => void;
   onToggleMusic: () => void;
   onReplayCutscene: () => void;
   onOpenSync: () => void;
+  onOpenTipJar?: () => void;
   onResetAll: () => void;
   onBack: () => void;
 }
@@ -42,11 +45,13 @@ export function SettingsScreen({
   settings,
   soundOn,
   musicOn,
+  supporterPerks,
   onUpdateSettings,
   onToggleSound,
   onToggleMusic,
   onReplayCutscene,
   onOpenSync,
+  onOpenTipJar,
   onResetAll,
   onBack,
 }: SettingsScreenProps) {
@@ -320,6 +325,47 @@ export function SettingsScreen({
           <div className="settings-section-head">
             <span className="settings-kicker">// DATA &amp; RESET</span>
           </div>
+
+          <div className="settings-row">
+            <div className="settings-row-copy">
+              <h2 className="settings-label">SUPPORTER PERKS &amp; CUSTOM TITLE</h2>
+              <p className="settings-desc">
+                {hasEntitlement(supporterPerks, 'pe-overlord')
+                  ? `Active: ★ PE Overlord · Title: ${getCliveDisplayTitle(supporterPerks)} · ♥ Sharon`
+                  : hasEntitlement(supporterPerks, 'custom-title') ||
+                      hasEntitlement(supporterPerks, 'girlfriend-sharon')
+                    ? `Active: ${
+                        hasEntitlement(supporterPerks, 'custom-title')
+                          ? `Title (${getCliveDisplayTitle(supporterPerks)})`
+                          : ''
+                      }${
+                        hasEntitlement(supporterPerks, 'custom-title') &&
+                        hasEntitlement(supporterPerks, 'girlfriend-sharon')
+                          ? ' · '
+                          : ''
+                      }${
+                        hasEntitlement(supporterPerks, 'girlfriend-sharon')
+                          ? '♥ Sharon from Accounts'
+                          : ''
+                      }`
+                    : 'Rename Clive, buy him a girlfriend (Sharon), unlock exclusive Gold gear, or claim a receipt code.'}
+              </p>
+            </div>
+            {onOpenTipJar && (
+              <button
+                type="button"
+                className="sync-btn sync-btn-secondary"
+                onClick={() => {
+                  playStepSelect(1);
+                  onOpenTipJar();
+                }}
+              >
+                MANAGE PERKS ▸
+              </button>
+            )}
+          </div>
+
+          <div className="settings-divider" />
 
           <div className="settings-row">
             <div className="settings-row-copy">

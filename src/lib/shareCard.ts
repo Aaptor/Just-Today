@@ -10,6 +10,9 @@ export interface ShareCardPayload {
   headline: string;
   quote: string;
   badge?: string;
+  nameplate?: string;
+  isOverlord?: boolean;
+  sharonPortraitUrl?: string;
   stats?: Array<{ label: string; value: string }>;
   tags?: string[];
   composure?: { percent: number; label: string };
@@ -30,6 +33,7 @@ const COLOR_MUTED = '#A8A095';
 const COLOR_CRIMSON = '#CF262E';
 const COLOR_SCARLET = '#E83B3B';
 const COLOR_OXBLOOD = '#5E1518';
+const COLOR_GOLD = '#D9B44A';
 
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -178,11 +182,11 @@ export async function renderShareCardBlob(
     ctx.fillRect(0, gy, CARD_W, 2);
   }
 
-  // Outer crimson/bone poster frame
+  // Outer crimson/bone poster frame (gold double-frame for PE Overlord supporters!)
   drawPixelBox(ctx, 36, 36, CARD_W - 72, CARD_H - 72, {
     fill: COLOR_PANEL,
-    border: COLOR_BONE,
-    borderWidth: 6,
+    border: payload.isOverlord ? COLOR_GOLD : COLOR_BONE,
+    borderWidth: payload.isOverlord ? 8 : 6,
     shadowOffset: 0,
   });
 
@@ -270,21 +274,49 @@ export async function renderShareCardBlob(
     ctx.drawImage(cliveImg, cx, cy, drawSize, drawSize);
   }
 
+  // Optional Sharon from Accounts pixel Polaroid sticker
+  if (payload.sharonPortraitUrl) {
+    try {
+      const sharonImg = await loadImage(payload.sharonPortraitUrl);
+      ctx.save();
+      ctx.translate(arenaX + arenaW - 118, arenaY + 116);
+      ctx.rotate(0.06);
+      drawPixelBox(ctx, -78, -86, 156, 184, {
+        fill: COLOR_BONE,
+        border: '#0A0908',
+        borderWidth: 4,
+        shadowOffset: 6,
+      });
+      ctx.fillStyle = COLOR_DARK;
+      ctx.fillRect(-64, -72, 128, 128);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(sharonImg, -60, -68, 120, 120);
+      ctx.fillStyle = COLOR_CRIMSON;
+      ctx.font = `400 26px ${displayFont}`;
+      ctx.textAlign = 'center';
+      ctx.fillText('♥ SHARON', 0, 78);
+      ctx.restore();
+    } catch {
+      // Ignore optional sticker load failure
+    }
+  }
+
   // Nameplate tag pinned to bottom of arena
-  const plateW = 300;
+  const plateText = (payload.nameplate || 'MR. CLIVE // PE DEPT').toUpperCase();
+  ctx.font = `400 32px ${displayFont}`;
+  const plateW = Math.max(300, Math.min(680, Math.ceil(ctx.measureText(plateText).width) + 56));
   const plateH = 44;
   const plateX = Math.round((CARD_W - plateW) / 2);
   const plateY = arenaY + arenaH - 22;
   drawPixelBox(ctx, plateX, plateY, plateW, plateH, {
-    fill: COLOR_CRIMSON,
-    border: COLOR_BONE,
+    fill: payload.isOverlord ? COLOR_GOLD : COLOR_CRIMSON,
+    border: payload.isOverlord ? '#0A0908' : COLOR_BONE,
     borderWidth: 3,
     shadowOffset: 5,
   });
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = `400 32px ${displayFont}`;
+  ctx.fillStyle = payload.isOverlord ? '#11100F' : '#FFFFFF';
   ctx.textAlign = 'center';
-  ctx.fillText('MR. CLIVE // PE DEPT', CARD_W / 2, plateY + 24);
+  ctx.fillText(plateText, CARD_W / 2, plateY + 24);
 
   // 4. Giant headline
   let cursorY = arenaY + arenaH + 74;

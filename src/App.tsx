@@ -386,6 +386,10 @@ export function App() {
     saveHistory(merged.history);
     saveAvatarConfig(merged.avatarConfig);
     saveOwnedAvatarItems(merged.ownedItems);
+    if (merged.supporterPerks) {
+      saveSupporterPerks(merged.supporterPerks);
+      setSupporterPerks(merged.supporterPerks);
+    }
     setPreferences(merged.preferences);
     setHistory(merged.history);
     setAvatarConfig(merged.avatarConfig);
@@ -442,6 +446,7 @@ export function App() {
       history: loadHistory(),
       avatarConfig: loadAvatarConfig(),
       ownedItems: loadOwnedAvatarItems(),
+      supporterPerks: loadSupporterPerks(),
       updatedAt: new Date().toISOString(),
     };
     syncWithCloud(localSnapshot)
@@ -736,6 +741,11 @@ export function App() {
     return (
       <GrabCutscene
         avatarConfig={avatarConfig}
+        customTitle={
+          supporterPerks.hasCustomTitle && supporterPerks.customTitle
+            ? supporterPerks.customTitle
+            : undefined
+        }
         onDone={handleGrabCutsceneDone}
       />
     );
@@ -743,46 +753,61 @@ export function App() {
 
   if (showAvatar) {
     return (
-      <AvatarScreen
-        currentConfig={avatarConfig}
-        ownedItems={ownedItems}
-        totalPoints={history.totalPoints}
-        supporterPerks={supporterPerks}
-        onBack={() => {
-          setShowAvatar(false);
-          setShowMenu(true);
-        }}
-        onPurchaseAndSave={(nextConfig, cost) => {
-          const nextOwned: OwnedAvatarItems = {
-            colors: Array.from(new Set([...ownedItems.colors, nextConfig.color])),
-            headgear: Array.from(
-              new Set([...ownedItems.headgear, nextConfig.headgear])
-            ),
-            eyewear: Array.from(
-              new Set([...ownedItems.eyewear, nextConfig.eyewear])
-            ),
-            outfits: Array.from(
-              new Set([...ownedItems.outfits, nextConfig.outfit])
-            ),
-          };
-          saveOwnedAvatarItems(nextOwned);
-          setOwnedItems(nextOwned);
-
-          if (cost > 0) {
-            const nextHistory: WorkoutHistory = {
-              ...history,
-              totalPoints: Math.max(0, history.totalPoints - cost),
+      <>
+        <AvatarScreen
+          currentConfig={avatarConfig}
+          ownedItems={ownedItems}
+          totalPoints={history.totalPoints}
+          supporterPerks={supporterPerks}
+          onOpenTipJar={() => setShowTipJar(true)}
+          onBack={() => {
+            setShowAvatar(false);
+            setShowMenu(true);
+          }}
+          onPurchaseAndSave={(nextConfig, cost) => {
+            const nextOwned: OwnedAvatarItems = {
+              colors: Array.from(new Set([...ownedItems.colors, nextConfig.color])),
+              headgear: Array.from(
+                new Set([...ownedItems.headgear, nextConfig.headgear])
+              ),
+              eyewear: Array.from(
+                new Set([...ownedItems.eyewear, nextConfig.eyewear])
+              ),
+              outfits: Array.from(
+                new Set([...ownedItems.outfits, nextConfig.outfit])
+              ),
             };
-            saveHistory(nextHistory);
-            setHistory(nextHistory);
-          }
+            saveOwnedAvatarItems(nextOwned);
+            setOwnedItems(nextOwned);
 
-          saveAvatarConfig(nextConfig);
-          setAvatarConfig(nextConfig);
-          setShowAvatar(false);
-          setShowMenu(true);
-        }}
-      />
+            if (cost > 0) {
+              const nextHistory: WorkoutHistory = {
+                ...history,
+                totalPoints: Math.max(0, history.totalPoints - cost),
+              };
+              saveHistory(nextHistory);
+              setHistory(nextHistory);
+            }
+
+            saveAvatarConfig(nextConfig);
+            setAvatarConfig(nextConfig);
+            setShowAvatar(false);
+            setShowMenu(true);
+          }}
+        />
+        {showTipJar && (
+          <CliveTipModal
+            avatarConfig={avatarConfig}
+            supporterPerks={supporterPerks}
+            initialNotice={tipUnlockNotice}
+            onUpdatePerks={handleUpdateSupporterPerks}
+            onClose={() => {
+              setShowTipJar(false);
+              setTipUnlockNotice(null);
+            }}
+          />
+        )}
+      </>
     );
   }
 
@@ -792,6 +817,7 @@ export function App() {
       history,
       avatarConfig,
       ownedItems,
+      supporterPerks,
       updatedAt: new Date().toISOString(),
     };
     return (
@@ -800,6 +826,7 @@ export function App() {
           settings={appSettings}
           soundOn={soundOn}
           musicOn={musicOn}
+          supporterPerks={supporterPerks}
           onUpdateSettings={handleUpdateSettings}
           onToggleSound={handleToggleSound}
           onToggleMusic={handleToggleMusic}
@@ -808,6 +835,7 @@ export function App() {
             setPendingSeshTarget('replay-only');
           }}
           onOpenSync={() => setShowSync(true)}
+          onOpenTipJar={() => setShowTipJar(true)}
           onResetAll={handleResetAllData}
           onBack={() => {
             setShowSettings(false);
@@ -822,6 +850,18 @@ export function App() {
             onClose={() => setShowSync(false)}
           />
         )}
+        {showTipJar && (
+          <CliveTipModal
+            avatarConfig={avatarConfig}
+            supporterPerks={supporterPerks}
+            initialNotice={tipUnlockNotice}
+            onUpdatePerks={handleUpdateSupporterPerks}
+            onClose={() => {
+              setShowTipJar(false);
+              setTipUnlockNotice(null);
+            }}
+          />
+        )}
       </>
     );
   }
@@ -831,6 +871,7 @@ export function App() {
       <>
         <AboutScreen
           avatarConfig={avatarConfig}
+          supporterPerks={supporterPerks}
           onBack={() => {
             setShowAbout(false);
             setShowMenu(true);
@@ -863,6 +904,7 @@ export function App() {
       history,
       avatarConfig,
       ownedItems,
+      supporterPerks,
       updatedAt: new Date().toISOString(),
     };
     return (
@@ -971,6 +1013,7 @@ export function App() {
           mode={preferences.mode ?? 'standard'}
           avatarConfig={avatarConfig}
           ownedItems={ownedItems}
+          supporterPerks={supporterPerks}
           canUndo={completionSnapshot !== null}
           onUndo={handleUndoCompletion}
           onOpenAvatar={() => {

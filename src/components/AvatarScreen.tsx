@@ -6,6 +6,11 @@ import {
   useState,
 } from 'react';
 import {
+  getCliveDisplayTitle,
+  getEffectiveOwnedItems,
+  hasEntitlement,
+} from '../lib/entitlements';
+import {
   COLOR_SHOP,
   EYEWEAR_SHOP,
   getCliveAnnoyanceLabel,
@@ -24,6 +29,10 @@ import {
   playSwap,
 } from '../lib/sound';
 import { shareOrDownloadCard } from '../lib/shareCard';
+import {
+  SHARON_POKE_INTERVENTIONS,
+  SHARON_WARDROBE_REACTIONS,
+} from '../lib/tipJar';
 import type { AvatarConfig, OwnedAvatarItems, SupporterPerks } from '../types';
 import { BackgroundDoodles } from './BackgroundDoodles';
 import { AVATAR_COLOR_HEX, MascotAvatar } from './MascotAvatar';
@@ -33,6 +42,7 @@ interface AvatarScreenProps {
   ownedItems: OwnedAvatarItems;
   totalPoints: number;
   supporterPerks?: SupporterPerks;
+  onOpenTipJar?: () => void;
   onBack: () => void;
   onPurchaseAndSave: (nextConfig: AvatarConfig, cost: number) => void;
 }
@@ -98,12 +108,14 @@ export function AvatarScreen({
   ownedItems,
   totalPoints,
   supporterPerks,
+  onOpenTipJar,
   onBack,
   onPurchaseAndSave,
 }: AvatarScreenProps) {
   const [draft, setDraft] = useState<AvatarConfig>(currentConfig);
   const [moodOverride, setMoodOverride] = useState<CliveShopMood | null>(null);
   const [reaction, setReaction] = useState<string>(INITIAL_REACTION);
+  const [sharonComment, setSharonComment] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<WardrobeTab>('head');
 
   // Escalating poke state
@@ -133,7 +145,11 @@ export function AvatarScreen({
     };
   }, []);
 
-  const unownedCost = getDraftUnownedCost(draft, ownedItems);
+  const hasSharon = hasEntitlement(supporterPerks, 'girlfriend-sharon');
+  const isOverlord = hasEntitlement(supporterPerks, 'pe-overlord');
+  const effectiveOwned = getEffectiveOwnedItems(ownedItems, supporterPerks);
+
+  const unownedCost = getDraftUnownedCost(draft, effectiveOwned);
   const canAfford = totalPoints >= unownedCost;
   const deficit = Math.max(0, unownedCost - totalPoints);
 
@@ -206,6 +222,12 @@ export function AvatarScreen({
             : POKE_LINES_UNFAZED;
     setReaction(pool[(nextCount - 1) % pool.length]);
 
+    if (hasSharon && nextCount >= 8) {
+      setSharonComment(
+        SHARON_POKE_INTERVENTIONS[nextCount % SHARON_POKE_INTERVENTIONS.length]
+      );
+    }
+
     const burstPool =
       tier === 3
         ? POKE_BURST_MELTDOWN
@@ -263,11 +285,20 @@ export function AvatarScreen({
     playSwap();
     const pick = <T,>(arr: T[]): T =>
       arr[Math.floor(Math.random() * arr.length)];
+    const allowedColors = COLOR_SHOP.filter(
+      (i) => !i.requiredEntitlement || hasEntitlement(supporterPerks, i.requiredEntitlement)
+    );
+    const allowedHeadgear = HEADGEAR_SHOP.filter(
+      (i) => !i.requiredEntitlement || hasEntitlement(supporterPerks, i.requiredEntitlement)
+    );
+    const allowedOutfits = OUTFIT_SHOP.filter(
+      (i) => !i.requiredEntitlement || hasEntitlement(supporterPerks, i.requiredEntitlement)
+    );
     const nextDraft: AvatarConfig = {
-      color: pick(COLOR_SHOP).value,
-      headgear: pick(HEADGEAR_SHOP).value,
+      color: pick(allowedColors).value,
+      headgear: pick(allowedHeadgear).value,
       eyewear: pick(EYEWEAR_SHOP).value,
-      outfit: pick(OUTFIT_SHOP).value,
+      outfit: pick(allowedOutfits).value,
     };
     setDraft(nextDraft);
     setMoodOverride(null);
@@ -311,9 +342,17 @@ export function AvatarScreen({
     COLOR_SHOP.find((i) => i.value === draft.color && i.value !== 'volt')?.label,
   ].filter(Boolean) as string[];
 
-  const displayTitle =
-    (supporterPerks?.hasCustomTitle && supporterPerks.customTitle.trim()) ||
-    'MR. CLIVE';
+  const displayTitle = getCliveDisplayTitle(supporterPerks);
+  const sharonSpriteUrl = `${import.meta.env.BASE_URL}clive/sharon.png`;
+
+  const triggerSharonWardrobeQuip = (itemValue: string) => {
+    if (!hasSharon || itemValue === 'none' || itemValue === 'volt') return;
+    setSharonComment(
+      SHARON_WARDROBE_REACTIONS[
+        Math.floor(Math.random() * SHARON_WARDROBE_REACTIONS.length)
+      ]
+    );
+  };
 
   const handleShareClive = async () => {
     if (shareState === 'busy') return;
@@ -323,7 +362,8 @@ export function AvatarScreen({
       const svgEl =
         cliveStageRef.current?.querySelector<SVGSVGElement>('svg') ?? null;
       const shareTags = [
-        ...(supporterPerks?.hasGirlfriend ? ['♥ TAKEN · SHARON'] : []),
+        ...(isOverlord ? ['★ PE OVERLORD'] : []),
+        ...(hasSharon ? ['♥ TAKEN · SHARON'] : []),
         ...(equippedLabels.length > 0
           ? equippedLabels
           : ['ORIGINAL GRIME', 'COUNTY TRIALS ’98']),
@@ -331,8 +371,13 @@ export function AvatarScreen({
       const result = await shareOrDownloadCard(
         {
           variant: 'wardrobe',
-          kicker: 'KIT ON // CLIVE’S WARDROBE',
+          kicker: isOverlord
+            ? 'KIT ON // ★ PE OVERLORD EDITION'
+            : 'KIT ON // CLIVE’S WARDROBE',
           badge: `COMPOSURE ${composureScore}%`,
+          nameplate: displayTitle,
+          isOverlord,
+          sharonPortraitUrl: hasSharon ? sharonSpriteUrl : undefined,
           headline:
             composureScore <= 22
               ? `${displayTitle} UNRAVELLED`
@@ -359,10 +404,10 @@ export function AvatarScreen({
   };
 
   const tabCounts = {
-    head: `${ownedItems.headgear.length}/${HEADGEAR_SHOP.length}`,
-    face: `${ownedItems.eyewear.length}/${EYEWEAR_SHOP.length}`,
-    body: `${ownedItems.outfits.length}/${OUTFIT_SHOP.length}`,
-    coat: `${ownedItems.colors.length}/${COLOR_SHOP.length}`,
+    head: `${effectiveOwned.headgear.length}/${HEADGEAR_SHOP.length}`,
+    face: `${effectiveOwned.eyewear.length}/${EYEWEAR_SHOP.length}`,
+    body: `${effectiveOwned.outfits.length}/${OUTFIT_SHOP.length}`,
+    coat: `${effectiveOwned.colors.length}/${COLOR_SHOP.length}`,
   };
 
   const showGroup = (tab: Exclude<WardrobeTab, 'all'>) =>
@@ -397,13 +442,15 @@ export function AvatarScreen({
         {/* Grand extravagant spotlight stage making Mr. Clive the huge centerpiece */}
         <section
           className={`avatar-stage avatar-stage-grand ${stageHeatClass} ${
-            pokeJoltKey > 0 ? 'has-been-poked' : ''
-          }`}
+            isOverlord ? 'is-overlord-stage' : ''
+          } ${pokeJoltKey > 0 ? 'has-been-poked' : ''}`}
         >
           <div className="avatar-marquee-bar" aria-hidden="true">
             <span className="avatar-marquee-dot" />
             <span className="avatar-marquee-title">
-              LIVE FITTING STAGE // MR. CLIVE
+              {isOverlord
+                ? `★ PE OVERLORD STAGE // ${displayTitle}`
+                : `LIVE FITTING STAGE // ${displayTitle}`}
             </span>
             <span className="avatar-marquee-status">
               {pokeCount > 0 ? `POKED ×${pokeCount}` : 'EST. 1998'}
@@ -471,12 +518,20 @@ export function AvatarScreen({
               />
             )}
 
-            {supporterPerks?.hasGirlfriend && (
-              <div className="avatar-sharon-polaroid" aria-label="Clive's girlfriend Sharon from Accounts">
-                <span className="sharon-heart">♥</span>
+            {hasSharon && (
+              <div
+                className="avatar-sharon-polaroid"
+                aria-label="Clive's girlfriend Sharon from Accounts"
+              >
+                <img
+                  src={sharonSpriteUrl}
+                  alt="Sharon from Accounts"
+                  className="sharon-pixel-thumb"
+                  draggable={false}
+                />
                 <span className="sharon-copy">
-                  <strong>TAKEN</strong>
-                  <span>SHARON (ACCOUNTS)</span>
+                  <strong>♥ SHARON</strong>
+                  <span>ACCOUNTS</span>
                 </span>
               </div>
             )}
@@ -516,6 +571,21 @@ export function AvatarScreen({
           >
             <span className="mascot-speaker-name">CLIVE:</span> “{reaction}”
           </div>
+
+          {hasSharon && sharonComment && (
+            <div className="sharon-reaction-strip" role="status">
+              <img
+                src={sharonSpriteUrl}
+                alt=""
+                aria-hidden="true"
+                className="sharon-mini-head"
+              />
+              <span>
+                <strong className="sharon-speaker-name">SHARON:</strong> “
+                {sharonComment}”
+              </span>
+            </div>
+          )}
 
           <div
             className="clive-rage-meter"
@@ -615,24 +685,39 @@ export function AvatarScreen({
               <div className="avatar-chip-row">
                 {HEADGEAR_SHOP.map((item) => {
                   const active = draft.headgear === item.value;
-                  const isOwned = ownedItems.headgear.includes(item.value);
+                  const isLockedByPerk =
+                    Boolean(item.requiredEntitlement) &&
+                    !hasEntitlement(supporterPerks, item.requiredEntitlement!);
+                  const isOwned = effectiveOwned.headgear.includes(item.value);
                   return (
                     <button
                       key={item.value}
                       type="button"
                       className={`avatar-chip ${active ? 'active' : ''} ${
                         isOwned ? 'is-owned' : ''
-                      }`}
+                      } ${isLockedByPerk ? 'is-overlord-locked' : ''}`}
                       onClick={() => {
+                        if (isLockedByPerk) {
+                          playStepSelect(1);
+                          onOpenTipJar?.();
+                          return;
+                        }
                         playEquipToggle(item.value !== 'none');
                         setDraft((prev) => ({ ...prev, headgear: item.value }));
                         setReaction(getHindranceReaction('headgear', item.value));
+                        triggerSharonWardrobeQuip(item.value);
                         setPokeJoltKey((k) => k + 1);
                       }}
                     >
                       <span>{item.label}</span>
-                      {!isOwned && (
-                        <span className="chip-price">{item.price}</span>
+                      {isLockedByPerk ? (
+                        <span className="chip-price is-overlord-tag">
+                          ★ OVERLORD
+                        </span>
+                      ) : (
+                        !isOwned && (
+                          <span className="chip-price">{item.price}</span>
+                        )
                       )}
                     </button>
                   );
@@ -647,7 +732,7 @@ export function AvatarScreen({
               <div className="avatar-chip-row">
                 {EYEWEAR_SHOP.map((item) => {
                   const active = draft.eyewear === item.value;
-                  const isOwned = ownedItems.eyewear.includes(item.value);
+                  const isOwned = effectiveOwned.eyewear.includes(item.value);
                   return (
                     <button
                       key={item.value}
@@ -659,6 +744,7 @@ export function AvatarScreen({
                         playEquipToggle(item.value !== 'none');
                         setDraft((prev) => ({ ...prev, eyewear: item.value }));
                         setReaction(getHindranceReaction('eyewear', item.value));
+                        triggerSharonWardrobeQuip(item.value);
                         setPokeJoltKey((k) => k + 1);
                       }}
                     >
@@ -679,24 +765,39 @@ export function AvatarScreen({
               <div className="avatar-chip-row">
                 {OUTFIT_SHOP.map((item) => {
                   const active = draft.outfit === item.value;
-                  const isOwned = ownedItems.outfits.includes(item.value);
+                  const isLockedByPerk =
+                    Boolean(item.requiredEntitlement) &&
+                    !hasEntitlement(supporterPerks, item.requiredEntitlement!);
+                  const isOwned = effectiveOwned.outfits.includes(item.value);
                   return (
                     <button
                       key={item.value}
                       type="button"
                       className={`avatar-chip ${active ? 'active' : ''} ${
                         isOwned ? 'is-owned' : ''
-                      }`}
+                      } ${isLockedByPerk ? 'is-overlord-locked' : ''}`}
                       onClick={() => {
+                        if (isLockedByPerk) {
+                          playStepSelect(1);
+                          onOpenTipJar?.();
+                          return;
+                        }
                         playEquipToggle(item.value !== 'none');
                         setDraft((prev) => ({ ...prev, outfit: item.value }));
                         setReaction(getHindranceReaction('outfit', item.value));
+                        triggerSharonWardrobeQuip(item.value);
                         setPokeJoltKey((k) => k + 1);
                       }}
                     >
                       <span>{item.label}</span>
-                      {!isOwned && (
-                        <span className="chip-price">{item.price}</span>
+                      {isLockedByPerk ? (
+                        <span className="chip-price is-overlord-tag">
+                          ★ OVERLORD
+                        </span>
+                      ) : (
+                        !isOwned && (
+                          <span className="chip-price">{item.price}</span>
+                        )
                       )}
                     </button>
                   );
@@ -712,19 +813,28 @@ export function AvatarScreen({
                 {COLOR_SHOP.map((item) => {
                   const info = AVATAR_COLOR_HEX[item.value];
                   const active = draft.color === item.value;
-                  const isOwned = ownedItems.colors.includes(item.value);
+                  const isLockedByPerk =
+                    Boolean(item.requiredEntitlement) &&
+                    !hasEntitlement(supporterPerks, item.requiredEntitlement!);
+                  const isOwned = effectiveOwned.colors.includes(item.value);
                   return (
                     <button
                       key={item.value}
                       type="button"
                       className={`avatar-chip ${active ? 'active' : ''} ${
                         isOwned ? 'is-owned' : ''
-                      }`}
+                      } ${isLockedByPerk ? 'is-overlord-locked' : ''}`}
                       style={{ '--chip-color': info.hex } as CSSProperties}
                       onClick={() => {
+                        if (isLockedByPerk) {
+                          playStepSelect(1);
+                          onOpenTipJar?.();
+                          return;
+                        }
                         playEquipToggle(true);
                         setDraft((prev) => ({ ...prev, color: item.value }));
                         setReaction(getHindranceReaction('color', item.value));
+                        triggerSharonWardrobeQuip(item.value);
                         setPokeJoltKey((k) => k + 1);
                       }}
                     >
@@ -733,8 +843,14 @@ export function AvatarScreen({
                         style={{ backgroundColor: info.hex }}
                       />
                       <span>{item.label}</span>
-                      {!isOwned && (
-                        <span className="chip-price">{item.price}</span>
+                      {isLockedByPerk ? (
+                        <span className="chip-price is-overlord-tag">
+                          ★ OVERLORD
+                        </span>
+                      ) : (
+                        !isOwned && (
+                          <span className="chip-price">{item.price}</span>
+                        )
                       )}
                     </button>
                   );

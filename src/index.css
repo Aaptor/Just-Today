@@ -8860,3 +8860,115 @@ button:focus-visible {
   letter-spacing: 0.05em;
   color: #11100f;
 }
+
+/* Sharon 64x64 pixel portrait & live couple reactions + Overlord prestige styling */
+.clive-sharon-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px 2px 3px;
+}
+
+.clive-sharon-mini-img {
+  width: 16px;
+  height: 16px;
+  background: #11100f;
+  border: 1px solid #0a0908;
+  image-rendering: pixelated;
+}
+
+.start-mark.is-cover-face.is-overlord-cover {
+  border-color: #d9b44a;
+  box-shadow:
+    5px 5px 0 #0a0908,
+    inset 0 0 0 2px rgba(217, 180, 74, 0.35);
+}
+
+.start-mark.is-cover-face.is-overlord-cover .start-cover-plate {
+  background: #d9b44a;
+  color: #11100f;
+}
+
+.avatar-stage.avatar-stage-grand.is-overlord-stage {
+  border-color: #d9b44a;
+  box-shadow:
+    6px 6px 0 #0a0908,
+    inset 0 0 0 2px rgba(217, 180, 74, 0.28);
+}
+
+.avatar-stage.avatar-stage-grand.is-overlord-stage .avatar-marquee-bar {
+  border-bottom-color: #d9b44a;
+}
+
+.avatar-stage.avatar-stage-grand.is-overlord-stage .avatar-stage-plinth {
+  border-top-color: #d9b44a;
+}
+
+.sharon-pixel-thumb {
+  width: 42px;
+  height: 42px;
+  background: #11100f;
+  border: 2px solid #0a0908;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.sharon-reaction-strip {
+  width: calc(100% - 24px);
+  max-width: 540px;
+  padding: 8px 12px;
+  background: #1d1616;
+  border: 2px solid #eae4d7;
+  border-left: 4px solid var(--red-crimson);
+  box-shadow: 3px 3px 0 #0a0908;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-size: 0.96rem;
+  line-height: 1.28;
+  color: var(--text);
+  text-align: left;
+}
+
+.sharon-reaction-strip.is-victory {
+  width: 100%;
+  max-width: 420px;
+  margin-top: 6px;
+}
+
+.sharon-mini-head {
+  width: 34px;
+  height: 34px;
+  background: #11100f;
+  border: 2px solid var(--text);
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.sharon-speaker-name {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.08em;
+  color: var(--red-scarlet);
+  margin-right: 4px;
+}
+
+.avatar-chip.is-overlord-locked {
+  border-color: rgba(217, 180, 74, 0.45);
+}
+
+.chip-price.is-overlord-tag {
+  background: #d9b44a;
+  color: #11100f;
+  border: 1px solid #0a0908;
+}
+
+.clive-paper-page.is-sharon-note {
+  background-color: #f2e5e2;
+}
+
+.clive-paper-page.is-sharon-note .paper-stamp {
+  background: #11100f;
+  color: #eae4d7;
+  border-color: var(--red-crimson);
+}

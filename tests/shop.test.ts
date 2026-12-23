@@ -22,19 +22,27 @@ describe('Clive spite shop pricing, affordability & annoyance score', () => {
       expect(OUTFIT_SHOP.find((i) => i.value === 'none')?.price).toBe(0);
 
       for (const item of COLOR_SHOP) {
-        if (item.value !== 'volt') expect(item.price).toBeGreaterThan(0);
+        if (item.value !== 'volt' && !item.requiredEntitlement) {
+          expect(item.price).toBeGreaterThan(0);
+        }
         expect(item.reaction.trim().length).toBeGreaterThan(0);
       }
       for (const item of HEADGEAR_SHOP) {
-        if (item.value !== 'none') expect(item.price).toBeGreaterThan(0);
+        if (item.value !== 'none' && !item.requiredEntitlement) {
+          expect(item.price).toBeGreaterThan(0);
+        }
         expect(item.reaction.trim().length).toBeGreaterThan(0);
       }
       for (const item of EYEWEAR_SHOP) {
-        if (item.value !== 'none') expect(item.price).toBeGreaterThan(0);
+        if (item.value !== 'none' && !item.requiredEntitlement) {
+          expect(item.price).toBeGreaterThan(0);
+        }
         expect(item.reaction.trim().length).toBeGreaterThan(0);
       }
       for (const item of OUTFIT_SHOP) {
-        if (item.value !== 'none') expect(item.price).toBeGreaterThan(0);
+        if (item.value !== 'none' && !item.requiredEntitlement) {
+          expect(item.price).toBeGreaterThan(0);
+        }
         expect(item.reaction.trim().length).toBeGreaterThan(0);
       }
     });

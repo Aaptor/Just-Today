@@ -1,4 +1,4 @@
-const CACHE_NAME = 'just-today-v102';
+const CACHE_NAME = 'just-today-v103';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const APP_SHELL = [
   './clive/clive-smug.png',
   './clive/clive-disappointed.png',
   './clive/clive-furious.png',
+  './clive/sharon.png',
   './clive/hand-grab.webp',
   './clive/hand-point.webp',
 ];

@@ -1,3 +1,7 @@
+import {
+  EMPTY_SUPPORTER_PERKS,
+  normalizeSupporterPerks,
+} from './entitlements';
 import { createSessionSeed, LOCATION_PRESETS } from './generator';
 import type {
   AppSettings,
@@ -26,11 +30,7 @@ const SETTINGS_KEY = 'daily_workout_app_settings_v1';
 const SUPPORTER_PERKS_KEY = 'daily_workout_supporter_perks_v1';
 
 export const DEFAULT_SUPPORTER_PERKS: SupporterPerks = {
-  hasCustomTitle: false,
-  customTitle: '',
-  hasGirlfriend: false,
-  hasOverlordBundle: false,
-  bonusClaimed: false,
+  ...EMPTY_SUPPORTER_PERKS,
 };
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
@@ -351,6 +351,7 @@ const VALID_COLORS = new Set<string>([
   'cyan',
   'orange',
   'crimson',
+  'gold',
 ]);
 const VALID_HEADGEAR = new Set<string>([
   'none',
@@ -364,6 +365,7 @@ const VALID_HEADGEAR = new Set<string>([
   'anvil',
   'crown-cardboard',
   'clown',
+  'overlord-crown',
 ]);
 const VALID_EYEWEAR = new Set<string>([
   'none',
@@ -386,6 +388,7 @@ const VALID_OUTFITS = new Set<string>([
   'sign',
   'tutu',
   'trash',
+  'gold-lanyard',
 ]);
 
 export function loadAvatarConfig(): AvatarConfig {
@@ -531,26 +534,20 @@ export function saveAppSettings(settings: AppSettings): void {
 export function loadSupporterPerks(): SupporterPerks {
   try {
     const raw = localStorage.getItem(SUPPORTER_PERKS_KEY);
-    if (!raw) return { ...DEFAULT_SUPPORTER_PERKS };
+    if (!raw) return normalizeSupporterPerks(null);
     const parsed = JSON.parse(raw) as Partial<SupporterPerks>;
-    return {
-      hasCustomTitle: Boolean(parsed.hasCustomTitle),
-      customTitle:
-        typeof parsed.customTitle === 'string'
-          ? parsed.customTitle.slice(0, 24)
-          : '',
-      hasGirlfriend: Boolean(parsed.hasGirlfriend),
-      hasOverlordBundle: Boolean(parsed.hasOverlordBundle),
-      bonusClaimed: Boolean(parsed.bonusClaimed),
-    };
+    return normalizeSupporterPerks(parsed);
   } catch {
-    return { ...DEFAULT_SUPPORTER_PERKS };
+    return normalizeSupporterPerks(null);
   }
 }
 
 export function saveSupporterPerks(perks: SupporterPerks): void {
   try {
-    localStorage.setItem(SUPPORTER_PERKS_KEY, JSON.stringify(perks));
+    localStorage.setItem(
+      SUPPORTER_PERKS_KEY,
+      JSON.stringify(normalizeSupporterPerks(perks))
+    );
   } catch {
     // Ignore storage errors
   }

@@ -4,6 +4,7 @@ import type {
   AvatarEyewear,
   AvatarHeadgear,
   AvatarOutfit,
+  EntitlementId,
   OwnedAvatarItems,
 } from '../types';
 
@@ -13,6 +14,8 @@ export interface ShopItem<T extends string> {
   price: number;
   annoyance: number; // 0 for defaults, 10–35 for hindrances
   reaction: string;  // Clive's salty/annoyed British reaction when you equip it on him!
+  /** Optional supporter entitlement required to unlock this exclusive item */
+  requiredEntitlement?: EntitlementId;
 }
 
 export const COLOR_SHOP: ShopItem<AvatarColor>[] = [
@@ -85,6 +88,14 @@ export const COLOR_SHOP: ShopItem<AvatarColor>[] = [
     price: 450,
     annoyance: 20,
     reaction: 'Tomato red? People will think I’m having a coronary or actually demonstrating a press-up.',
+  },
+  {
+    value: 'gold',
+    label: '1998 Gold',
+    price: 0,
+    annoyance: 0,
+    requiredEntitlement: 'pe-overlord',
+    reaction: 'Solid 1998 county-trial gold. About bloody time somebody treated the PE department like royalty.',
   },
 ];
 
@@ -165,6 +176,14 @@ export const HEADGEAR_SHOP: ShopItem<AvatarHeadgear>[] = [
     price: 2000,
     annoyance: 35,
     reaction: 'A clown wig?! Right, that’s it — bleep test, Monday 8am, pissing down with rain!',
+  },
+  {
+    value: 'overlord-crown',
+    label: 'Overlord Crown',
+    price: 0,
+    annoyance: 0,
+    requiredEntitlement: 'pe-overlord',
+    reaction: 'Now THAT is a proper crown — none of that greasy kebab-shop cardboard. Bow to the Acting Head of PE.',
   },
 ];
 
@@ -298,6 +317,14 @@ export const OUTFIT_SHOP: ShopItem<AvatarOutfit>[] = [
     annoyance: 32,
     reaction: 'A black bin bag?! Smells worse than the lost-property kit box. You’re dead meat, champ.',
   },
+  {
+    value: 'gold-lanyard',
+    label: 'Gold Lanyard',
+    price: 0,
+    annoyance: 0,
+    requiredEntitlement: 'pe-overlord',
+    reaction: 'Solid-gold whistle lanyard and semi-pro tracksuit collar. Even Ofsted wouldn’t dare look me in the eye.',
+  },
 ];
 
 export function getDraftUnownedCost(
@@ -326,16 +353,36 @@ export function countAffordableNewItems(
 ): number {
   let count = 0;
   for (const item of COLOR_SHOP) {
-    if (!owned.colors.includes(item.value) && item.price <= points) count++;
+    if (
+      !item.requiredEntitlement &&
+      !owned.colors.includes(item.value) &&
+      item.price <= points
+    )
+      count++;
   }
   for (const item of HEADGEAR_SHOP) {
-    if (!owned.headgear.includes(item.value) && item.price <= points) count++;
+    if (
+      !item.requiredEntitlement &&
+      !owned.headgear.includes(item.value) &&
+      item.price <= points
+    )
+      count++;
   }
   for (const item of EYEWEAR_SHOP) {
-    if (!owned.eyewear.includes(item.value) && item.price <= points) count++;
+    if (
+      !item.requiredEntitlement &&
+      !owned.eyewear.includes(item.value) &&
+      item.price <= points
+    )
+      count++;
   }
   for (const item of OUTFIT_SHOP) {
-    if (!owned.outfits.includes(item.value) && item.price <= points) count++;
+    if (
+      !item.requiredEntitlement &&
+      !owned.outfits.includes(item.value) &&
+      item.price <= points
+    )
+      count++;
   }
   return count;
 }
