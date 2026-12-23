@@ -13,6 +13,7 @@ interface StartScreenProps {
   onStartSetup: () => void;
   onResumePlan: () => void;
   onQuickLaunch: () => void;
+  onOpenAbout: () => void;
 }
 
 function formatHudDate(): string {
@@ -38,6 +39,7 @@ export function StartScreen({
   onStartSetup,
   onResumePlan,
   onQuickLaunch,
+  onOpenAbout,
 }: StartScreenProps) {
   const handleStart = () => {
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
@@ -193,6 +195,17 @@ export function StartScreen({
               </button>
             </>
           )}
+
+          <button
+            type="button"
+            className="start-about-btn"
+            onClick={() => {
+              playStepSelect(1);
+              onOpenAbout();
+            }}
+          >
+            // ABOUT &amp; HOW TO TRAIN
+          </button>
         </div>
       </main>
     </div>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AboutScreen } from './components/AboutScreen';
 import { CompletionView } from './components/CompletionView';
 import { ExerciseCard } from './components/ExerciseCard';
 import { HypeLoader } from './components/HypeLoader';
@@ -133,6 +134,7 @@ export function App() {
     )
   );
   const [showMenu, setShowMenu] = useState<boolean>(true);
+  const [showAbout, setShowAbout] = useState<boolean>(false);
   const [showWizard, setShowWizard] = useState<boolean>(false);
   const [wizardFromMenu, setWizardFromMenu] = useState<boolean>(true);
   const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(false);
@@ -348,6 +350,23 @@ export function App() {
     setShowWizard(true);
   };
 
+  if (showAbout) {
+    return (
+      <AboutScreen
+        onBack={() => {
+          setShowAbout(false);
+          setShowMenu(true);
+        }}
+        onStartSetup={() => {
+          setShowAbout(false);
+          setWizardFromMenu(true);
+          setShowMenu(false);
+          setShowWizard(true);
+        }}
+      />
+    );
+  }
+
   if (showMenu) {
     const remainingCount = workout.filter((w) => !w.completed).length;
     return (
@@ -369,6 +388,10 @@ export function App() {
           setShowWizard(false);
         }}
         onQuickLaunch={handleQuickLaunch}
+        onOpenAbout={() => {
+          setShowMenu(false);
+          setShowAbout(true);
+        }}
       />
     );
   }
