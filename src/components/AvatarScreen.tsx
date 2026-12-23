@@ -35,7 +35,7 @@ const MOOD_LABELS: Record<CliveShopMood, string> = {
 };
 
 const INITIAL_REACTION =
-  'Don’t even think about putting any of that rubbish on me.';
+  'I already look impeccable. Kindly do not touch anything in here.';
 
 export function AvatarScreen({
   currentConfig,
@@ -55,6 +55,7 @@ export function AvatarScreen({
   const annoyanceScore = getCliveAnnoyanceScore(draft);
   const annoyanceLabel = getCliveAnnoyanceLabel(annoyanceScore);
   const clampedScore = Math.max(0, Math.min(100, annoyanceScore));
+  const composureScore = 100 - clampedScore;
 
   const autoMood: CliveShopMood =
     annoyanceScore >= 50
@@ -131,7 +132,7 @@ export function AvatarScreen({
             ← MENU
           </button>
           <div className="start-topbar-right">
-            <span className="about-tag">// ANNOY CLIVE</span>
+            <span className="about-tag">// CLIVE’S WARDROBE</span>
             <span className="points-pill">
               {totalPoints.toLocaleString()} pts
             </span>
@@ -163,20 +164,20 @@ export function AvatarScreen({
           <div
             className="clive-rage-meter"
             role="progressbar"
-            aria-label="Clive's annoyance level"
-            aria-valuenow={clampedScore}
+            aria-label="Clive's composure level"
+            aria-valuenow={composureScore}
             aria-valuemin={0}
             aria-valuemax={100}
           >
             <div className="clive-rage-head">
               <span>
-                // CLIVE&apos;S ANNOYANCE · {annoyanceScore}% · {annoyanceLabel}
+                // CLIVE&apos;S COMPOSURE · {composureScore}% · {annoyanceLabel}
               </span>
             </div>
             <div className="clive-rage-track">
               <div
                 className="clive-rage-fill"
-                style={{ width: `${clampedScore}%` }}
+                style={{ width: `${composureScore}%` }}
               />
             </div>
           </div>
@@ -194,14 +195,14 @@ export function AvatarScreen({
               className="avatar-mini-btn"
               onClick={handleRandomize}
             >
-              ↻ RANDOM HUMILIATION
+              ↻ RANDOMIZE
             </button>
           </div>
         </section>
 
         <section className="avatar-controls">
           <div className="avatar-group">
-            <span className="avatar-group-label">// HUMILIATING PAINT</span>
+            <span className="avatar-group-label">// COAT</span>
             <div className="avatar-chip-row">
               {COLOR_SHOP.map((item) => {
                 const info = AVATAR_COLOR_HEX[item.value];
@@ -236,7 +237,7 @@ export function AvatarScreen({
           </div>
 
           <div className="avatar-group">
-            <span className="avatar-group-label">// HEAD HINDRANCES</span>
+            <span className="avatar-group-label">// HEAD</span>
             <div className="avatar-chip-row">
               {HEADGEAR_SHOP.map((item) => {
                 const active = draft.headgear === item.value;
@@ -265,7 +266,7 @@ export function AvatarScreen({
           </div>
 
           <div className="avatar-group">
-            <span className="avatar-group-label">// FACE ANNOYANCES</span>
+            <span className="avatar-group-label">// FACE</span>
             <div className="avatar-chip-row">
               {EYEWEAR_SHOP.map((item) => {
                 const active = draft.eyewear === item.value;
@@ -294,7 +295,7 @@ export function AvatarScreen({
           </div>
 
           <div className="avatar-group">
-            <span className="avatar-group-label">// BODY HINDRANCES</span>
+            <span className="avatar-group-label">// BODY</span>
             <div className="avatar-chip-row">
               {OUTFIT_SHOP.map((item) => {
                 const active = draft.outfit === item.value;
@@ -331,10 +332,10 @@ export function AvatarScreen({
         onClick={handleConfirm}
       >
         {unownedCost === 0
-          ? 'LOCK IN HUMILIATION ▸▸'
+          ? 'SAVE & EQUIP ▸▸'
           : canAfford
-            ? `INFLICT & EQUIP // ${unownedCost.toLocaleString()} PTS ▸▸`
-            : `NEED ${deficit.toLocaleString()} MORE PTS TO ANNOY CLIVE`}
+            ? `BUY & EQUIP // ${unownedCost.toLocaleString()} PTS ▸▸`
+            : `NEED ${deficit.toLocaleString()} MORE PTS (${unownedCost.toLocaleString()} TOTAL)`}
       </button>
     </div>
   );

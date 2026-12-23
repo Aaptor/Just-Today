@@ -259,7 +259,7 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
       <div className="grab-letterbox is-top" aria-hidden="true">
         <span className="grab-cinema-rec">
           <span className="grab-rec-dot is-cool" />
-          SCENE 01 // CLIVE’S REALITY CHECK
+          SCENE 01 // CHECK-IN
         </span>
         <span className="grab-cinema-code">CLIVE.MP4</span>
       </div>
@@ -336,7 +336,7 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
         {/* Dry deadpan two-beat dialogue */}
         {phase === 'judge-1' && (
           <div key="judge-1" className="grab-speech-box is-gloom-box">
-            <span className="grab-speech-tag is-cool">// CLIVE’S INSPECTION</span>
+            <span className="grab-speech-tag is-cool">// CLIVE</span>
             <p className="grab-speech-text is-dry">{script.setup}</p>
           </div>
         )}
@@ -344,7 +344,7 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
         {phase === 'judge-2' && (
           <div key="judge-2" className="grab-speech-box is-verdict-box">
             <span className="grab-speech-tag is-muted-amber">
-              // CLIVE BETS AGAINST YOU
+              // CLIVE
             </span>
             <p className="grab-speech-text is-dry">{script.punchline}</p>
           </div>
@@ -379,9 +379,9 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
       <div className="grab-letterbox is-bottom" aria-hidden="true">
         <span className="grab-cinema-hint">
           {phase === 'sigh'
-            ? 'TAP TO BE PUT DOWN ▸▸'
+            ? 'TAP TO CONTINUE ▸▸'
             : phase === 'drop'
-              ? 'PROVE CLIVE WRONG // JUST TODAY'
+              ? 'JUST TODAY'
               : 'TAP TO CONTINUE ▸'}
         </span>
       </div>

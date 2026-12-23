@@ -8,64 +8,64 @@ export type QuipTrigger =
 
 const QUIPS: Record<QuipTrigger, string[]> = {
   menu: [
-    'Name’s Clive. Did a 5K in 2014, so I know a quitter when I see one.',
-    'Go on then, press Start. I’ve got my stopwatch ready, mate.',
-    'Not being rude, just realistic — nobody expects you to finish anyway.',
-    'Back again? Lovable optimism, bruv. Truly.',
-    'Still staring at the menu? Take your time, I’ve got a Pret run later.',
-    'I’ve got a polite fiver on you closing this tab in ninety seconds.',
-    'Clive here. Just popping in to keep standards high, mate.',
-    'Would’ve done it myself, obviously, if not for my Year 10 shin splint.',
+    'Morning. Try not to take four-minute rests between sets today, yeah?',
+    'Always happy to supervise. Frankly, someone has to.',
+    'Oh, you’re training today? Lovely. I’ll get my stopwatch.',
+    'Take your time. I’ve got a brisk walk to Pret later anyway.',
+    'Saw your last effort. Bold choice calling that full range of motion.',
+    'Back again? Good for you. Consistency is key, as I always say.',
+    'Would join in myself, obviously, if not for a historic Year 10 shin splint.',
+    'Just making sure standards don’t slip around here.',
   ],
   clear: [
-    'Not bad. Bit rushed on the lowering phase, if you’re asking me.',
-    'Alright, don’t frame it on the wall, mate. It was one set.',
-    'Hmm. Decent effort. Shame you’ll probably bottle the next one.',
-    'Right, well, back in 2014 I’d have done that with a heavier kettlebell.',
-    'Barely counted, bruv. Keep going then, see if I’m impressed.',
-    'Stop racking up points. I know exactly what rubbish you buy with them.',
-    'Oh lovely, now you’re going to get all chuffed with yourself.',
-    'Solid 6 out of 10. I’m being generous there, mate.',
+    'Not bad. Bit quick on the lowering phase, if you’re asking me.',
+    'Decent enough. We all have to start somewhere, don’t we.',
+    'Right. Solid six out of ten. I’m being generous there.',
+    'Fine. Though in 2014 I’d have done that cleaner and faster.',
+    'Acceptable. Let’s see if the form holds up on the next one.',
+    'Good effort. Little wobbly near the end, noticed that straight away.',
+    'Fair enough. I’ll jot that down as “passable”.',
+    'Mmm. Not how I’d have paced it, personally, but carry on.',
   ],
   remove: [
-    'Aha. Called it. Classic strategic withdrawal, mate.',
-    'Skipping the tricky one? Honestly, I respect the lack of shame.',
-    'There it is. Clicking my stopwatch as we speak, bruv.',
-    'Oh, slightly too spicy? Shocker. Keep deleting them.',
-    'Lovely stuff. Feel free to bin the rest while you’re at it, mate.',
-    'Exactly what I predicted. Not gloating, just deeply vindicated.',
+    'Ah. Giving that one a miss, are we? Noted.',
+    'Interesting choice. Personally I never skip the tricky ones, but each to their own.',
+    'Right, crossing that off my clipboard then.',
+    'Oh, bit much for today? No judgement. Well, slight judgement.',
+    'Funny how it’s always the proper ones that get removed.',
+    'Totally fine. Some people prefer a lighter afternoon.',
   ],
   swap: [
-    'Shuffling for an easier one? Very clever, mate. Didn’t notice at all.',
-    'Won’t save you, bruv. They’re all actual exercise.',
-    'Looking for “sit down with a biscuit”? Don’t think it’s in the deck.',
-    'Spin the wheel all you like, Clive’s still taking notes.',
-    'Bit fussy today, aren’t we? Just pick one and crack on.',
+    'Shopping around for a gentler option? Classic.',
+    'Switching it out already? Just making a quick note of that.',
+    'Interesting tactic. Let’s see if this one meets your approval.',
+    'Bit particular today, aren’t we. Right, carry on.',
+    'Fair enough. Wouldn’t want you breaking too much of a sweat.',
   ],
   undo: [
-    'Caught yourself sneaking an early tap, did we?',
-    'Oh look, a sudden burst of honesty. Marked it on my clipboard.',
-    'Good call undoing that — my leisure-centre instincts spotted it immediately.',
-    'Cheeky little misclick, mate. Good thing Clive’s supervising.',
-    'Yeah, thought that clear looked suspiciously quick, bruv.',
+    'Ah, tapped that a touch early, did we? Thought so.',
+    'Glad you caught that — I certainly did.',
+    'Appreciate the honesty. Marking that down.',
+    'Looked a bit swift to me, to be fair.',
+    'Good call. Standards matter, even when nobody else is looking.',
   ],
   victory: [
-    'Fine. Take your points. Please don’t spend them on my head.',
-    'Beginner’s luck, mate. Proper fluke. Doubt you’ll manage it tomorrow.',
-    'Right, well, don’t look so pleased with yourself. I ran a 34-minute 5K once.',
-    'Brilliant, now you can afford another humiliating hat. Thrilled for you.',
-    'Okay, fair play—actually no, the lighting was flattering. Clear off, bruv.',
-    'Unbelievable. Enjoy your little points; I’m doubling my bet for tomorrow.',
-    'Honestly? Annoyingly competent today. Don’t make a habit of it, mate.',
+    'Not bad at all. Bit wobbly on the finish, obviously, but we all start somewhere.',
+    'Fair enough. Honestly, you only got through that because I was supervising.',
+    'Decent work. Still wouldn’t quite pass muster at my old leisure centre, mind.',
+    'Well done. Don’t get too carried away — keeping it up is the hard bit, as I tell everyone.',
+    'Respectable. Reminds me a bit of my 2014 charity 5K, though mine was a hilly course.',
+    'Lovely stuff. I’ll take partial credit for keeping your pace honest today.',
+    'Pleasantly surprised, actually. Almost looked like you knew what you were doing.',
   ],
 };
 
 /** Probability Clive chimes in for each action (keeps it occasional & punchy) */
 const TRIGGER_CHANCE: Record<QuipTrigger, number> = {
-  menu: 0.75,
-  clear: 0.42,
-  remove: 0.7,
-  swap: 0.48,
+  menu: 0.78,
+  clear: 0.45,
+  remove: 0.72,
+  swap: 0.5,
   undo: 0.65,
   victory: 1,
 };
@@ -81,64 +81,70 @@ export function pickQuip(trigger: QuipTrigger, force = false): string | null {
 export interface GrabCutsceneScript {
   /** Split-second cold double-take text before Clive steps in */
   sting: string;
-  /** Impact stamp on the lift frame */
+  /** Deadpan stamp on the lift frame */
   stamp: string;
   /** Beat 1: Clive introduces himself & sizes you up */
   setup: string;
-  /** Beat 2: smug verdict where Clive bets against you */
+  /** Beat 2: condescending unsolicited supervisor remark */
   punchline: string;
-  /** Beat 3: deadpan sigh daring you to prove him wrong */
+  /** Beat 3: dismissive sigh as he sets you down */
   dropOff: string;
 }
 
 const GRAB_SCRIPTS: GrabCutsceneScript[] = [
   {
-    sting: 'oh. it’s you.',
-    stamp: 'CLIVE’S BET',
-    setup: 'Name’s Clive. Ran a 34-minute 5K in 2014, so let me assess you...',
+    sting: 'oh. morning.',
+    stamp: 'QUICK CHECK',
+    setup:
+      'I’m Clive. Ran a 34-minute 5K in 2014 — hilly course, slight headwind — so I tend to notice things.',
     punchline:
-      'Hmm. Not being rude, just realistic — I give you four minutes before you bottle it, mate.',
-    dropOff: '*sigh* ...go on then. prove me wrong. you won’t.',
+      'Just keeping an eye on your form today. Lot of people cut corners when nobody’s supervising. Not naming names.',
+    dropOff: '*sigh* ...right. carry on then.',
   },
   {
-    sting: 'hang on...',
-    stamp: 'STOPWATCH OUT',
-    setup: 'Clive here. Hold still a second while I check your form potential...',
+    sting: 'hang on a sec.',
+    stamp: 'FORM CHECK',
+    setup:
+      'Clive here. Just hold still a moment while I get a sense of what we’re working with.',
     punchline:
-      'Yeah, I’ve got a polite tenner saying you bail before set two, bruv.',
-    dropOff: '*sigh* ...off you pop then. try to ruin my bet.',
+      'Mmm. Right. Well, let’s keep the reps controlled today, yeah? Quality over rushing off to make a brew.',
+    dropOff: '*sigh* ...alright. off you go.',
+  },
+  {
+    sting: 'ah. it’s you.',
+    stamp: 'SUPERVISING',
+    setup:
+      'Morning. Clive — unofficial standards monitor. Somebody’s got to keep things proper around here.',
+    punchline:
+      'Don’t worry about impressing me, by the way. I’ve got very high standards. Just do what you can manage.',
+    dropOff: '*sigh* ...go on then.',
+  },
+  {
+    sting: 'one moment.',
+    stamp: 'STOPWATCH READY',
+    setup:
+      'Name’s Clive. Would train alongside you myself, obviously, bar a rather stubborn Year 10 shin splint.',
+    punchline:
+      'Instead I’ll be timing your rests from here. Try not to wander off scrolling your phone between sets.',
+    dropOff: '*sigh* ...down you go. do try.',
   },
   {
     sting: 'oh. lovely.',
-    stamp: 'HIGH STANDARDS',
-    setup: 'Wait—you’re today’s athlete? I’m Clive. Unofficial gym monitor.',
+    stamp: 'ASSESSMENT',
+    setup:
+      'Clive. Just popped in before my walk to Pret in my good trainers to make sure you’re taking this seriously.',
     punchline:
-      'You look slightly puffed just opening the app, mate. Zero chance you clear the board.',
-    dropOff: '*sigh* ...go on, pick your settings. surprise me.',
+      'Honestly, half the people on here quit halfway through. Not saying you will, of course. Just statistically.',
+    dropOff: '*sigh* ...right. let’s see then.',
   },
   {
-    sting: 'seriously?',
-    stamp: 'TOLD YOU SO',
-    setup: 'Right, I’m Clive. Would train myself, obviously, bar a Year 10 shin splint...',
+    sting: 'wait a second.',
+    stamp: 'STANDARDS',
+    setup:
+      'Clive here. No surname needed — one name’s plenty when you’ve got presence.',
     punchline:
-      'Anyway, looking at you, I’ve already rehearsed my smug “told you so” face, bruv.',
-    dropOff: '*sigh* ...down you go. prove Clive wrong if you can.',
-  },
-  {
-    sting: 'oh. right.',
-    stamp: 'FIVE MINUTES TOPS',
-    setup: 'Clive’s the name. Keeping standards up is the game. And blimey...',
-    punchline:
-      'I’ve seen tea bags show more backbone under pressure, mate. Five minutes tops.',
-    dropOff: '*sigh* ...alright. let’s see what you’ve got, then.',
-  },
-  {
-    sting: 'wait a sec...',
-    stamp: 'BAD ODDS',
-    setup: 'I’m Clive. Popped over before my walk to Pret just to check on you...',
-    punchline:
-      'You’re definitely skipping half the workout and making a brew instead, bruv. Called it.',
-    dropOff: '*sigh* ...go on then. shut me up if you can.',
+      'Just a gentle reminder that half-reps don’t count, even if you tap the card really confidently.',
+    dropOff: '*sigh* ...alright. carry on.',
   },
 ];
 

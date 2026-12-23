@@ -237,11 +237,11 @@ export function getCliveAnnoyanceScore(config: AvatarConfig): number {
 }
 
 export function getCliveAnnoyanceLabel(score: number): string {
-  if (score <= 0) return 'INSUFFERABLY SMUG';
-  if (score <= 25) return 'MILDLY IRRITATED';
-  if (score <= 55) return 'PROPERLY RATTLED';
-  if (score <= 84) return 'SEETHING';
-  return 'ABSOLUTE MELTDOWN';
+  if (score <= 0) return 'UNBOTHERED';
+  if (score <= 25) return 'FINE, ACTUALLY';
+  if (score <= 55) return 'NOT AMUSED';
+  if (score <= 84) return 'VISIBLY RATTLED';
+  return 'COMPLETELY UNRAVELLED';
 }
 
 export function getHindranceReaction(

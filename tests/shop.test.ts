@@ -162,7 +162,7 @@ describe('Clive spite shop pricing, affordability & annoyance score', () => {
   describe('Clive annoyance score & reactions', () => {
     it('scores 0 on default unbothered Clive and clamps at 100 on max humiliation', () => {
       expect(getCliveAnnoyanceScore(DEFAULT_AVATAR)).toBe(0);
-      expect(getCliveAnnoyanceLabel(0)).toBe('INSUFFERABLY SMUG');
+      expect(getCliveAnnoyanceLabel(0)).toBe('UNBOTHERED');
 
       const maxHumiliation: AvatarConfig = {
         color: 'orange',
@@ -172,7 +172,7 @@ describe('Clive spite shop pricing, affordability & annoyance score', () => {
       };
       const score = getCliveAnnoyanceScore(maxHumiliation);
       expect(score).toBe(100);
-      expect(getCliveAnnoyanceLabel(score)).toBe('ABSOLUTE MELTDOWN');
+      expect(getCliveAnnoyanceLabel(score)).toBe('COMPLETELY UNRAVELLED');
     });
 
     it('returns non-empty Clive reactions for every hindrance slot', () => {

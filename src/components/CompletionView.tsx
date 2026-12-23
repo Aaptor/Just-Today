@@ -71,11 +71,11 @@ export function CompletionView({
         <span className="hype-corner br" aria-hidden="true" />
 
         <div className="victory-mascot" aria-hidden="true">
-          <MascotAvatar config={avatarConfig} mood="furious" />
+          <MascotAvatar config={avatarConfig} mood="disappointed" />
         </div>
 
-        <span className="completion-kicker">// CLIVE IS SEETHING</span>
-        <h1 className="victory-title">PROVED HIM WRONG</h1>
+        <span className="completion-kicker">// STAGE CLEAR</span>
+        <h1 className="victory-title">WELL DONE</h1>
         <p className="victory-line">CLIVE: “{subtitleLine}”</p>
 
         <p className="completion-points">+{displayEarned} PTS</p>
@@ -89,7 +89,7 @@ export function CompletionView({
             className="victory-unlock-banner"
             onClick={onOpenAvatar}
           >
-            ★ SPEND PTS TO ANNOY CLIVE ({affordableCount} READY) ▸▸
+            ★ DRESS CLIVE ({affordableCount} AVAILABLE) ▸▸
           </button>
         )}
 

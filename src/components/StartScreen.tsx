@@ -30,14 +30,15 @@ interface StartScreenProps {
 }
 
 const SPLASH_TEXTS = [
-  'CLIVE THINKS YOU’LL QUIT!',
-  'PUT A CONE ON CLIVE!',
-  'PROVE CLIVE WRONG!',
-  'DUCT TAPE AT 450 PTS!',
-  'SOGGY SOCK AT 650 PTS!',
-  'CLIVE BET AGAINST YOU!',
-  'RUIN CLIVE’S DAY!',
-  'CLOWN WIG AT 2000 PTS!',
+  '34:12 5K (HILLY)!',
+  'CHECK YOUR DEPTH!',
+  'STOPWATCH READY!',
+  'ONE PLAN. TODAY ONLY.',
+  'DUCT TAPE: 450 PTS!',
+  'SOGGY SOCK: 650 PTS!',
+  'KEEP STANDARDS UP!',
+  'NO HALF-REPS!',
+  'TRAFFIC CONE: 200 PTS!',
   'JUST TODAY!',
 ];
 
@@ -74,7 +75,7 @@ export function StartScreen({
 
   const splashText = useMemo(() => {
     if (affordableCount > 0 && Math.random() < 0.35) {
-      return `${affordableCount} NEW WAYS TO ANNOY CLIVE!`;
+      return `${affordableCount} NEW ITEMS IN WARDROBE!`;
     }
     return SPLASH_TEXTS[Math.floor(Math.random() * SPLASH_TEXTS.length)];
   }, [affordableCount]);
@@ -206,12 +207,12 @@ export function StartScreen({
                 playStepSelect(1);
                 onOpenAvatar();
               }}
-              aria-label="Open Annoy Clive Spite Shop"
-              title="Open Annoy Clive Spite Shop"
+              aria-label="Open Clive's Wardrobe"
+              title="Dress Clive"
             >
               <MascotAvatar
                 config={avatarConfig}
-                mood={doneForToday ? 'furious' : 'disappointed'}
+                mood={doneForToday ? 'disappointed' : 'angry'}
                 idleSolemn={true}
               />
             </button>
@@ -222,11 +223,9 @@ export function StartScreen({
                   <span className="mascot-speaker-name">CLIVE:</span> {menuQuip}
                 </div>
               )}
-              <p className="start-tagline">ONE PLAN. PROVE CLIVE WRONG.</p>
+              <p className="start-tagline">ONE PLAN. TODAY ONLY.</p>
               {doneForToday && (
-                <div className="start-status-badge">
-                  // CLIVE PROVED WRONG TODAY
-                </div>
+                <div className="start-status-badge">// TODAY CLEARED</div>
               )}
             </div>
           </div>
@@ -284,11 +283,7 @@ export function StartScreen({
                 className="start-primary-btn"
                 onClick={handleStart}
               >
-                <span>
-                  {doneForToday
-                    ? 'HUMILIATE HIM AGAIN ▸▸'
-                    : 'PROVE CLIVE WRONG ▸▸'}
-                </span>
+                <span>{doneForToday ? 'NEW RUN ▸▸' : 'START TODAY ▸▸'}</span>
               </button>
 
               <button
@@ -312,10 +307,10 @@ export function StartScreen({
               }}
             >
               <span className="start-studio-row">
-                <span>★ ANNOY CLIVE</span>
+                <span>★ DRESS CLIVE</span>
                 <span className="start-studio-pts">
                   {affordableCount > 0
-                    ? `${affordableCount} READY`
+                    ? `${affordableCount} AVAILABLE`
                     : `${totalPoints.toLocaleString()} PTS`}
                 </span>
               </span>
@@ -331,7 +326,7 @@ export function StartScreen({
                 }}
               >
                 <span>// ABOUT</span>
-                <span className="start-about-sub">MEET CLIVE &amp; RULES</span>
+                <span className="start-about-sub">RULES &amp; CLIVE</span>
               </button>
             )}
           </div>

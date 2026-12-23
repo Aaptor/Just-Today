@@ -9,17 +9,17 @@ interface AboutScreenProps {
   onStartSetup: () => void;
 }
 
-const CLIVE_DOSSIER_STATS = [
-  { label: 'PEAK ACHIEVEMENT', value: '34-MIN 5K (2014)' },
-  { label: 'THREAT LEVEL', value: 'INSUFFERABLY SMUG' },
-  { label: 'WEAKNESS', value: 'TRAFFIC CONES' },
+const CLIVE_CREDENTIALS = [
+  { label: '5K PB', value: '34:12 (HILLY COURSE)' },
+  { label: 'ROLE', value: 'UNOFFICIAL MONITOR' },
+  { label: 'CREDENTIALS', value: 'CLIP-ON STOPWATCH' },
 ];
 
-const CLIVE_OFFENCES = [
-  'Ran one charity 5K in 2014 and has acted like a retired Olympian ever since.',
-  'Politely asked to leave his local leisure centre for timing strangers’ rest periods with a clip-on stopwatch.',
-  'Owns three pairs of £180 running trainers exclusively for walking to Pret.',
-  'Claims he “could’ve gone pro” if not for a mild shin splint in Year 10.',
+const CLIVE_NOTES = [
+  'Completed the 2014 Swindon Charity 5K into a light headwind and has remained available for unsolicited form advice ever since.',
+  'Maintains three pairs of £180 running trainers in pristine condition for brisk walks to Pret.',
+  'Would comfortably be competing at regional level today were it not for a mild shin splint sustained in Year 10.',
+  'Insists he is “not being critical, just realistic” while standing slightly too close to the squat rack.',
 ];
 
 const TRAINING_RULES = [
@@ -86,8 +86,8 @@ export function AboutScreen({
               <MascotAvatar config={avatarConfig} mood="disappointed" />
             </div>
             <div>
-              <span className="about-kicker">// PERSONNEL DOSSIER · CLIVE</span>
-              <h1 className="about-title">PROVE HIM WRONG. EVERY DAY.</h1>
+              <span className="about-kicker">// A WORD FROM CLIVE</span>
+              <h1 className="about-title">ONE PLAN. TODAY ONLY.</h1>
             </div>
           </div>
           <p className="about-copy">
@@ -96,17 +96,14 @@ export function AboutScreen({
             balanced, science-backed daily workout, and clear the board.
           </p>
           <p className="about-copy">
-            Unfortunately, <strong>Clive</strong> came with the app. Refuses to
-            give a surname (“one name is enough if you’ve got presence”). He’s
-            not actually evil — he’s just a self-appointed fitness authority who
-            is 100% convinced you’ll quit before set two and has already
-            rehearsed his smug <em>“told you so”</em> face. Finish today’s plan
-            to rattle his fragile ego and spend your points sticking humiliating
-            rubbish on his head in the <strong>Annoy Clive</strong> shop.
+            “Look, I’m Clive. No surname required — one name is plenty if you’ve
+            got presence. I’m not here to hold your hand; I’m here because
+            frankly, someone needs to keep standards up around here. Follow the
+            four rules below properly. Or don’t. I’ll be watching either way.”
           </p>
 
-          <div className="clive-dossier-stats" aria-label="Clive profile stats">
-            {CLIVE_DOSSIER_STATS.map((stat) => (
+          <div className="clive-dossier-stats" aria-label="Clive credentials">
+            {CLIVE_CREDENTIALS.map((stat) => (
               <div key={stat.label} className="clive-stat-cell">
                 <span className="clive-stat-label">{stat.label}</span>
                 <span className="clive-stat-value">{stat.value}</span>
@@ -115,9 +112,11 @@ export function AboutScreen({
           </div>
 
           <div className="clive-offences">
-            <span className="clive-offences-label">// KNOWN OFFENCES</span>
+            <span className="clive-offences-label">
+              // SELF-SUBMITTED BIO
+            </span>
             <ul className="clive-offences-list">
-              {CLIVE_OFFENCES.map((item) => (
+              {CLIVE_NOTES.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
@@ -149,7 +148,7 @@ export function AboutScreen({
         className="wizard-go-bar"
         onClick={handleStart}
       >
-        PROVE CLIVE WRONG ▸▸
+        START TODAY ▸▸
       </button>
     </div>
   );

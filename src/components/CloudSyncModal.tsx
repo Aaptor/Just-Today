@@ -502,8 +502,8 @@ export function CloudSyncModal({
             {!confirmingReset ? (
               <>
                 <p className="sync-copy">
-                  Wipe points back to <strong>0</strong>, strip all unlocked
-                  hindrances off Clive, clear today’s plan, and restore default
+                  Wipe points back to <strong>0</strong>, clear Clive’s unlocked
+                  wardrobe items, clear today’s plan, and restore default
                   settings.
                 </p>
                 <div className="sync-actions">
