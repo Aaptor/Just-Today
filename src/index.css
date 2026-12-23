@@ -9,9 +9,10 @@
   --accent-hover: #d8ff66;
   --accent-ink: #0b0d12;
   --danger: #ff2e63;
-  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-  --cut: 16px;
+  --font-display: 'Pixelify Sans', ui-monospace, SFMono-Regular, monospace;
+  --font-pixel: 'Silkscreen', 'Pixelify Sans', ui-monospace, monospace;
+  --font-mono: 'Pixelify Sans', ui-monospace, SFMono-Regular, monospace;
+  --cut: 12px;
 }
 
 *,
@@ -27,15 +28,36 @@ body {
   min-height: 100%;
   background-color: var(--bg);
   background-image:
-    radial-gradient(circle at 50% 0%, rgba(200, 255, 46, 0.06), transparent 55%),
-    linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
-  background-size: 100% 100%, 28px 28px, 28px 28px;
+    radial-gradient(rgba(200, 255, 46, 0.1) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 16px 16px, 32px 32px, 32px 32px;
+  background-position: 0 0, 0 0, 0 0;
   background-attachment: fixed;
   color: var(--text);
   font-family: var(--font-display);
-  -webkit-font-smoothing: antialiased;
-  line-height: 1.35;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  font-smooth: never;
+  text-rendering: optimizeSpeed;
+  line-height: 1.38;
+}
+
+/* Subtle CRT pixel scanlines across viewport (non-interactive) */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.16) 0px,
+    rgba(0, 0, 0, 0.16) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  opacity: 0.42;
 }
 
 button {
@@ -5597,7 +5619,208 @@ button:focus-visible {
   }
 }
 
+/* ===== GLOBAL PIXELATED RETRO THEME & JAGGED TYPOGRAPHY ===== */
+/* Avoid browser faux-italic smearing on pixel fonts so every stepped edge stays razor-sharp */
+.start-title,
+.start-primary-btn,
+.start-failure-title,
+.hero-exercise-name,
+.fighter-label,
+.armory-label,
+.victory-title,
+.about-title,
+.interrupt-ex-name,
+.interrupt-accept-btn,
+.wizard-go-bar,
+.hype-message {
+  font-style: normal !important;
+  text-shadow: 2px 2px 0 #050608;
+}
+
+/* Chunky Silkscreen arcade pixel font for big titles, tags & HUD pills */
+.start-title {
+  font-family: var(--font-pixel);
+  font-size: clamp(2.45rem, 11.4vw, 4.45rem);
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+}
+
+.title-line-bottom {
+  text-shadow: 3px 3px 0 #050608, 0 0 18px rgba(200, 255, 46, 0.25);
+}
+
+.start-date,
+.points-pill,
+.mc-splash,
+.start-status-badge,
+.start-failure-badge,
+.about-tag,
+.about-kicker,
+.settings-kicker,
+.hero-card-index,
+.hero-pattern-tag,
+.hero-clive-tax-badge,
+.fighter-top-tag,
+.armory-status,
+.interrupt-kicker,
+.interrupt-badge,
+.completion-kicker,
+.heatmap-kicker,
+.heatmap-zoom-btn,
+.about-mugshot-tag {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.04em;
+}
+
+.victory-title {
+  font-family: var(--font-pixel);
+  font-size: clamp(1.85rem, 7.6vw, 2.95rem);
+  letter-spacing: -0.02em;
+  text-shadow: 3px 3px 0 #050608;
+}
+
+.hero-exercise-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.hero-sets,
+.hero-target,
+.completion-points {
+  font-family: var(--font-pixel);
+  text-shadow: 2px 2px 0 #050608;
+}
+
+.fighter-label {
+  font-family: var(--font-pixel);
+  font-size: clamp(0.88rem, 12cqi, 1.85rem);
+  letter-spacing: -0.02em;
+}
+
+.armory-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.9rem, 9cqi, 1.35rem);
+}
+
+.start-primary-btn,
+.wizard-go-bar {
+  font-family: var(--font-pixel);
+  font-size: clamp(0.92rem, 3vw, 1.15rem);
+  letter-spacing: 0.05em;
+  text-shadow: none;
+  border: 2px solid #050608;
+  box-shadow: 4px 4px 0 #050608;
+}
+
+.start-failure-title {
+  font-family: var(--font-pixel);
+  font-size: clamp(0.95rem, 3.6vw, 1.2rem);
+  letter-spacing: 0.02em;
+}
+
+/* Crisp pixel boxes & hard pixel drop shadows across cards, panels, pills & controls */
+.points-pill,
+.sound-btn,
+.undo-btn,
+.shuffle-btn,
+.plan-summary-btn,
+.about-back-btn,
+.settings-switch,
+.settings-seg-btn,
+.settings-mini-action,
+.avatar-mini-btn,
+.heatmap-nav-btn,
+.heatmap-zoom-toggle,
+.hero-icon-btn {
+  border-radius: 0 !important;
+  border-width: 2px;
+  box-shadow: 2px 2px 0 #050608;
+}
+
+.sound-btn:active,
+.undo-btn:active,
+.shuffle-btn:active,
+.about-back-btn:active,
+.settings-switch:active,
+.heatmap-nav-btn:active,
+.hero-icon-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #050608;
+}
+
+.start-failure-btn,
+.start-secondary-btn,
+.start-studio-btn,
+.start-about-pill,
+.heatmap-card,
+.about-card,
+.settings-card,
+.avatar-stage,
+.hero-card,
+.hand-card,
+.fighter-banner,
+.armory-card,
+.victory-frame,
+.interrupt-card,
+.sync-modal,
+.mascot-speech-bubble,
+.board-quip-toast,
+.clive-reaction-bubble {
+  border-radius: 0 !important;
+  border-width: 2px;
+  box-shadow:
+    4px 4px 0 #050608,
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+/* Crisp stepped pixel blocks for progress bar, meters & calendar heat map */
+.mission-seg,
+.fighter-bar,
+.heatmap-cell,
+.heatmap-mini-cell,
+.heatmap-legend-swatch {
+  border-radius: 0 !important;
+  transform: none !important;
+}
+
+.mission-seg {
+  border-width: 2px;
+  box-shadow: 2px 2px 0 #050608;
+}
+
+.mission-seg.is-done {
+  box-shadow: 2px 2px 0 #050608;
+}
+
+/* Sharper pixel-crisp UI icons & exercise silhouettes */
+.wizard-diff-icon,
+.hero-pose-svg,
+.hand-pose-svg,
+.sound-btn svg,
+.hero-icon-btn svg {
+  shape-rendering: crispEdges;
+}
+
+/* Hard pixel glow behind Clive instead of smooth blurry neon halo */
+.start-mark,
+.avatar-preview-svg,
+.about-mascot,
+.victory-mascot,
+.interrupt-mascot,
+.grab-mascot-svg {
+  filter: drop-shadow(4px 4px 0 #050608) drop-shadow(0 0 10px rgba(200, 255, 46, 0.22));
+}
+
+.interrupt-mascot {
+  filter: drop-shadow(4px 4px 0 #050608) drop-shadow(0 0 12px rgba(255, 46, 99, 0.3));
+}
+
 @media (prefers-reduced-motion: reduce) {
+  body::after {
+    opacity: 0.25;
+  }
   .music-eq-bar,
   .tile-enter,
   .tile-enter-left,
