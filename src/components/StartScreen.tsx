@@ -108,6 +108,13 @@ export function StartScreen({
 
   return (
     <div className="start-screen">
+      {/* Artsy diagonal poster slashes & ghost marks behind the menu */}
+      <div className="start-backdrop" aria-hidden="true">
+        <span className="start-slash slash-a" />
+        <span className="start-slash slash-b" />
+        <span className="start-ghost-word">TODAY</span>
+      </div>
+
       <header className="start-topbar">
         <span className="start-date">{formatHudDate()}</span>
 
@@ -158,41 +165,49 @@ export function StartScreen({
       </header>
 
       <main className="start-main">
+        {/* Off-axis poster hero */}
         <div className="start-hero tile-enter">
-          <button
-            type="button"
-            className="start-mark"
-            onClick={() => {
-              playStepSelect(1);
-              onOpenAvatar();
-            }}
-            aria-label="Open Mascot Studio"
-            title={
-              avatarUnlocked
-                ? 'Customize Mascot'
-                : `Mascot Studio (unlocks at ${AVATAR_UNLOCK_POINTS.toLocaleString()} pts)`
-            }
-          >
-            <MascotAvatar
-              config={avatarConfig}
-              mood={doneForToday ? 'proud' : 'angry'}
-            />
-          </button>
+          <div className="start-hero-top">
+            <button
+              type="button"
+              className="start-mark"
+              onClick={() => {
+                playStepSelect(1);
+                onOpenAvatar();
+              }}
+              aria-label="Open Mascot Studio"
+              title={
+                avatarUnlocked
+                  ? 'Customize Mascot'
+                  : `Mascot Studio (unlocks at ${AVATAR_UNLOCK_POINTS.toLocaleString()} pts)`
+              }
+            >
+              <MascotAvatar
+                config={avatarConfig}
+                mood={doneForToday ? 'proud' : 'angry'}
+              />
+            </button>
+
+            <div className="start-hero-meta">
+              <p className="start-tagline">ONE PLAN. TODAY ONLY.</p>
+              {doneForToday && (
+                <div className="start-status-badge">// TODAY CLEARED</div>
+              )}
+            </div>
+          </div>
 
           <div className="start-title-wrap">
-            <h1 className="start-title">JUST TODAY</h1>
+            <h1 className="start-title">
+              <span className="title-line-top">JUST</span>
+              <span className="title-line-bottom">TODAY</span>
+            </h1>
             <span className="mc-splash" aria-hidden="true">
               {splashText}
             </span>
           </div>
-
-          <p className="start-tagline">ONE PLAN. TODAY ONLY.</p>
-
-          {doneForToday && (
-            <div className="start-status-badge">// TODAY CLEARED</div>
-          )}
         </div>
 
+        {/* Asymmetric scattered kinetic menu buttons */}
         <div className="start-actions">
           {showResume ? (
             <>
@@ -206,13 +221,26 @@ export function StartScreen({
                   {remainingCount} {remainingCount === 1 ? 'MOVE' : 'MOVES'} LEFT
                 </span>
               </button>
-              <button
-                type="button"
-                className="start-secondary-btn"
-                onClick={handleStart}
-              >
-                NEW SETUP
-              </button>
+
+              <div className="start-split-row">
+                <button
+                  type="button"
+                  className="start-secondary-btn"
+                  onClick={handleStart}
+                >
+                  <span>NEW SETUP</span>
+                </button>
+                <button
+                  type="button"
+                  className="start-about-pill"
+                  onClick={() => {
+                    playStepSelect(1);
+                    onOpenAbout();
+                  }}
+                >
+                  <span>? BRIEFING</span>
+                </button>
+              </div>
             </>
           ) : (
             <>
@@ -223,55 +251,61 @@ export function StartScreen({
               >
                 <span>{doneForToday ? 'NEW RUN ▸▸' : 'START TODAY ▸▸'}</span>
               </button>
+
               <button
                 type="button"
-                className="start-secondary-btn"
+                className="start-secondary-btn is-offset-right"
                 onClick={handleQuick}
               >
-                <span>QUICK RUN</span>
+                <span>QUICK RUN ▸</span>
                 <span className="start-secondary-meta">{quickSummary}</span>
               </button>
             </>
           )}
 
-          <button
-            type="button"
-            className={`start-studio-btn ${avatarUnlocked ? 'is-unlocked' : ''}`}
-            onClick={() => {
-              playStepSelect(2);
-              onOpenAvatar();
-            }}
-          >
-            <span className="start-studio-row">
-              <span>
-                {avatarUnlocked ? '★ MASCOT STUDIO' : '🔒 MASCOT STUDIO'}
+          <div className="start-bottom-cluster">
+            <button
+              type="button"
+              className={`start-studio-btn ${avatarUnlocked ? 'is-unlocked' : ''}`}
+              onClick={() => {
+                playStepSelect(2);
+                onOpenAvatar();
+              }}
+            >
+              <span className="start-studio-row">
+                <span>
+                  {avatarUnlocked ? '★ MASCOT' : '🔒 MASCOT'}
+                </span>
+                <span className="start-studio-pts">
+                  {avatarUnlocked
+                    ? 'DRIP'
+                    : `${totalPoints.toLocaleString()}/${AVATAR_UNLOCK_POINTS.toLocaleString()}`}
+                </span>
               </span>
-              <span className="start-studio-pts">
-                {avatarUnlocked
-                  ? 'CUSTOMIZE'
-                  : `${totalPoints.toLocaleString()} / ${AVATAR_UNLOCK_POINTS.toLocaleString()} PTS`}
-              </span>
-            </span>
-            {!avatarUnlocked && (
-              <span className="start-studio-bar" aria-hidden="true">
-                <span
-                  className="start-studio-fill"
-                  style={{ transform: `scaleX(${unlockProgress})` }}
-                />
-              </span>
-            )}
-          </button>
+              {!avatarUnlocked && (
+                <span className="start-studio-bar" aria-hidden="true">
+                  <span
+                    className="start-studio-fill"
+                    style={{ transform: `scaleX(${unlockProgress})` }}
+                  />
+                </span>
+              )}
+            </button>
 
-          <button
-            type="button"
-            className="start-about-btn"
-            onClick={() => {
-              playStepSelect(1);
-              onOpenAbout();
-            }}
-          >
-            // ABOUT &amp; HOW TO TRAIN
-          </button>
+            {!showResume && (
+              <button
+                type="button"
+                className="start-about-pill"
+                onClick={() => {
+                  playStepSelect(1);
+                  onOpenAbout();
+                }}
+              >
+                <span>// ABOUT</span>
+                <span className="start-about-sub">HOW TO TRAIN</span>
+              </button>
+            )}
+          </div>
         </div>
       </main>
     </div>
