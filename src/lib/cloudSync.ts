@@ -17,6 +17,7 @@ import type {
   WorkoutPreferences,
 } from '../types';
 import {
+  grantEntitlement,
   mergeSupporterPerks,
   normalizeSupporterPerks,
   VALID_ENTITLEMENTS,
@@ -137,8 +138,14 @@ interface RemoteWorkoutRow {
   history: Partial<WorkoutHistory> | null;
   avatar_config: Partial<AvatarConfig> | null;
   owned_items: Partial<OwnedAvatarItems> | null;
+  supporter_perks?: Partial<SupporterPerks> | null;
   today_state: SavedDayState | null;
   updated_at: string | null;
+}
+
+interface VerifiedPurchaseRow {
+  entitlement_id: string;
+  purchased_at: string | null;
 }
 
 let cachedClient: SupabaseClient | null = null;
@@ -324,6 +331,10 @@ function sanitizeRemoteRow(row: RemoteWorkoutRow): SyncSnapshot {
     updatedAt,
   };
 
+  if (row.supporter_perks && typeof row.supporter_perks === 'object') {
+    snapshot.supporterPerks = normalizeSupporterPerks(row.supporter_perks);
+  }
+
   if (row.today_state !== null && row.today_state !== undefined) {
     snapshot.todayState = row.today_state;
   }
@@ -404,7 +415,8 @@ export function onCloudAuthChange(
 }
 
 export async function sendMagicLink(
-  email: string
+  email: string,
+  redirectQuery?: string
 ): Promise<{ ok: boolean; error?: string }> {
   const trimmed = email.trim();
   if (!EMAIL_PATTERN.test(trimmed)) {
@@ -417,9 +429,14 @@ export async function sendMagicLink(
   }
 
   try {
+    const querySuffix = redirectQuery
+      ? redirectQuery.startsWith('?')
+        ? redirectQuery
+        : `?${redirectQuery}`
+      : '';
     const emailRedirectTo =
       typeof window !== 'undefined'
-        ? `${window.location.origin}${window.location.pathname}`
+        ? `${window.location.origin}${window.location.pathname}${querySuffix}`
         : undefined;
 
     const { error } = await client.auth.signInWithOtp({
@@ -435,6 +452,101 @@ export async function sendMagicLink(
     return {
       ok: false,
       error: err instanceof Error ? err.message : 'Failed to send magic link.',
+    };
+  }
+}
+
+export async function restoreVerifiedPurchases(
+  currentPerks: SupporterPerks
+): Promise<{
+  ok: boolean;
+  email: string | null;
+  restoredIds: EntitlementId[];
+  nextPerks: SupporterPerks;
+  bonusPoints: number;
+  error?: string;
+}> {
+  const normalized = normalizeSupporterPerks(currentPerks);
+  const client = getSupabaseClient();
+  if (!client) {
+    return {
+      ok: false,
+      email: null,
+      restoredIds: [],
+      nextPerks: normalized,
+      bonusPoints: 0,
+      error: 'Cloud sync is not configured.',
+    };
+  }
+
+  try {
+    const { data: sessionData, error: sessionError } =
+      await client.auth.getSession();
+    const email = sessionData.session?.user?.email ?? null;
+    if (sessionError || !email) {
+      return {
+        ok: false,
+        email: null,
+        restoredIds: [],
+        nextPerks: normalized,
+        bonusPoints: 0,
+        error: 'Verify your email first to restore Stripe purchases.',
+      };
+    }
+
+    const { data, error } = await client
+      .from('supporter_purchases')
+      .select('entitlement_id, purchased_at');
+
+    if (error) {
+      return {
+        ok: false,
+        email,
+        restoredIds: [],
+        nextPerks: normalized,
+        bonusPoints: 0,
+        error: error.message,
+      };
+    }
+
+    const rows = (data ?? []) as VerifiedPurchaseRow[];
+    let nextPerks = normalized;
+    let totalBonus = 0;
+    const restoredSet = new Set<EntitlementId>();
+
+    for (const row of rows) {
+      if (
+        typeof row.entitlement_id === 'string' &&
+        VALID_ENTITLEMENTS.has(row.entitlement_id as EntitlementId)
+      ) {
+        const id = row.entitlement_id as EntitlementId;
+        restoredSet.add(id);
+        const granted = grantEntitlement(
+          nextPerks,
+          id,
+          'cloud',
+          row.purchased_at ?? new Date().toISOString()
+        );
+        nextPerks = granted.nextPerks;
+        totalBonus += granted.bonusPoints;
+      }
+    }
+
+    return {
+      ok: true,
+      email,
+      restoredIds: Array.from(restoredSet),
+      nextPerks,
+      bonusPoints: totalBonus,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      email: null,
+      restoredIds: [],
+      nextPerks: normalized,
+      bonusPoints: 0,
+      error: err instanceof Error ? err.message : 'Purchase restore failed.',
     };
   }
 }
@@ -590,7 +702,7 @@ export async function syncWithCloud(
     const { data: remoteRow, error: selectError } = await client
       .from('user_workout_state')
       .select(
-        'preferences, history, avatar_config, owned_items, today_state, updated_at'
+        'preferences, history, avatar_config, owned_items, supporter_perks, today_state, updated_at'
       )
       .eq('user_id', userId)
       .maybeSingle();
@@ -599,9 +711,45 @@ export async function syncWithCloud(
       return { ok: false, error: selectError.message };
     }
 
-    const merged = remoteRow
+    let merged = remoteRow
       ? mergeSnapshots(local, sanitizeRemoteRow(remoteRow as RemoteWorkoutRow))
       : local;
+
+    // Also pull any verified Stripe purchases recorded for this verified email
+    const { data: purchaseRows } = await client
+      .from('supporter_purchases')
+      .select('entitlement_id, purchased_at');
+
+    if (Array.isArray(purchaseRows) && purchaseRows.length > 0) {
+      let nextPerks = normalizeSupporterPerks(merged.supporterPerks);
+      let bonusPoints = 0;
+      for (const row of purchaseRows as VerifiedPurchaseRow[]) {
+        if (
+          typeof row.entitlement_id === 'string' &&
+          VALID_ENTITLEMENTS.has(row.entitlement_id as EntitlementId)
+        ) {
+          const granted = grantEntitlement(
+            nextPerks,
+            row.entitlement_id as EntitlementId,
+            'cloud',
+            row.purchased_at ?? new Date().toISOString()
+          );
+          nextPerks = granted.nextPerks;
+          bonusPoints += granted.bonusPoints;
+        }
+      }
+      merged = {
+        ...merged,
+        supporterPerks: nextPerks,
+        history:
+          bonusPoints > 0
+            ? {
+                ...merged.history,
+                totalPoints: merged.history.totalPoints + bonusPoints,
+              }
+            : merged.history,
+      };
+    }
 
     const upsertPayload: Record<string, unknown> = {
       user_id: userId,
@@ -609,6 +757,7 @@ export async function syncWithCloud(
       history: merged.history,
       avatar_config: merged.avatarConfig,
       owned_items: merged.ownedItems,
+      supporter_perks: normalizeSupporterPerks(merged.supporterPerks),
       updated_at: merged.updatedAt,
     };
 

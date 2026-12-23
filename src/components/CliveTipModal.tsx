@@ -1,4 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import {
+  getCloudSession,
+  isCloudConfigured,
+  restoreVerifiedPurchases,
+  sendMagicLink,
+} from '../lib/cloudSync';
 import { playBack, playRemove, playStageClear, playStepSelect } from '../lib/sound';
 import {
   CLIVE_TIP_TIERS,
@@ -38,6 +44,70 @@ export function CliveTipModal({
   );
   const [liveCliveLine, setLiveCliveLine] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(initialNotice);
+  const [restoreEmail, setRestoreEmail] = useState('');
+  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
+  const [restoreBusy, setRestoreBusy] = useState(false);
+
+  const cloudReady = isCloudConfigured();
+
+  useEffect(() => {
+    if (!cloudReady) return;
+    let active = true;
+    getCloudSession().then((session) => {
+      if (active && session.email) {
+        setSignedInEmail(session.email);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [cloudReady]);
+
+  const handleSendRestoreLink = async () => {
+    if (restoreBusy || !restoreEmail.trim()) return;
+    setRestoreBusy(true);
+    playStepSelect(1);
+    const res = await sendMagicLink(restoreEmail, 'restore=1');
+    setRestoreBusy(false);
+    if (!res.ok) {
+      playRemove();
+      setNotice(res.error ?? 'Could not send verification link.');
+      return;
+    }
+    playStageClear();
+    setNotice(
+      `Verification link sent to ${restoreEmail.trim()}! Click it on this device to restore every perk you bought on Stripe.`
+    );
+  };
+
+  const handleCheckRestoredPurchases = async () => {
+    if (restoreBusy) return;
+    setRestoreBusy(true);
+    playStepSelect(1);
+    const res = await restoreVerifiedPurchases(supporterPerks);
+    setRestoreBusy(false);
+    if (!res.ok) {
+      playRemove();
+      setNotice(res.error ?? 'Could not check Stripe purchases.');
+      return;
+    }
+    if (res.restoredIds.length === 0) {
+      setNotice(
+        `No Stripe purchases found yet for ${res.email ?? 'this email'}. Make sure you use the exact email entered at Stripe checkout.`
+      );
+      return;
+    }
+    playStageClear();
+    onUpdatePerks(res.nextPerks, res.bonusPoints);
+    if (res.nextPerks.customTitle) {
+      setTitleDraft(res.nextPerks.customTitle);
+    }
+    setNotice(
+      `Restored ${res.restoredIds.length} verified Stripe perk${
+        res.restoredIds.length === 1 ? '' : 's'
+      } for ${res.email}!`
+    );
+  };
 
   const selectedTier =
     CLIVE_TIP_TIERS.find((t) => t.id === selectedId) ?? CLIVE_TIP_TIERS[1];
@@ -337,6 +407,54 @@ export function CliveTipModal({
             </button>
           </div>
         </div>
+
+        {/* Automatic Email-Verified Stripe Purchase Restore (survives uninstall / new device) */}
+        {cloudReady && (
+          <div className="tip-redeem-box tip-restore-box">
+            <span className="tip-unlock-label">
+              // REINSTALLED OR NEW DEVICE? RESTORE BY EMAIL
+            </span>
+            {signedInEmail ? (
+              <div className="tip-restore-signed-in">
+                <span className="tip-restore-email">
+                  VERIFIED: {signedInEmail}
+                </span>
+                <button
+                  type="button"
+                  className="tip-apply-btn"
+                  disabled={restoreBusy}
+                  onClick={handleCheckRestoredPurchases}
+                >
+                  {restoreBusy ? 'CHECKING...' : '↻ RESTORE'}
+                </button>
+              </div>
+            ) : (
+              <div className="tip-code-row">
+                <input
+                  type="email"
+                  className="tip-input"
+                  value={restoreEmail}
+                  onChange={(e) => setRestoreEmail(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && restoreEmail.trim()) {
+                      handleSendRestoreLink();
+                    }
+                  }}
+                  placeholder="STRIPE CHECKOUT EMAIL"
+                  aria-label="Email used at Stripe checkout"
+                />
+                <button
+                  type="button"
+                  className="tip-apply-btn"
+                  disabled={restoreBusy || !restoreEmail.trim()}
+                  onClick={handleSendRestoreLink}
+                >
+                  {restoreBusy ? 'SENDING...' : 'VERIFY'}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         <p className="tip-fineprint">
           EARN WITH POINTS OR SUPPORT INSTANTLY · PERKS STAY EVEN AFTER RESET

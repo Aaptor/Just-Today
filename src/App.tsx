@@ -16,6 +16,8 @@ import { WorkoutDeck } from './components/WorkoutDeck';
 import {
   type SyncSnapshot,
   isCloudConfigured,
+  onCloudAuthChange,
+  restoreVerifiedPurchases,
   syncWithCloud,
 } from './lib/cloudSync';
 import {
@@ -559,24 +561,65 @@ export function App() {
 
   useEffect(() => {
     if (!isCloudConfigured()) return;
-    const localSnapshot: SyncSnapshot = {
-      preferences: loadPreferences(),
-      history: loadHistory(),
-      avatarConfig: loadAvatarConfig(),
-      ownedItems: loadOwnedAvatarItems(),
-      supporterPerks: loadSupporterPerks(),
-      updatedAt: new Date().toISOString(),
-    };
-    syncWithCloud(localSnapshot)
-      .then((res) => {
+
+    const runCloudSyncAndRestore = async (fromRestoreLink = false) => {
+      const localSnapshot: SyncSnapshot = {
+        preferences: loadPreferences(),
+        history: loadHistory(),
+        avatarConfig: loadAvatarConfig(),
+        ownedItems: loadOwnedAvatarItems(),
+        supporterPerks: loadSupporterPerks(),
+        updatedAt: new Date().toISOString(),
+      };
+      try {
+        const res = await syncWithCloud(localSnapshot);
         if (res.ok && res.merged) {
           applyMergedSnapshot(res.merged);
         }
-      })
-      .catch(() => {
+        if (fromRestoreLink) {
+          const restored = await restoreVerifiedPurchases(loadSupporterPerks());
+          if (restored.ok) {
+            if (restored.restoredIds.length > 0) {
+              handleUpdateSupporterPerks(restored.nextPerks, restored.bonusPoints);
+              setTipUnlockNotice(
+                `Restored ${restored.restoredIds.length} verified Stripe perk${
+                  restored.restoredIds.length === 1 ? '' : 's'
+                } for ${restored.email}!`
+              );
+            } else {
+              setTipUnlockNotice(
+                `Verified ${restored.email}. Cloud Sync is active — no Stripe purchases found yet for this email.`
+              );
+            }
+            setShowTipJar(true);
+          }
+        }
+      } catch {
         // Offline-first: ignore background sync errors
-      });
-  }, [applyMergedSnapshot]);
+      }
+    };
+
+    const params =
+      typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search)
+        : null;
+    const isRestoreReturn = params?.get('restore') === '1';
+    if (isRestoreReturn && params) {
+      params.delete('restore');
+      const cleanQuery = params.toString();
+      const cleanUrl = `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, '', cleanUrl);
+    }
+
+    runCloudSyncAndRestore(isRestoreReturn);
+
+    const unsubscribe = onCloudAuthChange((session) => {
+      if (session.userId) {
+        runCloudSyncAndRestore(isRestoreReturn);
+      }
+    });
+    return unsubscribe;
+  }, [applyMergedSnapshot, handleUpdateSupporterPerks]);
 
   useEffect(() => {
     savePreferences(preferences);

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { getPoseArchetype } from '../src/components/ExercisePoseIcon';
 import { EXERCISES } from '../src/data/exercises';
 import {
@@ -79,7 +79,13 @@ describe('cloudSync backup codes & conflict-free merge', () => {
   };
 
   it('reports unconfigured cleanly when Supabase env vars are absent', () => {
-    expect(isCloudConfigured()).toBe(false);
+    vi.stubEnv('VITE_SUPABASE_URL', '');
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', '');
+    try {
+      expect(isCloudConfigured()).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('encodes and decodes a JT1 backup code without losing data', () => {
