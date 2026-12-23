@@ -17,6 +17,14 @@ export const AVATAR_COLOR_HEX: Record<
   crimson: { hex: '#EF4444', label: 'Tomato Red', secondary: '#FFB800' },
 };
 
+function hexToRgb01(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '');
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  return [r, g, b];
+}
+
 interface MascotAvatarProps {
   config: AvatarConfig;
   mood?: 'angry' | 'proud' | 'solemn' | 'furious' | 'disappointed' | 'smug';
@@ -73,8 +81,20 @@ export function MascotAvatar({
   const effectiveMood = isSolemnMoment ? 'solemn' : mood;
   const palette = AVATAR_COLOR_HEX[config.color] ?? AVATAR_COLOR_HEX.volt;
   const main = palette.hex;
-  const isPainted = config.color !== 'volt';
-  const paintFilterId = `clive-paint-${uid}`;
+  // Strict 2-colour palette: #0B0D12 ink + Clive's coat colour (or crimson rage on default furious)
+  const fgHex =
+    effectiveMood === 'furious' && config.color === 'volt' ? '#FF2E63' : main;
+  const [fgR, fgG, fgB] = hexToRgb01(fgHex);
+  const bgR = 11 / 255;
+  const bgG = 13 / 255;
+  const bgB = 18 / 255;
+  const duotoneMatrix = [
+    fgR - bgR, 0, 0, 0, bgR,
+    0, fgG - bgG, 0, 0, bgG,
+    0, 0, fgB - bgB, 0, bgB,
+    0, 0, 0, 1, 0,
+  ].join(' ');
+  const duotoneFilterId = `clive-2c-${uid}`;
 
   const spriteFile =
     effectiveMood === 'furious' || effectiveMood === 'angry'
@@ -91,26 +111,16 @@ export function MascotAvatar({
       className={className}
       aria-hidden="true"
     >
-      {isPainted && (
-        <defs>
-          <filter id={paintFilterId} colorInterpolationFilters="sRGB">
-            <feFlood floodColor={main} floodOpacity="1" result="tint" />
-            <feComposite
-              in="tint"
-              in2="SourceAlpha"
-              operator="in"
-              result="clippedTint"
-            />
-            <feBlend
-              in="SourceGraphic"
-              in2="clippedTint"
-              mode="color"
-              result="colored"
-            />
-            <feComposite in="colored" in2="SourceAlpha" operator="in" />
-          </filter>
-        </defs>
-      )}
+      <defs>
+        <filter id={duotoneFilterId} colorInterpolationFilters="sRGB">
+          <feColorMatrix
+            type="matrix"
+            values={duotoneMatrix}
+            result="duotone"
+          />
+          <feComposite in="duotone" in2="SourceAlpha" operator="in" />
+        </filter>
+      </defs>
       {/* ===== BACK BODY HINDRANCE LAYER (BIN BAG SHOULDERS) ===== */}
       {config.outfit === 'trash' && (
         <polygon
@@ -187,7 +197,7 @@ export function MascotAvatar({
         </>
       )}
 
-      {/* ===== PIXELATED REALISTIC MIDDLE-AGED HUMAN HEAD (CLIVE) ===== */}
+      {/* ===== 2-COLOUR PIXELATED REALISTIC MIDDLE-AGED HUMAN HEAD (CLIVE) ===== */}
       <image
         href={spriteSrc}
         x="0"
@@ -196,7 +206,7 @@ export function MascotAvatar({
         height="96"
         preserveAspectRatio="xMidYMid meet"
         className="clive-pixel-head"
-        filter={isPainted ? `url(#${paintFilterId})` : undefined}
+        filter={`url(#${duotoneFilterId})`}
       />
 
       {/* ===== FRONT HEADGEAR HINDRANCES ===== */}
