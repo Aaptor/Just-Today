@@ -151,13 +151,14 @@ const EQUIPMENT_OPTIONS: {
   value: Equipment;
   label: string;
   tone: string;
+  code: string;
 }[] = [
-  { value: 'bodyweight', label: 'Bodyweight', tone: 'tone-sage' },
-  { value: 'dumbbells', label: 'Dumbbells', tone: 'tone-sky' },
-  { value: 'bands', label: 'Bands', tone: 'tone-lavender' },
-  { value: 'pullup-bar', label: 'Pull-up Bar', tone: 'tone-sand' },
-  { value: 'kettlebell', label: 'Kettlebell', tone: 'tone-peach' },
-  { value: 'full-gym', label: 'Full Gym', tone: 'tone-rose' },
+  { value: 'bodyweight', label: 'Bodyweight', tone: 'tone-sage', code: '01' },
+  { value: 'dumbbells', label: 'Dumbbells', tone: 'tone-sky', code: '02' },
+  { value: 'bands', label: 'Bands', tone: 'tone-lavender', code: '03' },
+  { value: 'pullup-bar', label: 'Pull-up Bar', tone: 'tone-sand', code: '04' },
+  { value: 'kettlebell', label: 'Kettlebell', tone: 'tone-peach', code: '05' },
+  { value: 'full-gym', label: 'Full Gym', tone: 'tone-rose', code: '06' },
 ];
 
 const SLASH_DELAY_MS = 140;
@@ -166,14 +167,6 @@ function lightTap() {
   if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
     navigator.vibrate(10);
   }
-}
-
-/** Computes a balanced diagonal cascade offset centered around 0 */
-function getStaggerOffset(index: number, total: number): string {
-  const center = (total - 1) / 2;
-  const normalized = index - center;
-  const px = Math.round(normalized * 12);
-  return `${px}px`;
 }
 
 function DifficultyFace({ level }: { level: Difficulty }) {
@@ -777,45 +770,40 @@ export function SetupWizard({
 
       {step === 3 && (
         <div key="step-3" className="wizard-equip-layout">
-          <div className="wizard-tiles wizard-stack-6">
+          <div className="armory-grid">
             {EQUIPMENT_OPTIONS.map((eq, idx) => {
               const active = draft.equipment.includes(eq.value);
               return (
                 <button
                   key={eq.value}
                   type="button"
-                  style={
-                    {
-                      '--tile-index': idx,
-                      '--stagger-x': getStaggerOffset(
-                        idx,
-                        EQUIPMENT_OPTIONS.length
-                      ),
-                    } as CSSProperties
-                  }
-                  className={`wizard-tile tile-enter ${
+                  style={{ '--tile-index': idx } as CSSProperties}
+                  className={`armory-card ${
                     active ? `${eq.tone} is-equip-selected` : 'is-equip-neutral'
                   }`}
                   aria-pressed={active}
                   onClick={() => handleToggleEquipment(eq.value)}
                 >
-                  <span className="wizard-tile-content">
-                    <EquipmentIcon equipment={eq.value} />
-                    <span className="wizard-tile-label">{eq.label}</span>
+                  <span className="fighter-ghost-num" aria-hidden="true">
+                    {eq.code}
                   </span>
-                  {active && (
-                    <span className="wizard-tile-check" aria-hidden="true">
-                      ◆
-                    </span>
-                  )}
+
+                  <span className="armory-status">
+                    {active ? 'ACTIVE ◆' : 'OFF'}
+                  </span>
+
+                  <span className="fighter-portrait-wrap">
+                    <EquipmentIcon equipment={eq.value} />
+                  </span>
+
+                  <span className="armory-label">{eq.label}</span>
                 </button>
               );
             })}
           </div>
           <button
             type="button"
-            style={{ '--tile-index': EQUIPMENT_OPTIONS.length } as CSSProperties}
-            className="wizard-go-bar tile-enter"
+            className="wizard-go-bar"
             onClick={handleFinish}
           >
             GO ▸▸
