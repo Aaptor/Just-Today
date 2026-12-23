@@ -419,11 +419,10 @@ button:focus-visible {
 
 .board-quip-toast {
   position: fixed;
-  top: max(68px, calc(env(safe-area-inset-top) + 56px));
-  left: 50%;
-  transform: translateX(-50%);
+  top: max(66px, calc(env(safe-area-inset-top) + 54px));
+  left: max(14px, env(safe-area-inset-left));
   z-index: 30;
-  width: min(90%, 440px);
+  max-width: min(86vw, 380px);
   padding: 9px 14px;
   display: flex;
   align-items: center;
@@ -459,16 +458,16 @@ button:focus-visible {
 @keyframes quipToastPop {
   0% {
     opacity: 0;
-    transform: translate(-50%, -10px) scale(0.94);
+    transform: translate(-12px, -8px) scale(0.94);
   }
   10%,
   85% {
     opacity: 1;
-    transform: translate(-50%, 0) scale(1);
+    transform: translate(0, 0) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -6px) scale(0.97);
+    transform: translate(-8px, -6px) scale(0.97);
   }
 }
 
