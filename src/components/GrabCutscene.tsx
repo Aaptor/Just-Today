@@ -31,7 +31,7 @@ type CutscenePhase =
   | 'glare'
   | 'drop';
 
-const DROP_DURATION_MS = 740;
+const DROP_DURATION_MS = 1020;
 
 function GrabHand({
   side,
@@ -164,50 +164,50 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
       }
     }, 10);
 
-    // Act II-A: Mascot rockets out of the dark straight at camera
+    // Act II-A: Mascot glides out of the dark straight toward camera
     const tLunge = window.setTimeout(() => {
       setPhase('lunge');
-    }, 420);
+    }, 620);
 
-    // Act II-B: SAKUGA IMPACT FRAME + TWO-HAND COLLAR YOINK!
+    // Act II-B: IMPACT FRAME + TWO-HAND COLLAR YOINK
     const tGrab = window.setTimeout(() => {
       setPhase('grab');
       setImpactFlash(true);
       playGrabYoink();
       if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        navigator.vibrate([45, 25, 70]);
+        navigator.vibrate([30, 25, 45]);
       }
-    }, 700);
+    }, 1140);
 
     const tFlashOff = window.setTimeout(() => {
       setImpactFlash(false);
-    }, 790);
+    }, 1250);
 
     // Act III-A: Beat 1 — Setup line nose-to-nose
     const tTalk1 = window.setTimeout(() => {
       setPhase('talk-1');
       playMascotShout(false);
-    }, 1120);
+    }, 1760);
 
-    // Act III-B: Beat 2 — SNAP ZOOM + FURIOUS COLLAR-SHAKE PUNCHLINE!
+    // Act III-B: Beat 2 — Smooth zoom-in + furious punchline
     const tTalk2 = window.setTimeout(() => {
       setPhase('talk-2');
       playMascotShout(true);
       if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        navigator.vibrate([25, 20, 35]);
+        navigator.vibrate([20, 20, 25]);
       }
-    }, 2680);
+    }, 3760);
 
     // Act IV: Deadpan solemn silence pause before releasing you
     const tGlare = window.setTimeout(() => {
       setPhase('glare');
       playDeadpanSigh();
-    }, 4680);
+    }, 6160);
 
-    // Act V: Unclamp & drop you back onto the floor
+    // Act V: Unclamp & gently drop you back onto the floor
     const tDrop = window.setTimeout(() => {
       triggerDrop();
-    }, 5320);
+    }, 7080);
 
     timersRef.current = [
       tSting,
@@ -226,21 +226,21 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
   }, [triggerDrop]);
 
   const handleTap = () => {
-    // Let the grab land, then tapping advances punchline -> or drops immediately
+    // Let the grab land, then tapping advances punchline -> or drops smoothly
     if (phase === 'talk-1') {
       clearTimers();
       setPhase('talk-2');
       playMascotShout(true);
       if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        navigator.vibrate([25, 20, 35]);
+        navigator.vibrate([20, 20, 25]);
       }
       const tGlare = window.setTimeout(() => {
         setPhase('glare');
         playDeadpanSigh();
-      }, 2000);
+      }, 2400);
       const tDrop = window.setTimeout(() => {
         triggerDrop();
-      }, 2620);
+      }, 3320);
       timersRef.current = [tGlare, tDrop];
       return;
     }
