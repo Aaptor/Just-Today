@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CompletionView } from './components/CompletionView';
 import { ExerciseCard } from './components/ExerciseCard';
 import { HypeLoader } from './components/HypeLoader';
@@ -18,11 +18,17 @@ import {
   loadPreferences,
   loadTodayState,
   recordCompletedWorkout,
+  saveHistory,
   savePreferences,
   saveSessionSeed,
   saveTodayState,
 } from './lib/storage';
-import type { Equipment, PlannedExercise, WorkoutPreferences } from './types';
+import type {
+  Equipment,
+  PlannedExercise,
+  WorkoutHistory,
+  WorkoutPreferences,
+} from './types';
 
 const EQUIPMENT_LABELS: Record<Equipment, string> = {
   bodyweight: 'Bodyweight',
@@ -42,8 +48,21 @@ const BAND_TONES = [
   'tone-rose',
 ];
 
+const EXIT_DURATION_MS = 210;
+
 function capitalize(str: string): string {
   return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+function haptic(pattern: number | number[]) {
+  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+    navigator.vibrate(pattern);
+  }
+}
+
+interface CompletionSnapshot {
+  workout: PlannedExercise[];
+  previousHistory: WorkoutHistory;
 }
 
 export function App() {
@@ -87,7 +106,10 @@ export function App() {
     initial.preferences
   );
   const [workout, setWorkout] = useState<PlannedExercise[]>(initial.workout);
+  const [exitingId, setExitingId] = useState<string | null>(null);
   const [undoStack, setUndoStack] = useState<PlannedExercise[][]>([]);
+  const [completionSnapshot, setCompletionSnapshot] =
+    useState<CompletionSnapshot | null>(null);
   const [doneForToday, setDoneForToday] = useState<boolean>(
     initial.doneForToday
   );
@@ -103,6 +125,16 @@ export function App() {
     initial.hasGeneratedPlan
   );
 
+  const exitTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (exitTimerRef.current !== null) {
+        window.clearTimeout(exitTimerRef.current);
+      }
+    };
+  }, []);
+
   useEffect(() => {
     savePreferences(preferences);
     saveTodayState({
@@ -115,23 +147,31 @@ export function App() {
     });
   }, [sessionSeed, preferences, workout, doneForToday, hasGeneratedPlan]);
 
-  const finishWorkout = (currentWorkout: PlannedExercise[]) => {
-    const completedIds = currentWorkout
+  const finishWorkout = (
+    workoutBeforeFinish: PlannedExercise[],
+    finishedWorkout: PlannedExercise[]
+  ) => {
+    haptic([15, 45, 25]);
+    const completedIds = finishedWorkout
       .filter((item) => item.completed)
       .map((item) => item.exercise.id);
     const idsToRecord =
       completedIds.length > 0
         ? completedIds
-        : currentWorkout.map((item) => item.exercise.id);
+        : finishedWorkout.map((item) => item.exercise.id);
     const earned = calculateWorkoutPoints(
       preferences.duration,
       preferences.difficulty
     );
+    const previousHistory = history;
     const updatedHistory = recordCompletedWorkout(idsToRecord, earned);
+    setCompletionSnapshot({
+      workout: workoutBeforeFinish,
+      previousHistory,
+    });
     setLastEarnedPoints(earned);
     setHistory(updatedHistory);
     setDoneForToday(true);
-    setUndoStack([]);
   };
 
   const handleWizardComplete = (nextPrefs: WorkoutPreferences) => {
@@ -143,6 +183,7 @@ export function App() {
     setPreferences(nextPrefs);
     setWorkout(nextPlan);
     setUndoStack([]);
+    setCompletionSnapshot(null);
     setDoneForToday(false);
     setHasGeneratedPlan(true);
     setShowWizard(false);
@@ -154,6 +195,7 @@ export function App() {
   }, []);
 
   const handleShuffle = () => {
+    haptic(12);
     const nextSeed = createSessionSeed();
     saveSessionSeed(nextSeed);
     setSessionSeed(nextSeed);
@@ -163,24 +205,34 @@ export function App() {
     );
     setWorkout(generateWorkout(preferences, nextSeed, avoidIds));
     setUndoStack([]);
+    setCompletionSnapshot(null);
     setDoneForToday(false);
   };
 
   const handleCompleteExercise = (instanceId: string) => {
-    const nextWorkout = workout.map((item) =>
-      item.instanceId === instanceId ? { ...item, completed: true } : item
-    );
-    const remaining = nextWorkout.filter((item) => !item.completed);
-    if (remaining.length === 0) {
+    if (exitingId) return;
+    haptic(12);
+    setExitingId(instanceId);
+
+    const snapshotBefore = workout;
+    exitTimerRef.current = window.setTimeout(() => {
+      setExitingId(null);
+      const nextWorkout = snapshotBefore.map((item) =>
+        item.instanceId === instanceId ? { ...item, completed: true } : item
+      );
+      const remaining = nextWorkout.filter((item) => !item.completed);
+      if (remaining.length === 0) {
+        setWorkout(nextWorkout);
+        finishWorkout(snapshotBefore, nextWorkout);
+        return;
+      }
+      setUndoStack((prev) => [...prev, snapshotBefore]);
       setWorkout(nextWorkout);
-      finishWorkout(nextWorkout);
-      return;
-    }
-    setUndoStack((prev) => [...prev, workout]);
-    setWorkout(nextWorkout);
+    }, EXIT_DURATION_MS);
   };
 
   const handleSwap = (originalIndex: number) => {
+    haptic(10);
     setWorkout((prev) =>
       swapExerciseInWorkout(
         prev,
@@ -192,11 +244,22 @@ export function App() {
   };
 
   const handleRemove = (instanceId: string) => {
-    setUndoStack((prev) => [...prev, workout]);
-    setWorkout((prev) => prev.filter((item) => item.instanceId !== instanceId));
+    if (exitingId) return;
+    haptic(10);
+    setExitingId(instanceId);
+
+    const snapshotBefore = workout;
+    exitTimerRef.current = window.setTimeout(() => {
+      setExitingId(null);
+      setUndoStack((prev) => [...prev, snapshotBefore]);
+      setWorkout(
+        snapshotBefore.filter((item) => item.instanceId !== instanceId)
+      );
+    }, EXIT_DURATION_MS);
   };
 
   const handleUndo = () => {
+    haptic(10);
     setUndoStack((prev) => {
       if (prev.length === 0) return prev;
       const previousWorkout = prev[prev.length - 1];
@@ -205,11 +268,23 @@ export function App() {
     });
   };
 
+  const handleUndoCompletion = () => {
+    if (!completionSnapshot) return;
+    haptic(10);
+    saveHistory(completionSnapshot.previousHistory);
+    setHistory(completionSnapshot.previousHistory);
+    setWorkout(completionSnapshot.workout);
+    setDoneForToday(false);
+    setCompletionSnapshot(null);
+  };
+
   const handleStartFresh = () => {
+    haptic(10);
     const nextSeed = createSessionSeed();
     saveSessionSeed(nextSeed);
     setSessionSeed(nextSeed);
     setUndoStack([]);
+    setCompletionSnapshot(null);
     setDoneForToday(false);
     setShowWizard(true);
   };
@@ -232,6 +307,14 @@ export function App() {
   const remainingEntries = workout
     .map((item, originalIndex) => ({ item, originalIndex }))
     .filter(({ item }) => !item.completed);
+
+  const completedCount = workout.filter((w) => w.completed).length;
+  const progressRatio =
+    doneForToday
+      ? 1
+      : workout.length > 0
+        ? completedCount / workout.length
+        : 0;
 
   const activeLocation = LOCATION_PRESETS[preferences.location];
   const eqSummary =
@@ -314,12 +397,21 @@ export function App() {
             </div>
           </div>
         </div>
+
+        <div className="plan-progress-track" aria-hidden="true">
+          <div
+            className="plan-progress-fill"
+            style={{ transform: `scaleX(${progressRatio})` }}
+          />
+        </div>
       </header>
 
       {doneForToday ? (
         <CompletionView
           earnedPoints={lastEarnedPoints}
           totalPoints={history.totalPoints}
+          canUndo={completionSnapshot !== null}
+          onUndo={handleUndoCompletion}
           onStartFresh={handleStartFresh}
         />
       ) : remainingEntries.length === 0 ? (
@@ -344,6 +436,7 @@ export function App() {
                 item={item}
                 tone={BAND_TONES[originalIndex % BAND_TONES.length]}
                 enterIndex={visibleIdx}
+                isExiting={exitingId === item.instanceId}
                 canSwap={canSwapExercise(workout, originalIndex, preferences)}
                 onComplete={() => handleCompleteExercise(item.instanceId)}
                 onSwap={() => handleSwap(originalIndex)}
@@ -355,7 +448,7 @@ export function App() {
           <button
             type="button"
             className="wizard-go-bar"
-            onClick={() => finishWorkout(workout)}
+            onClick={() => finishWorkout(workout, workout)}
           >
             Done for today (+{workoutPoints} pts)
           </button>

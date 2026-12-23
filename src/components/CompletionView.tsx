@@ -1,17 +1,50 @@
+import { useEffect, useState } from 'react';
+
 interface CompletionViewProps {
   earnedPoints: number;
   totalPoints: number;
+  canUndo: boolean;
+  onUndo: () => void;
   onStartFresh: () => void;
 }
 
 export function CompletionView({
   earnedPoints,
   totalPoints,
+  canUndo,
+  onUndo,
   onStartFresh,
 }: CompletionViewProps) {
+  const [displayEarned, setDisplayEarned] = useState(0);
+  const [displayTotal, setDisplayTotal] = useState(
+    Math.max(0, totalPoints - earnedPoints)
+  );
+
+  useEffect(() => {
+    const startTotal = Math.max(0, totalPoints - earnedPoints);
+    const duration = 680;
+    const startTime = performance.now();
+    let frameId = 0;
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+      // Cubic ease-out
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplayEarned(Math.round(earnedPoints * eased));
+      setDisplayTotal(Math.round(startTotal + earnedPoints * eased));
+      if (t < 1) {
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+  }, [earnedPoints, totalPoints]);
+
   return (
     <div className="completion-full">
-      <div className="completion-band tone-sage" aria-live="polite">
+      <div className="completion-band tone-sage tile-enter" aria-live="polite">
         <div className="completion-badge" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
             <path
@@ -24,10 +57,19 @@ export function CompletionView({
           </svg>
         </div>
         <h2 className="completion-title">Done for today</h2>
-        <p className="completion-points">+{earnedPoints} pts</p>
+        <p className="completion-points">+{displayEarned} pts</p>
         <p className="completion-subtitle">
-          {totalPoints.toLocaleString()} total points
+          {displayTotal.toLocaleString()} total points
         </p>
+        {canUndo && (
+          <button
+            type="button"
+            className="completion-undo-btn"
+            onClick={onUndo}
+          >
+            ↶ Undo finish
+          </button>
+        )}
       </div>
       <button
         type="button"

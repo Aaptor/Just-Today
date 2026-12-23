@@ -1,13 +1,16 @@
-import { createSessionSeed } from './generator';
+import { createSessionSeed, LOCATION_PRESETS } from './generator';
 import type {
   Difficulty,
   DurationMinutes,
+  Equipment,
+  LocationPreset,
   SavedDayState,
   WorkoutHistory,
   WorkoutPreferences,
 } from '../types';
 
 const PREFS_KEY = 'daily_workout_prefs_v1';
+const LOCATION_GEAR_KEY = 'daily_workout_location_gear_v1';
 const DAY_STATE_KEY = 'daily_workout_day_v2';
 const HISTORY_KEY = 'daily_workout_history_v3';
 const SESSION_SEED_KEY = 'daily_workout_session_seed_v1';
@@ -43,10 +46,6 @@ export function getTodayDateKey(): string {
   return formatDateKey(new Date());
 }
 
-/**
- * Returns a stable seed for the current browser session.
- * A brand-new session gets a fresh seed automatically.
- */
 export function getOrCreateSessionSeed(): number {
   try {
     const existing = sessionStorage.getItem(SESSION_SEED_KEY);
@@ -65,6 +64,42 @@ export function getOrCreateSessionSeed(): number {
 export function saveSessionSeed(seed: number): void {
   try {
     sessionStorage.setItem(SESSION_SEED_KEY, String(seed));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function loadEquipmentForLocation(
+  location: LocationPreset
+): Equipment[] {
+  try {
+    const raw = localStorage.getItem(LOCATION_GEAR_KEY);
+    if (raw) {
+      const map = JSON.parse(raw) as Partial<
+        Record<LocationPreset, Equipment[]>
+      >;
+      const saved = map[location];
+      if (Array.isArray(saved) && saved.length > 0) {
+        return [...saved];
+      }
+    }
+  } catch {
+    // Ignore parse errors
+  }
+  return [...LOCATION_PRESETS[location].defaultEquipment];
+}
+
+export function saveEquipmentForLocation(
+  location: LocationPreset,
+  equipment: Equipment[]
+): void {
+  try {
+    const raw = localStorage.getItem(LOCATION_GEAR_KEY);
+    const map = raw
+      ? (JSON.parse(raw) as Partial<Record<LocationPreset, Equipment[]>>)
+      : {};
+    map[location] = [...equipment];
+    localStorage.setItem(LOCATION_GEAR_KEY, JSON.stringify(map));
   } catch {
     // Ignore storage errors
   }
@@ -147,6 +182,14 @@ export function loadHistory(): WorkoutHistory {
   }
 }
 
+export function saveHistory(history: WorkoutHistory): void {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function recordCompletedWorkout(
   exerciseIds: string[],
   earnedPoints: number
@@ -162,10 +205,6 @@ export function recordCompletedWorkout(
     lastCompletedDate: today,
     totalPoints: prev.totalPoints + earnedPoints,
   };
-  try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
-  } catch {
-    // Ignore storage errors
-  }
+  saveHistory(next);
   return next;
 }

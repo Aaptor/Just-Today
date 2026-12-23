@@ -6,6 +6,7 @@ interface ExerciseCardProps {
   item: PlannedExercise;
   tone: string;
   enterIndex: number;
+  isExiting: boolean;
   canSwap: boolean;
   onComplete: () => void;
   onSwap: () => void;
@@ -16,6 +17,7 @@ export function ExerciseCard({
   item,
   tone,
   enterIndex,
+  isExiting,
   canSwap,
   onComplete,
   onSwap,
@@ -23,7 +25,7 @@ export function ExerciseCard({
 }: ExerciseCardProps) {
   return (
     <li
-      className={`exercise-band tile-enter ${tone}`}
+      className={`exercise-band ${isExiting ? 'tile-exit' : 'tile-enter'} ${tone}`}
       style={{ '--tile-index': enterIndex } as CSSProperties}
       onClick={onComplete}
     >

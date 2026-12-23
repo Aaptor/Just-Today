@@ -1,5 +1,8 @@
 import { type CSSProperties, useState } from 'react';
-import { LOCATION_PRESETS } from '../lib/generator';
+import {
+  loadEquipmentForLocation,
+  saveEquipmentForLocation,
+} from '../lib/storage';
 import type {
   Difficulty,
   DurationMinutes,
@@ -60,6 +63,12 @@ const EQUIPMENT_OPTIONS: {
   { value: 'full-gym', label: 'Full Gym', tone: 'tone-rose' },
 ];
 
+function lightTap() {
+  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+    navigator.vibrate(10);
+  }
+}
+
 export function SetupWizard({
   initialPreferences,
   canCancel,
@@ -70,26 +79,30 @@ export function SetupWizard({
   const [draft, setDraft] = useState<WorkoutPreferences>(initialPreferences);
 
   const handleSelectDifficulty = (difficulty: Difficulty) => {
+    lightTap();
     setDraft((prev) => ({ ...prev, difficulty }));
     setStep(1);
   };
 
   const handleSelectDuration = (duration: DurationMinutes) => {
+    lightTap();
     setDraft((prev) => ({ ...prev, duration }));
     setStep(2);
   };
 
   const handleSelectLocation = (location: LocationPreset) => {
-    const preset = LOCATION_PRESETS[location];
+    lightTap();
+    const rememberedEquipment = loadEquipmentForLocation(location);
     setDraft((prev) => ({
       ...prev,
       location,
-      equipment: [...preset.defaultEquipment],
+      equipment: rememberedEquipment,
     }));
     setStep(3);
   };
 
   const handleToggleEquipment = (eq: Equipment) => {
+    lightTap();
     setDraft((prev) => {
       const exists = prev.equipment.includes(eq);
       let nextEquipment: Equipment[];
@@ -103,6 +116,12 @@ export function SetupWizard({
       }
       return { ...prev, equipment: nextEquipment };
     });
+  };
+
+  const handleFinish = () => {
+    lightTap();
+    saveEquipmentForLocation(draft.location, draft.equipment);
+    onComplete(draft);
   };
 
   const showBack = step > 0 || canCancel;
@@ -191,8 +210,8 @@ export function SetupWizard({
                   key={eq.value}
                   type="button"
                   style={{ '--tile-index': idx } as CSSProperties}
-                  className={`wizard-tile tile-enter ${eq.tone} ${
-                    active ? 'is-selected' : 'is-unselected'
+                  className={`wizard-tile tile-enter ${
+                    active ? `${eq.tone} is-equip-selected` : 'is-equip-neutral'
                   }`}
                   aria-pressed={active}
                   onClick={() => handleToggleEquipment(eq.value)}
@@ -211,7 +230,7 @@ export function SetupWizard({
             type="button"
             style={{ '--tile-index': EQUIPMENT_OPTIONS.length } as CSSProperties}
             className="wizard-go-bar tile-enter"
-            onClick={() => onComplete(draft)}
+            onClick={handleFinish}
           >
             Go →
           </button>
