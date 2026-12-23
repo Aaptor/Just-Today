@@ -718,21 +718,23 @@ button:focus-visible {
 /* ================= EXERCISE BLADES ================= */
 .exercise-band-list {
   list-style: none;
-  width: min(92%, 780px);
+  width: min(94%, 780px);
   margin: 0 auto;
-  padding: 12px 0;
+  padding: 12px 16px;
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .exercise-band {
   position: relative;
   flex: 1 1 0;
   min-height: 74px;
+  width: calc(100% - 26px);
   container-type: size;
   display: flex;
   align-items: stretch;
@@ -745,6 +747,30 @@ button:focus-visible {
   transition: flex-grow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
     min-height 0.22s ease, opacity 0.19s ease, transform 0.19s ease,
     filter 0.14s ease;
+}
+
+.exercise-band.side-left {
+  align-self: flex-start;
+}
+
+.exercise-band.side-right {
+  align-self: flex-end;
+}
+
+.exercise-band.side-left.tile-exit {
+  flex: 0.0001 1 0;
+  min-height: 0;
+  opacity: 0;
+  transform: translateX(-42px) skewX(5deg);
+  pointer-events: none;
+}
+
+.exercise-band.side-right.tile-exit {
+  flex: 0.0001 1 0;
+  min-height: 0;
+  opacity: 0;
+  transform: translateX(42px) skewX(-5deg);
+  pointer-events: none;
 }
 
 .exercise-band::before {
@@ -911,27 +937,87 @@ button:focus-visible {
   cursor: not-allowed;
 }
 
-/* ================= STAGE CLEAR & EMPTY STATES ================= */
-.completion-full,
+/* ================= FULL-SCREEN WELL DONE VICTORY ================= */
+.victory-screen {
+  min-height: 100dvh;
+  width: min(92%, 560px);
+  margin: 0 auto;
+  padding: max(24px, env(safe-area-inset-top)) 0
+    max(28px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+}
+
+.victory-frame {
+  position: relative;
+  padding: 40px 24px;
+  background: linear-gradient(
+    145deg,
+    rgba(200, 255, 46, 0.13) 0%,
+    rgba(18, 21, 30, 0.94) 55%,
+    rgba(14, 16, 24, 0.96) 100%
+  );
+  border: 1px solid rgba(200, 255, 46, 0.26);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.victory-mascot {
+  width: 72px;
+  height: 72px;
+  color: var(--accent);
+  filter: drop-shadow(0 0 22px rgba(200, 255, 46, 0.35));
+  margin-bottom: 4px;
+}
+
+.victory-mascot svg {
+  width: 100%;
+  height: 100%;
+}
+
+.victory-title {
+  margin: 0;
+  font-size: clamp(2.25rem, 9vw, 3.5rem);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--text);
+}
+
+.victory-line {
+  margin: 4px 0 8px;
+  font-family: var(--font-mono);
+  font-size: clamp(0.8125rem, 2.8vw, 0.9375rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.victory-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 12px;
+}
+
 .empty-full {
   flex: 1;
   display: flex;
   flex-direction: column;
 }
 
-.completion-band,
 .empty-band {
   flex: 1;
   width: min(92%, 780px);
   margin: 14px auto;
   padding: 36px 24px;
-  background: linear-gradient(
-    145deg,
-    rgba(200, 255, 46, 0.12) 0%,
-    #12151e 55%,
-    #0e1018 100%
-  );
-  border: 1px solid rgba(200, 255, 46, 0.3);
+  background: #12151e;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   clip-path: polygon(
     24px 0,
     100% 0,
@@ -946,23 +1032,6 @@ button:focus-visible {
   justify-content: center;
   text-align: center;
   gap: 12px;
-}
-
-.completion-emblem {
-  width: 68px;
-  height: 68px;
-  margin-bottom: 6px;
-  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-  background: var(--accent);
-  color: var(--accent-ink);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.completion-emblem svg {
-  width: 30px;
-  height: 30px;
 }
 
 .completion-kicker {
@@ -1188,6 +1257,16 @@ button:focus-visible {
   animation-delay: calc(var(--tile-index, 0) * 45ms);
 }
 
+.tile-enter-left {
+  animation: tileEnterLeft 0.34s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--tile-index, 0) * 55ms);
+}
+
+.tile-enter-right {
+  animation: tileEnterRight 0.34s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--tile-index, 0) * 55ms);
+}
+
 @keyframes tileSlashIn {
   from {
     opacity: 0;
@@ -1199,8 +1278,32 @@ button:focus-visible {
   }
 }
 
+@keyframes tileEnterLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-56px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes tileEnterRight {
+  from {
+    opacity: 0;
+    transform: translateX(56px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tile-enter,
+  .tile-enter-left,
+  .tile-enter-right,
   .hype-message,
   .hype-diamond {
     animation: none;

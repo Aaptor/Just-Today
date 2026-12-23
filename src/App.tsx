@@ -393,6 +393,22 @@ export function App() {
     return <HypeLoader onDone={handleLoaderDone} />;
   }
 
+  if (doneForToday) {
+    return (
+      <CompletionView
+        earnedPoints={lastEarnedPoints}
+        totalPoints={history.totalPoints}
+        canUndo={completionSnapshot !== null}
+        onUndo={handleUndoCompletion}
+        onBackToMenu={() => {
+          haptic(10);
+          setShowMenu(true);
+        }}
+        onStartFresh={handleStartFresh}
+      />
+    );
+  }
+
   const remainingEntries = workout
     .map((item, originalIndex) => ({ item, originalIndex }))
     .filter(({ item }) => !item.completed);
@@ -538,15 +554,7 @@ export function App() {
         </div>
       </header>
 
-      {doneForToday ? (
-        <CompletionView
-          earnedPoints={lastEarnedPoints}
-          totalPoints={history.totalPoints}
-          canUndo={completionSnapshot !== null}
-          onUndo={handleUndoCompletion}
-          onStartFresh={handleStartFresh}
-        />
-      ) : remainingEntries.length === 0 ? (
+      {remainingEntries.length === 0 ? (
         <div className="empty-full">
           <div className="empty-band tone-sand">
             <p className="empty-text">No exercises left</p>
@@ -568,6 +576,7 @@ export function App() {
                 item={item}
                 tone={BAND_TONES[originalIndex % BAND_TONES.length]}
                 enterIndex={visibleIdx}
+                side={visibleIdx % 2 === 0 ? 'left' : 'right'}
                 isExiting={exitingId === item.instanceId}
                 canSwap={canSwapExercise(workout, originalIndex, preferences)}
                 onComplete={() => handleCompleteExercise(item.instanceId)}
