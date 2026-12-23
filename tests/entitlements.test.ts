@@ -25,7 +25,10 @@ import {
   resetAllAppData,
   saveSupporterPerks,
 } from '../src/lib/storage';
-import { redeemSupporterCode } from '../src/lib/tipJar';
+import {
+  purchasePerkWithPoints,
+  redeemSupporterCode,
+} from '../src/lib/tipJar';
 
 function createMemoryStorage(): Storage {
   const store = new Map<string, string>();
@@ -193,6 +196,36 @@ describe('Future-proof Entitlements registry & Supporter Perks', () => {
       expect(hasEntitlement(afterReset, 'girlfriend-sharon')).toBe(true);
       expect(hasEntitlement(afterReset, 'custom-title')).toBe(true);
       expect(afterReset.customTitle).toBe('SIR CLIVE ’98');
+    });
+
+    it('allows unlocking perks with high in-game points and preserves point-bought perks across reset', () => {
+      // Blocked when below milestone threshold
+      const tooLow = purchasePerkWithPoints(
+        'girlfriend',
+        EMPTY_SUPPORTER_PERKS,
+        12000
+      );
+      expect(tooLow.ok).toBe(false);
+      expect(tooLow.pointsSpent).toBe(0);
+
+      // Succeeds at 25,000 pts for Sharon
+      const bought = purchasePerkWithPoints(
+        'girlfriend',
+        EMPTY_SUPPORTER_PERKS,
+        28000
+      );
+      expect(bought.ok).toBe(true);
+      expect(bought.pointsSpent).toBe(25000);
+      expect(hasEntitlement(bought.nextPerks, 'girlfriend-sharon')).toBe(true);
+
+      // Persist & reset everything -> point-bought Sharon survives!
+      saveSupporterPerks(bought.nextPerks);
+      recordCompletedWorkout(['pushup'], 3000);
+      resetAllAppData();
+
+      expect(loadHistory().totalPoints).toBe(0);
+      const afterReset = loadSupporterPerks();
+      expect(hasEntitlement(afterReset, 'girlfriend-sharon')).toBe(true);
     });
   });
 });

@@ -331,6 +331,24 @@ export function App() {
     []
   );
 
+  const handlePurchasePerkWithPoints = useCallback(
+    (next: SupporterPerks, pointsSpent: number) => {
+      saveSupporterPerks(next);
+      setSupporterPerks(next);
+      if (pointsSpent > 0) {
+        setHistory((prev) => {
+          const updated: WorkoutHistory = {
+            ...prev,
+            totalPoints: Math.max(0, prev.totalPoints - pointsSpent),
+          };
+          saveHistory(updated);
+          return updated;
+        });
+      }
+    },
+    []
+  );
+
   // Auto-unlock supporter perks when returning from Stripe redirect (?unlock=CLIVE-...)
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -798,8 +816,10 @@ export function App() {
           <CliveTipModal
             avatarConfig={avatarConfig}
             supporterPerks={supporterPerks}
+            totalPoints={history.totalPoints}
             initialNotice={tipUnlockNotice}
             onUpdatePerks={handleUpdateSupporterPerks}
+            onPurchaseWithPoints={handlePurchasePerkWithPoints}
             onClose={() => {
               setShowTipJar(false);
               setTipUnlockNotice(null);
@@ -853,8 +873,10 @@ export function App() {
           <CliveTipModal
             avatarConfig={avatarConfig}
             supporterPerks={supporterPerks}
+            totalPoints={history.totalPoints}
             initialNotice={tipUnlockNotice}
             onUpdatePerks={handleUpdateSupporterPerks}
+            onPurchaseWithPoints={handlePurchasePerkWithPoints}
             onClose={() => {
               setShowTipJar(false);
               setTipUnlockNotice(null);
@@ -884,8 +906,10 @@ export function App() {
           <CliveTipModal
             avatarConfig={avatarConfig}
             supporterPerks={supporterPerks}
+            totalPoints={history.totalPoints}
             initialNotice={tipUnlockNotice}
             onUpdatePerks={handleUpdateSupporterPerks}
+            onPurchaseWithPoints={handlePurchasePerkWithPoints}
             onClose={() => {
               setShowTipJar(false);
               setTipUnlockNotice(null);
@@ -958,8 +982,10 @@ export function App() {
           <CliveTipModal
             avatarConfig={avatarConfig}
             supporterPerks={supporterPerks}
+            totalPoints={history.totalPoints}
             initialNotice={tipUnlockNotice}
             onUpdatePerks={handleUpdateSupporterPerks}
+            onPurchaseWithPoints={handlePurchasePerkWithPoints}
             onClose={() => {
               setShowTipJar(false);
               setTipUnlockNotice(null);
@@ -1030,8 +1056,10 @@ export function App() {
           <CliveTipModal
             avatarConfig={avatarConfig}
             supporterPerks={supporterPerks}
+            totalPoints={history.totalPoints}
             initialNotice={tipUnlockNotice}
             onUpdatePerks={handleUpdateSupporterPerks}
+            onPurchaseWithPoints={handlePurchasePerkWithPoints}
             onClose={() => {
               setShowTipJar(false);
               setTipUnlockNotice(null);

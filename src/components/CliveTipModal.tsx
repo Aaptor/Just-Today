@@ -5,6 +5,7 @@ import {
   type CliveTipTier,
   CUSTOM_TITLE_PRESETS,
   getTipCheckoutUrl,
+  purchasePerkWithPoints,
   redeemSupporterCode,
 } from '../lib/tipJar';
 import type { AvatarConfig, SupporterPerks } from '../types';
@@ -13,16 +14,20 @@ import { MascotAvatar } from './MascotAvatar';
 interface CliveTipModalProps {
   avatarConfig: AvatarConfig;
   supporterPerks: SupporterPerks;
+  totalPoints: number;
   initialNotice?: string | null;
   onUpdatePerks: (next: SupporterPerks, bonusPoints?: number) => void;
+  onPurchaseWithPoints: (next: SupporterPerks, pointsSpent: number) => void;
   onClose: () => void;
 }
 
 export function CliveTipModal({
   avatarConfig,
   supporterPerks,
+  totalPoints,
   initialNotice = null,
   onUpdatePerks,
+  onPurchaseWithPoints,
   onClose,
 }: CliveTipModalProps) {
   const [selectedId, setSelectedId] = useState<CliveTipTier['id']>('girlfriend');
@@ -40,6 +45,30 @@ export function CliveTipModal({
     if (id === 'title') return supporterPerks.hasCustomTitle;
     if (id === 'girlfriend') return supporterPerks.hasGirlfriend;
     return supporterPerks.hasOverlordBundle;
+  };
+
+  const selectedOwned = isTierOwned(selectedTier.id);
+  const canAffordPoints =
+    !selectedOwned && totalPoints >= selectedTier.pointPrice;
+  const pointsDeficit = Math.max(0, selectedTier.pointPrice - totalPoints);
+
+  const handleBuyWithPoints = () => {
+    const res = purchasePerkWithPoints(
+      selectedTier.id,
+      supporterPerks,
+      totalPoints
+    );
+    if (!res.ok) {
+      playRemove();
+      setNotice(res.message);
+      return;
+    }
+    playStageClear();
+    onPurchaseWithPoints(res.nextPerks, res.pointsSpent);
+    if (res.nextPerks.customTitle) {
+      setTitleDraft(res.nextPerks.customTitle);
+    }
+    setNotice(res.message);
   };
 
   const handleProceed = () => {
@@ -106,7 +135,9 @@ export function CliveTipModal({
       >
         <div className="sync-modal-head">
           <div>
-            <span className="about-kicker">// PE DEPARTMENT SUPPORTER PERKS</span>
+            <span className="about-kicker">
+              // PE DEPARTMENT PERKS · {totalPoints.toLocaleString()} PTS
+            </span>
             <h2 id="tip-modal-title" className="tip-modal-title">
               SPONSOR MR. CLIVE’S DIGNITY
             </h2>
@@ -162,7 +193,12 @@ export function CliveTipModal({
                   setNotice(null);
                 }}
               >
-                <span className="tip-tier-price">{tier.amountLabel}</span>
+                <span className="tip-tier-price-col">
+                  <span className="tip-tier-price">{tier.amountLabel}</span>
+                  <span className="tip-tier-pts">
+                    {(tier.pointPrice / 1000).toFixed(0)}K PTS
+                  </span>
+                </span>
                 <span className="tip-tier-copy">
                   <span className="tip-tier-name">
                     {tier.title}{' '}
@@ -230,9 +266,25 @@ export function CliveTipModal({
         <button
           type="button"
           className="tip-checkout-btn"
+          disabled={selectedOwned}
           onClick={handleProceed}
         >
-          UNLOCK FOR {selectedTier.amountLabel} · {selectedTier.title} ↗
+          {selectedOwned
+            ? `✓ ${selectedTier.title} UNLOCKED`
+            : `UNLOCK INSTANTLY FOR ${selectedTier.amountLabel} · ${selectedTier.title} ↗`}
+        </button>
+
+        <button
+          type="button"
+          className={`tip-points-btn ${canAffordPoints ? 'is-ready' : ''}`}
+          disabled={!canAffordPoints}
+          onClick={handleBuyWithPoints}
+        >
+          {selectedOwned
+            ? '✓ PERMANENTLY OWNED (SURVIVES RESET)'
+            : canAffordPoints
+              ? `★ UNLOCK WITH ${selectedTier.pointPrice.toLocaleString()} PTS (PERMANENT)`
+              : `OR GRIND ${selectedTier.pointPrice.toLocaleString()} PTS (${pointsDeficit.toLocaleString()} MORE NEEDED)`}
         </button>
 
         {/* Instant offline unlock-code box for supporters */}
@@ -266,7 +318,7 @@ export function CliveTipModal({
         </div>
 
         <p className="tip-fineprint">
-          100% OPTIONAL · WORKOUTS STAY FREE FOREVER · ZERO ADS
+          EARN WITH POINTS OR SUPPORT INSTANTLY · PERKS STAY EVEN AFTER RESET
         </p>
       </div>
     </div>

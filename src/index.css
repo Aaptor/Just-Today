@@ -8596,6 +8596,51 @@ button:focus-visible {
   text-align: center;
 }
 
+.tip-tier-price-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.tip-tier-pts {
+  font-family: var(--font-pixel);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.tip-checkout-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.tip-points-btn {
+  width: 100%;
+  padding: 10px 14px;
+  background: #171514;
+  color: var(--text-muted);
+  border: 2px solid rgba(234, 228, 215, 0.24);
+  box-shadow: 3px 3px 0 #0a0908;
+  font-family: var(--font-pixel);
+  font-size: 0.94rem;
+  letter-spacing: 0.07em;
+  cursor: not-allowed;
+}
+
+.tip-points-btn.is-ready {
+  background: #eae4d7;
+  color: #11100f;
+  border-color: #0a0908;
+  cursor: pointer;
+}
+
+.tip-points-btn.is-ready:hover {
+  background: #d9b44a;
+  color: #11100f;
+}
+
 .tip-tier-btn.is-selected .tip-tier-price {
   background: var(--red-crimson);
   border-color: var(--text);

@@ -7,6 +7,7 @@ export interface CliveTipTier {
   id: 'title' | 'girlfriend' | 'overlord';
   amountLabel: string;
   amountGbp: number;
+  pointPrice: number;
   title: string;
   subtitle: string;
   perkSummary: string;
@@ -61,6 +62,7 @@ export const CLIVE_TIP_TIERS: CliveTipTier[] = [
     id: 'title',
     amountLabel: '£2',
     amountGbp: 2,
+    pointPrice: 10000,
     title: 'CUSTOM TITLE FOR CLIVE',
     subtitle: 'REWRITE HIS NAMEPLATE EVERYWHERE IN THE APP',
     perkSummary:
@@ -73,6 +75,7 @@ export const CLIVE_TIP_TIERS: CliveTipTier[] = [
     id: 'girlfriend',
     amountLabel: '£4',
     amountGbp: 4,
+    pointPrice: 25000,
     title: 'BUY CLIVE A GIRLFRIEND',
     subtitle: 'UNLOCK “SHARON FROM ACCOUNTS” PIXEL CO-STAR',
     perkSummary:
@@ -85,6 +88,7 @@ export const CLIVE_TIP_TIERS: CliveTipTier[] = [
     id: 'overlord',
     amountLabel: '£7',
     amountGbp: 7,
+    pointPrice: 50000,
     title: 'FULL PE OVERLORD BUNDLE',
     subtitle: 'TITLE + SHARON + 3 GOLD ITEMS + 5,000 PTS',
     perkSummary:
@@ -168,5 +172,68 @@ export function redeemSupporterCode(
     nextPerks: current,
     bonusPoints: 0,
     message: 'Unrecognised code. Check your receipt and try again.',
+  };
+}
+
+/**
+ * Unlocks a supporter perk permanently using high-milestone in-game workout points.
+ * Saved in SUPPORTER_PERKS_KEY so it persists even across Reset Everything.
+ */
+export function purchasePerkWithPoints(
+  tierId: CliveTipTier['id'],
+  current: SupporterPerks,
+  currentPoints: number
+): {
+  ok: boolean;
+  nextPerks: SupporterPerks;
+  pointsSpent: number;
+  message: string;
+} {
+  const tier = CLIVE_TIP_TIERS.find((t) => t.id === tierId);
+  if (!tier) {
+    return {
+      ok: false,
+      nextPerks: current,
+      pointsSpent: 0,
+      message: 'Unknown perk tier.',
+    };
+  }
+
+  const entId =
+    tierId === 'title'
+      ? 'custom-title'
+      : tierId === 'girlfriend'
+        ? 'girlfriend-sharon'
+        : 'pe-overlord';
+
+  if (
+    (entId === 'custom-title' && current.hasCustomTitle) ||
+    (entId === 'girlfriend-sharon' && current.hasGirlfriend) ||
+    (entId === 'pe-overlord' && current.hasOverlordBundle)
+  ) {
+    return {
+      ok: false,
+      nextPerks: current,
+      pointsSpent: 0,
+      message: `${tier.title} is already unlocked permanently!`,
+    };
+  }
+
+  if (currentPoints < tier.pointPrice) {
+    const needed = tier.pointPrice - currentPoints;
+    return {
+      ok: false,
+      nextPerks: current,
+      pointsSpent: 0,
+      message: `Need ${needed.toLocaleString()} more pts to unlock ${tier.title} with points.`,
+    };
+  }
+
+  const { nextPerks } = grantEntitlement(current, entId, 'points');
+  return {
+    ok: true,
+    nextPerks,
+    pointsSpent: tier.pointPrice,
+    message: `★ ${tier.title} unlocked permanently for ${tier.pointPrice.toLocaleString()} pts! Stays unlocked even if you reset.`,
   };
 }

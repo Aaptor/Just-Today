@@ -169,7 +169,11 @@ export type EntitlementId =
   | 'girlfriend-sharon'
   | 'pe-overlord';
 
-export type EntitlementSource = 'code' | 'stripe-redirect' | 'cloud';
+export type EntitlementSource =
+  | 'code'
+  | 'stripe-redirect'
+  | 'cloud'
+  | 'points';
 
 export interface EntitlementRecord {
   id: EntitlementId;
