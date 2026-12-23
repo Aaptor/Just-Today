@@ -1,4 +1,10 @@
-import { type CSSProperties, useState } from 'react';
+import {
+  type CSSProperties,
+  type MouseEvent,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   COLOR_SHOP,
   EYEWEAR_SHOP,
@@ -11,11 +17,14 @@ import {
 } from '../lib/shop';
 import {
   playBack,
+  playClivePoke,
   playEquipToggle,
   playStageClear,
+  playStepSelect,
   playSwap,
 } from '../lib/sound';
 import type { AvatarConfig, OwnedAvatarItems } from '../types';
+import { BackgroundDoodles } from './BackgroundDoodles';
 import { AVATAR_COLOR_HEX, MascotAvatar } from './MascotAvatar';
 
 interface AvatarScreenProps {
@@ -27,6 +36,15 @@ interface AvatarScreenProps {
 }
 
 type CliveShopMood = 'smug' | 'disappointed' | 'furious';
+type WardrobeTab = 'head' | 'face' | 'body' | 'coat' | 'all';
+
+interface PokeBurst {
+  id: number;
+  x: number;
+  y: number;
+  text: string;
+  angry: boolean;
+}
 
 const MOOD_LABELS: Record<CliveShopMood, string> = {
   smug: 'SMUG',
@@ -35,7 +53,35 @@ const MOOD_LABELS: Record<CliveShopMood, string> = {
 };
 
 const INITIAL_REACTION =
-  'Oi! Get your grubby mitts off the Head of PE before I make you run laps till you puke.';
+  'Oi! Get your grubby mitts off the Acting Head of PE before I make you run laps till you spew.';
+
+const POKE_LINES_MILD = [
+  'Oi! Watch the face, sunshine — do I look like a bloody iPad?',
+  'Keep your greasy sausage fingers off the merchandise, lad.',
+  'Touch my comb-over again and you’re doing bleep tests in the rain.',
+  'Personal space, mate. Even my ex-wife had better manners than that.',
+  'Stop prodding me like a supermarket avocado, you absolute melt.',
+];
+
+const POKE_LINES_HEATED = [
+  'Keep jabbing my forehead and I’ll have you doing bear crawls through dog shit on the rugby pitch.',
+  'Oi, dickhead — one more poke and you’re doing burpees till your eyeballs pop.',
+  'Pack it in! I’m a ’98 county-trial athlete, not a bloody stress ball.',
+  'You’ve got a lot of nerve poking a man who still benches more than your dad.',
+  'Finger off my noggin right now before I confiscate your trainers and make you train barefoot.',
+];
+
+const POKE_LINES_MELTDOWN = [
+  'STOP FINGER-BLASTING MY FACE! I AM THE ACTING HEAD OF PE, NOT A BLOODY TAMAGOTCHI!',
+  'RIGHT, THAT’S IT — TEN LAPS OF THE ASTRO IN YOUR PANTS! NO NOTES FROM MUM!',
+  'KEEP POKING ME AND I’LL SHOVE THIS WHISTLE SO FAR UP YOUR ARSE YOU’LL PLAY THE NATIONAL ANTHEM WHEN YOU FART!',
+  'OI! GET YOUR FILTHY HANDS OFF ME BEFORE I LOSE MY BLOODY RAG AND CALL OFSTED ON YOUR BLOODLINE!',
+  'MY BLOOD PRESSURE IS THROUGH THE CEILING, YOU LITTLE WEAPON — TOUCH ME AGAIN AND SEE WHAT HAPPENS!',
+];
+
+const POKE_BURST_MILD = ['OI!', 'HEY!', 'OY!', 'WATCH IT!'];
+const POKE_BURST_HEATED = ['OI!!', 'PACK IT IN!', 'DON’T!', '💢'];
+const POKE_BURST_MELTDOWN = ['F*** OFF!', 'DETENTION!', 'LAPS!!', '💢💢'];
 
 export function AvatarScreen({
   currentConfig,
@@ -47,23 +93,130 @@ export function AvatarScreen({
   const [draft, setDraft] = useState<AvatarConfig>(currentConfig);
   const [moodOverride, setMoodOverride] = useState<CliveShopMood | null>(null);
   const [reaction, setReaction] = useState<string>(INITIAL_REACTION);
+  const [activeTab, setActiveTab] = useState<WardrobeTab>('head');
+
+  // Escalating poke state
+  const [pokeCount, setPokeCount] = useState<number>(0);
+  const [pokeHeat, setPokeHeat] = useState<number>(0);
+  const [pokeJoltKey, setPokeJoltKey] = useState<number>(0);
+  const [pokeDir, setPokeDir] = useState<'left' | 'right' | 'center'>('center');
+  const [bursts, setBursts] = useState<PokeBurst[]>([]);
+  const [handSwatKey, setHandSwatKey] = useState<number>(0);
+  const [showHandSwat, setShowHandSwat] = useState<boolean>(false);
+
+  const coolTimerRef = useRef<number | null>(null);
+  const swatTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (coolTimerRef.current !== null) {
+        window.clearTimeout(coolTimerRef.current);
+      }
+      if (swatTimerRef.current !== null) {
+        window.clearTimeout(swatTimerRef.current);
+      }
+    };
+  }, []);
 
   const unownedCost = getDraftUnownedCost(draft, ownedItems);
   const canAfford = totalPoints >= unownedCost;
   const deficit = Math.max(0, unownedCost - totalPoints);
 
-  const annoyanceScore = getCliveAnnoyanceScore(draft);
-  const annoyanceLabel = getCliveAnnoyanceLabel(annoyanceScore);
-  const clampedScore = Math.max(0, Math.min(100, annoyanceScore));
+  const gearAnnoyance = getCliveAnnoyanceScore(draft);
+  const totalAnnoyance = Math.min(100, gearAnnoyance + pokeHeat);
+  const annoyanceLabel =
+    pokeHeat >= 48
+      ? 'SWATTING YOUR HAND'
+      : pokeHeat >= 24
+        ? 'BOILING OVER'
+        : getCliveAnnoyanceLabel(totalAnnoyance);
+  const clampedScore = Math.max(0, Math.min(100, totalAnnoyance));
   const composureScore = 100 - clampedScore;
 
   const autoMood: CliveShopMood =
-    annoyanceScore >= 60
+    totalAnnoyance >= 55 || pokeHeat >= 32
       ? 'furious'
-      : annoyanceScore >= 20
+      : totalAnnoyance >= 18 || pokeHeat >= 10
         ? 'disappointed'
         : 'smug';
   const mood: CliveShopMood = moodOverride ?? autoMood;
+
+  const stageHeatClass =
+    mood === 'furious' || composureScore <= 30
+      ? 'is-meltdown'
+      : mood === 'disappointed' || composureScore <= 65
+        ? 'is-rattled'
+        : 'is-calm';
+
+  const handlePokeClive = (e: MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const relX =
+      e.clientX > 0 ? ((e.clientX - rect.left) / rect.width) * 100 : 50;
+    const relY =
+      e.clientY > 0 ? ((e.clientY - rect.top) / rect.height) * 100 : 42;
+
+    const nextCount = pokeCount + 1;
+    const nextHeat = Math.min(100, pokeHeat + 14);
+    const tier: 1 | 2 | 3 = nextCount >= 6 ? 3 : nextCount >= 3 ? 2 : 1;
+
+    setPokeCount(nextCount);
+    setPokeHeat(nextHeat);
+    setMoodOverride(null);
+    setPokeDir(relX < 42 ? 'right' : relX > 58 ? 'left' : 'center');
+    setPokeJoltKey((k) => k + 1);
+
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(tier === 3 ? [22, 18, 28] : tier === 2 ? 16 : 10);
+    }
+    playClivePoke(tier);
+
+    const pool =
+      tier === 3
+        ? POKE_LINES_MELTDOWN
+        : tier === 2
+          ? POKE_LINES_HEATED
+          : POKE_LINES_MILD;
+    setReaction(pool[(nextCount - 1) % pool.length]);
+
+    const burstPool =
+      tier === 3
+        ? POKE_BURST_MELTDOWN
+        : tier === 2
+          ? POKE_BURST_HEATED
+          : POKE_BURST_MILD;
+    const burstId = Date.now() + nextCount;
+    const nextBurst: PokeBurst = {
+      id: burstId,
+      x: Math.max(14, Math.min(86, relX)),
+      y: Math.max(14, Math.min(80, relY)),
+      text: burstPool[nextCount % burstPool.length],
+      angry: tier >= 2,
+    };
+    setBursts((prev) => [...prev.slice(-4), nextBurst]);
+    window.setTimeout(() => {
+      setBursts((prev) => prev.filter((b) => b.id !== burstId));
+    }, 680);
+
+    // Every time you push him past poke 7 (and every 4th poke after), his realistic hand swats back!
+    if (nextCount === 7 || (nextCount > 7 && (nextCount - 7) % 4 === 0)) {
+      setShowHandSwat(true);
+      setHandSwatKey((k) => k + 1);
+      if (swatTimerRef.current !== null) {
+        window.clearTimeout(swatTimerRef.current);
+      }
+      swatTimerRef.current = window.setTimeout(() => {
+        setShowHandSwat(false);
+      }, 950);
+    }
+
+    // Slowly cool pokeHeat down if you leave him alone for 8 seconds
+    if (coolTimerRef.current !== null) {
+      window.clearTimeout(coolTimerRef.current);
+    }
+    coolTimerRef.current = window.setTimeout(() => {
+      setPokeHeat(0);
+    }, 8500);
+  };
 
   const handleCycleMood = () => {
     const nextMood: CliveShopMood =
@@ -88,6 +241,7 @@ export function AvatarScreen({
     };
     setDraft(nextDraft);
     setMoodOverride(null);
+    setPokeJoltKey((k) => k + 1);
 
     const candidates: Array<
       ['color' | 'headgear' | 'eyewear' | 'outfit', string]
@@ -117,8 +271,30 @@ export function AvatarScreen({
     onPurchaseAndSave(draft, unownedCost);
   };
 
+  const equippedLabels = [
+    HEADGEAR_SHOP.find((i) => i.value === draft.headgear && i.value !== 'none')
+      ?.label,
+    EYEWEAR_SHOP.find((i) => i.value === draft.eyewear && i.value !== 'none')
+      ?.label,
+    OUTFIT_SHOP.find((i) => i.value === draft.outfit && i.value !== 'none')
+      ?.label,
+    COLOR_SHOP.find((i) => i.value === draft.color && i.value !== 'volt')?.label,
+  ].filter(Boolean) as string[];
+
+  const tabCounts = {
+    head: `${ownedItems.headgear.length}/${HEADGEAR_SHOP.length}`,
+    face: `${ownedItems.eyewear.length}/${EYEWEAR_SHOP.length}`,
+    body: `${ownedItems.outfits.length}/${OUTFIT_SHOP.length}`,
+    coat: `${ownedItems.colors.length}/${COLOR_SHOP.length}`,
+  };
+
+  const showGroup = (tab: Exclude<WardrobeTab, 'all'>) =>
+    activeTab === 'all' || activeTab === tab;
+
   return (
-    <div className="about-screen">
+    <div className="about-screen avatar-screen">
+      <BackgroundDoodles variant="menu" />
+
       <header className="about-topbar">
         <div className="about-topbar-inner">
           <button
@@ -140,21 +316,112 @@ export function AvatarScreen({
         </div>
       </header>
 
-      <main className="avatar-main">
-        <section className="avatar-stage">
-          <span className="hype-corner tl" aria-hidden="true" />
-          <span className="hype-corner tr" aria-hidden="true" />
-          <span className="hype-corner bl" aria-hidden="true" />
-          <span className="hype-corner br" aria-hidden="true" />
+      <main className="avatar-main avatar-showroom-layout">
+        {/* Grand extravagant spotlight stage making Mr. Clive the huge centerpiece */}
+        <section
+          className={`avatar-stage avatar-stage-grand ${stageHeatClass} ${
+            pokeJoltKey > 0 ? 'has-been-poked' : ''
+          }`}
+        >
+          <div className="avatar-marquee-bar" aria-hidden="true">
+            <span className="avatar-marquee-dot" />
+            <span className="avatar-marquee-title">
+              LIVE FITTING STAGE // MR. CLIVE
+            </span>
+            <span className="avatar-marquee-status">
+              {pokeCount > 0 ? `POKED ×${pokeCount}` : 'DO NOT POKE'}
+            </span>
+          </div>
 
-          <MascotAvatar
-            config={draft}
-            mood={mood}
-            className="avatar-preview-svg"
-          />
+          <div className="avatar-spotlight-arena">
+            <span className="hype-corner tl" aria-hidden="true" />
+            <span className="hype-corner tr" aria-hidden="true" />
+            <span className="hype-corner bl" aria-hidden="true" />
+            <span className="hype-corner br" aria-hidden="true" />
+
+            {/* Retro pixel arcade crosshairs & radial beams */}
+            <div className="avatar-stage-reticle" aria-hidden="true">
+              <span className="reticle-ring outer" />
+              <span className="reticle-ring inner" />
+              <span className="reticle-axis h" />
+              <span className="reticle-axis v" />
+            </div>
+
+            {/* Interactive giant clickable Clive */}
+            <button
+              type="button"
+              className="avatar-poke-target"
+              onClick={handlePokeClive}
+              aria-label="Poke Mr. Clive"
+              title="Poke Mr. Clive (he hates it)"
+            >
+              <span
+                key={pokeJoltKey}
+                className={`avatar-poke-jolt ${
+                  pokeJoltKey > 0 ? `is-jolting dir-${pokeDir}` : ''
+                }`}
+              >
+                <MascotAvatar
+                  config={draft}
+                  mood={mood}
+                  className="avatar-preview-svg"
+                />
+              </span>
+            </button>
+
+            {/* Floating pixel comic-impact bursts where you poked him */}
+            <div className="avatar-poke-bursts" aria-hidden="true">
+              {bursts.map((burst) => (
+                <span
+                  key={burst.id}
+                  className={`avatar-poke-burst ${burst.angry ? 'is-angry' : ''}`}
+                  style={{ left: `${burst.x}%`, top: `${burst.y}%` }}
+                >
+                  {burst.text}
+                </span>
+              ))}
+            </div>
+
+            {/* Comical realistic photographic hand swatting your cursor away on repeat pokes */}
+            {showHandSwat && (
+              <img
+                key={handSwatKey}
+                src={`${import.meta.env.BASE_URL}clive/hand-grab.webp`}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                className="avatar-real-hand-swat"
+              />
+            )}
+
+            {/* Stepped pixel plinth nameplate beneath Clive */}
+            <div className="avatar-stage-plinth">
+              <span className="avatar-plinth-name">MR. CLIVE</span>
+              <span className="avatar-plinth-sub">
+                {pokeCount === 0
+                  ? 'TAP FACE TO POKE'
+                  : pokeCount < 3
+                    ? 'STOP POKING HIM'
+                    : pokeCount < 6
+                      ? 'HE IS SEETHING'
+                      : 'TOTAL MELTDOWN'}
+              </span>
+            </div>
+          </div>
+
+          {/* Active loadout tags */}
+          {equippedLabels.length > 0 && (
+            <div className="avatar-loadout-strip" aria-label="Equipped items">
+              {equippedLabels.map((lbl) => (
+                <span key={lbl} className="avatar-loadout-tag">
+                  ◆ {lbl}
+                </span>
+              ))}
+            </div>
+          )}
 
           <div
-            className="clive-reaction-bubble"
+            className={`clive-reaction-bubble ${pokeHeat >= 24 ? 'is-furious-bubble' : ''}`}
             role="status"
             aria-live="polite"
           >
@@ -171,7 +438,7 @@ export function AvatarScreen({
           >
             <div className="clive-rage-head">
               <span>
-                // CLIVE&apos;S COMPOSURE · {composureScore}% · {annoyanceLabel}
+                // COMPOSURE · {composureScore}% · {annoyanceLabel}
               </span>
             </div>
             <div className="clive-rage-track">
@@ -200,128 +467,174 @@ export function AvatarScreen({
           </div>
         </section>
 
-        <section className="avatar-controls">
-          <div className="avatar-group">
-            <span className="avatar-group-label">// COAT</span>
-            <div className="avatar-chip-row">
-              {COLOR_SHOP.map((item) => {
-                const info = AVATAR_COLOR_HEX[item.value];
-                const active = draft.color === item.value;
-                const isOwned = ownedItems.colors.includes(item.value);
-                return (
-                  <button
-                    key={item.value}
-                    type="button"
-                    className={`avatar-chip ${active ? 'active' : ''} ${
-                      isOwned ? 'is-owned' : ''
-                    }`}
-                    style={{ '--chip-color': info.hex } as CSSProperties}
-                    onClick={() => {
-                      playEquipToggle(true);
-                      setDraft((prev) => ({ ...prev, color: item.value }));
-                      setReaction(getHindranceReaction('color', item.value));
-                    }}
-                  >
-                    <span
-                      className="avatar-swatch"
-                      style={{ backgroundColor: info.hex }}
-                    />
-                    <span>{item.label}</span>
-                    {!isOwned && (
-                      <span className="chip-price">{item.price}</span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+        {/* Sleek tabbed wardrobe rack */}
+        <section className="avatar-controls avatar-rack">
+          <div
+            className="avatar-tabs"
+            role="tablist"
+            aria-label="Wardrobe categories"
+          >
+            {(
+              [
+                { id: 'head', label: 'HEAD', count: tabCounts.head },
+                { id: 'face', label: 'FACE', count: tabCounts.face },
+                { id: 'body', label: 'BODY', count: tabCounts.body },
+                { id: 'coat', label: 'COAT', count: tabCounts.coat },
+                { id: 'all', label: 'ALL', count: '' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                className={`avatar-tab-btn ${
+                  activeTab === tab.id ? 'is-active' : ''
+                }`}
+                onClick={() => {
+                  playStepSelect(1);
+                  setActiveTab(tab.id);
+                }}
+              >
+                <span>{tab.label}</span>
+                {tab.count && <span className="avatar-tab-count">{tab.count}</span>}
+              </button>
+            ))}
           </div>
 
-          <div className="avatar-group">
-            <span className="avatar-group-label">// HEAD</span>
-            <div className="avatar-chip-row">
-              {HEADGEAR_SHOP.map((item) => {
-                const active = draft.headgear === item.value;
-                const isOwned = ownedItems.headgear.includes(item.value);
-                return (
-                  <button
-                    key={item.value}
-                    type="button"
-                    className={`avatar-chip ${active ? 'active' : ''} ${
-                      isOwned ? 'is-owned' : ''
-                    }`}
-                    onClick={() => {
-                      playEquipToggle(item.value !== 'none');
-                      setDraft((prev) => ({ ...prev, headgear: item.value }));
-                      setReaction(getHindranceReaction('headgear', item.value));
-                    }}
-                  >
-                    <span>{item.label}</span>
-                    {!isOwned && (
-                      <span className="chip-price">{item.price}</span>
-                    )}
-                  </button>
-                );
-              })}
+          {showGroup('head') && (
+            <div className="avatar-group">
+              <span className="avatar-group-label">// HEAD</span>
+              <div className="avatar-chip-row">
+                {HEADGEAR_SHOP.map((item) => {
+                  const active = draft.headgear === item.value;
+                  const isOwned = ownedItems.headgear.includes(item.value);
+                  return (
+                    <button
+                      key={item.value}
+                      type="button"
+                      className={`avatar-chip ${active ? 'active' : ''} ${
+                        isOwned ? 'is-owned' : ''
+                      }`}
+                      onClick={() => {
+                        playEquipToggle(item.value !== 'none');
+                        setDraft((prev) => ({ ...prev, headgear: item.value }));
+                        setReaction(getHindranceReaction('headgear', item.value));
+                        setPokeJoltKey((k) => k + 1);
+                      }}
+                    >
+                      <span>{item.label}</span>
+                      {!isOwned && (
+                        <span className="chip-price">{item.price}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
-          <div className="avatar-group">
-            <span className="avatar-group-label">// FACE</span>
-            <div className="avatar-chip-row">
-              {EYEWEAR_SHOP.map((item) => {
-                const active = draft.eyewear === item.value;
-                const isOwned = ownedItems.eyewear.includes(item.value);
-                return (
-                  <button
-                    key={item.value}
-                    type="button"
-                    className={`avatar-chip ${active ? 'active' : ''} ${
-                      isOwned ? 'is-owned' : ''
-                    }`}
-                    onClick={() => {
-                      playEquipToggle(item.value !== 'none');
-                      setDraft((prev) => ({ ...prev, eyewear: item.value }));
-                      setReaction(getHindranceReaction('eyewear', item.value));
-                    }}
-                  >
-                    <span>{item.label}</span>
-                    {!isOwned && (
-                      <span className="chip-price">{item.price}</span>
-                    )}
-                  </button>
-                );
-              })}
+          {showGroup('face') && (
+            <div className="avatar-group">
+              <span className="avatar-group-label">// FACE</span>
+              <div className="avatar-chip-row">
+                {EYEWEAR_SHOP.map((item) => {
+                  const active = draft.eyewear === item.value;
+                  const isOwned = ownedItems.eyewear.includes(item.value);
+                  return (
+                    <button
+                      key={item.value}
+                      type="button"
+                      className={`avatar-chip ${active ? 'active' : ''} ${
+                        isOwned ? 'is-owned' : ''
+                      }`}
+                      onClick={() => {
+                        playEquipToggle(item.value !== 'none');
+                        setDraft((prev) => ({ ...prev, eyewear: item.value }));
+                        setReaction(getHindranceReaction('eyewear', item.value));
+                        setPokeJoltKey((k) => k + 1);
+                      }}
+                    >
+                      <span>{item.label}</span>
+                      {!isOwned && (
+                        <span className="chip-price">{item.price}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
-          <div className="avatar-group">
-            <span className="avatar-group-label">// BODY</span>
-            <div className="avatar-chip-row">
-              {OUTFIT_SHOP.map((item) => {
-                const active = draft.outfit === item.value;
-                const isOwned = ownedItems.outfits.includes(item.value);
-                return (
-                  <button
-                    key={item.value}
-                    type="button"
-                    className={`avatar-chip ${active ? 'active' : ''} ${
-                      isOwned ? 'is-owned' : ''
-                    }`}
-                    onClick={() => {
-                      playEquipToggle(item.value !== 'none');
-                      setDraft((prev) => ({ ...prev, outfit: item.value }));
-                      setReaction(getHindranceReaction('outfit', item.value));
-                    }}
-                  >
-                    <span>{item.label}</span>
-                    {!isOwned && (
-                      <span className="chip-price">{item.price}</span>
-                    )}
-                  </button>
-                );
-              })}
+          {showGroup('body') && (
+            <div className="avatar-group">
+              <span className="avatar-group-label">// BODY</span>
+              <div className="avatar-chip-row">
+                {OUTFIT_SHOP.map((item) => {
+                  const active = draft.outfit === item.value;
+                  const isOwned = ownedItems.outfits.includes(item.value);
+                  return (
+                    <button
+                      key={item.value}
+                      type="button"
+                      className={`avatar-chip ${active ? 'active' : ''} ${
+                        isOwned ? 'is-owned' : ''
+                      }`}
+                      onClick={() => {
+                        playEquipToggle(item.value !== 'none');
+                        setDraft((prev) => ({ ...prev, outfit: item.value }));
+                        setReaction(getHindranceReaction('outfit', item.value));
+                        setPokeJoltKey((k) => k + 1);
+                      }}
+                    >
+                      <span>{item.label}</span>
+                      {!isOwned && (
+                        <span className="chip-price">{item.price}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
+
+          {showGroup('coat') && (
+            <div className="avatar-group">
+              <span className="avatar-group-label">// COAT</span>
+              <div className="avatar-chip-row">
+                {COLOR_SHOP.map((item) => {
+                  const info = AVATAR_COLOR_HEX[item.value];
+                  const active = draft.color === item.value;
+                  const isOwned = ownedItems.colors.includes(item.value);
+                  return (
+                    <button
+                      key={item.value}
+                      type="button"
+                      className={`avatar-chip ${active ? 'active' : ''} ${
+                        isOwned ? 'is-owned' : ''
+                      }`}
+                      style={{ '--chip-color': info.hex } as CSSProperties}
+                      onClick={() => {
+                        playEquipToggle(true);
+                        setDraft((prev) => ({ ...prev, color: item.value }));
+                        setReaction(getHindranceReaction('color', item.value));
+                        setPokeJoltKey((k) => k + 1);
+                      }}
+                    >
+                      <span
+                        className="avatar-swatch"
+                        style={{ backgroundColor: info.hex }}
+                      />
+                      <span>{item.label}</span>
+                      {!isOwned && (
+                        <span className="chip-price">{item.price}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </section>
       </main>
 

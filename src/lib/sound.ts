@@ -621,3 +621,69 @@ export function playStageClear(): void {
     delay: 0.18,
   });
 }
+
+/** Tactile poke sound that escalates as Clive loses his temper (tier 1 -> 2 -> 3) */
+export function playClivePoke(tier: 1 | 2 | 3): void {
+  const audio = getAudio();
+  if (!audio) return;
+  const { ctx, out } = audio;
+  const now = ctx.currentTime;
+
+  // Fleshy poke pop
+  playLeatherThud({
+    startFreq: tier === 3 ? 210 : tier === 2 ? 175 : 145,
+    endFreq: 52,
+    duration: 0.09,
+    gain: tier === 3 ? 0.34 : 0.24,
+  });
+
+  // Irritated dry grunt / angry squawk that rises in grit with tier
+  const osc = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const amp = ctx.createGain();
+
+  osc.type = tier === 1 ? 'triangle' : 'sawtooth';
+  const baseFreq = tier === 1 ? 185 : tier === 2 ? 235 : 310;
+  osc.frequency.setValueAtTime(baseFreq, now + 0.02);
+  osc.frequency.exponentialRampToValueAtTime(
+    tier === 3 ? 128 : baseFreq * 0.68,
+    now + (tier === 3 ? 0.24 : 0.14)
+  );
+
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(tier === 3 ? 1150 : 680, now + 0.02);
+  filter.Q.setValueAtTime(tier === 3 ? 2.4 : 1.5, now + 0.02);
+
+  amp.gain.setValueAtTime(0.0001, now + 0.015);
+  amp.gain.linearRampToValueAtTime(
+    tier === 3 ? 0.18 : tier === 2 ? 0.13 : 0.09,
+    now + 0.035
+  );
+  amp.gain.exponentialRampToValueAtTime(
+    0.0001,
+    now + (tier === 3 ? 0.26 : 0.16)
+  );
+
+  osc.connect(filter);
+  filter.connect(amp);
+  amp.connect(out);
+  osc.start(now + 0.015);
+  osc.stop(now + 0.28);
+
+  // On meltdown pokes, add a sharp PE-whistle burst!
+  if (tier === 3) {
+    const wOsc = ctx.createOscillator();
+    const wAmp = ctx.createGain();
+    wOsc.type = 'sine';
+    wOsc.frequency.setValueAtTime(2680, now + 0.03);
+    wOsc.frequency.setValueAtTime(2840, now + 0.065);
+    wOsc.frequency.setValueAtTime(2650, now + 0.1);
+    wAmp.gain.setValueAtTime(0.0001, now + 0.025);
+    wAmp.gain.linearRampToValueAtTime(0.095, now + 0.04);
+    wAmp.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
+    wOsc.connect(wAmp);
+    wAmp.connect(out);
+    wOsc.start(now + 0.025);
+    wOsc.stop(now + 0.19);
+  }
+}
