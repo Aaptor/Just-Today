@@ -257,14 +257,16 @@ button:focus-visible {
 /* Staggered off-axis display title + Minecraft splash */
 .start-title-wrap {
   position: relative;
-  width: 100%;
-  padding: 4px 0 18px;
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px 12px 12px 0;
 }
 
 .start-title {
   margin: 0;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   font-size: clamp(3.25rem, 15vw, 5.75rem);
   font-weight: 700;
   font-style: italic;
@@ -275,21 +277,21 @@ button:focus-visible {
 
 .title-line-top {
   display: block;
-  transform: translateX(4px) rotate(-2deg);
+  transform: rotate(-2deg);
 }
 
 .title-line-bottom {
   display: block;
-  align-self: flex-end;
+  margin-left: 0.55em;
   color: var(--accent);
   text-shadow: 0 0 32px rgba(200, 255, 46, 0.22);
-  transform: translateX(-8px) rotate(-1.5deg);
+  transform: rotate(-1.5deg);
 }
 
 .mc-splash {
   position: absolute;
-  right: 2px;
-  top: 22%;
+  right: -12px;
+  top: 12%;
   z-index: 4;
   transform: rotate(-10deg);
   transform-origin: center;
