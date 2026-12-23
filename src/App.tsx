@@ -3,6 +3,7 @@ import { AboutScreen } from './components/AboutScreen';
 import { AvatarScreen } from './components/AvatarScreen';
 import { BackgroundDoodles } from './components/BackgroundDoodles';
 import { CompletionView } from './components/CompletionView';
+import { GrabCutscene } from './components/GrabCutscene';
 import { HypeLoader } from './components/HypeLoader';
 import { MascotAvatar } from './components/MascotAvatar';
 import { SetupWizard } from './components/SetupWizard';
@@ -163,6 +164,10 @@ export function App() {
   const [showWizard, setShowWizard] = useState<boolean>(false);
   const [wizardFromMenu, setWizardFromMenu] = useState<boolean>(true);
   const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(false);
+  const [hasSeenGrabCutscene, setHasSeenGrabCutscene] = useState<boolean>(false);
+  const [pendingSeshTarget, setPendingSeshTarget] = useState<
+    null | 'wizard-from-menu' | 'wizard-fresh' | 'quick-launch'
+  >(null);
   const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
   const [hasGeneratedPlan, setHasGeneratedPlan] = useState<boolean>(
     initial.hasGeneratedPlan
@@ -264,7 +269,7 @@ export function App() {
     setIsLoadingPlan(true);
   };
 
-  const handleQuickLaunch = () => {
+  const executeQuickLaunch = () => {
     const nextSeed = doneForToday ? createSessionSeed() : sessionSeed;
     if (doneForToday) {
       saveSessionSeed(nextSeed);
@@ -284,6 +289,53 @@ export function App() {
     setShowWizard(false);
     setIsLoadingPlan(true);
   };
+
+  const executeStartFresh = () => {
+    haptic(10);
+    const nextSeed = createSessionSeed();
+    saveSessionSeed(nextSeed);
+    setSessionSeed(nextSeed);
+    setUndoStack([]);
+    setCompletionSnapshot(null);
+    setDoneForToday(false);
+    setShowMenu(false);
+    setShowWizard(true);
+  };
+
+  const launchNewSesh = (
+    target: 'wizard-from-menu' | 'wizard-fresh' | 'quick-launch'
+  ) => {
+    if (!hasSeenGrabCutscene) {
+      setHasSeenGrabCutscene(true);
+      setPendingSeshTarget(target);
+      return;
+    }
+    if (target === 'quick-launch') {
+      executeQuickLaunch();
+    } else if (target === 'wizard-fresh') {
+      executeStartFresh();
+    } else {
+      setShowAbout(false);
+      setWizardFromMenu(true);
+      setShowMenu(false);
+      setShowWizard(true);
+    }
+  };
+
+  const handleGrabCutsceneDone = useCallback(() => {
+    const target = pendingSeshTarget;
+    setPendingSeshTarget(null);
+    if (target === 'quick-launch') {
+      executeQuickLaunch();
+    } else if (target === 'wizard-fresh') {
+      executeStartFresh();
+    } else if (target === 'wizard-from-menu') {
+      setShowAbout(false);
+      setWizardFromMenu(true);
+      setShowMenu(false);
+      setShowWizard(true);
+    }
+  }, [pendingSeshTarget, doneForToday, sessionSeed, preferences, history.recentExerciseIds]);
 
   const handleLoaderDone = useCallback(() => {
     setIsLoadingPlan(false);
@@ -393,17 +445,14 @@ export function App() {
     setCompletionSnapshot(null);
   };
 
-  const handleStartFresh = () => {
-    haptic(10);
-    const nextSeed = createSessionSeed();
-    saveSessionSeed(nextSeed);
-    setSessionSeed(nextSeed);
-    setUndoStack([]);
-    setCompletionSnapshot(null);
-    setDoneForToday(false);
-    setShowMenu(false);
-    setShowWizard(true);
-  };
+  if (pendingSeshTarget !== null) {
+    return (
+      <GrabCutscene
+        avatarConfig={avatarConfig}
+        onDone={handleGrabCutsceneDone}
+      />
+    );
+  }
 
   if (showAvatar) {
     return (
@@ -458,10 +507,7 @@ export function App() {
           setShowMenu(true);
         }}
         onStartSetup={() => {
-          setShowAbout(false);
-          setWizardFromMenu(true);
-          setShowMenu(false);
-          setShowWizard(true);
+          launchNewSesh('wizard-from-menu');
         }}
       />
     );
@@ -481,15 +527,13 @@ export function App() {
         soundOn={soundOn}
         onToggleSound={handleToggleSound}
         onStartSetup={() => {
-          setWizardFromMenu(true);
-          setShowMenu(false);
-          setShowWizard(true);
+          launchNewSesh('wizard-from-menu');
         }}
         onResumePlan={() => {
           setShowMenu(false);
           setShowWizard(false);
         }}
-        onQuickLaunch={handleQuickLaunch}
+        onQuickLaunch={() => launchNewSesh('quick-launch')}
         onOpenAvatar={() => {
           setShowMenu(false);
           setShowAvatar(true);
@@ -544,7 +588,7 @@ export function App() {
           haptic(10);
           setShowMenu(true);
         }}
-        onStartFresh={handleStartFresh}
+        onStartFresh={() => launchNewSesh('wizard-fresh')}
       />
     );
   }

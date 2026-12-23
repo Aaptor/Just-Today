@@ -15,7 +15,7 @@ export const AVATAR_COLOR_HEX: Record<
 
 interface MascotAvatarProps {
   config: AvatarConfig;
-  mood?: 'angry' | 'proud' | 'solemn';
+  mood?: 'angry' | 'proud' | 'solemn' | 'furious';
   /** When true (and mood is 'angry'), occasionally drops into a solemn disappointed stare for a few seconds */
   idleSolemn?: boolean;
   className?: string;
@@ -183,6 +183,29 @@ export function MascotAvatar({
             strokeLinecap="square"
             strokeLinejoin="miter"
           />
+        </>
+      ) : effectiveMood === 'furious' ? (
+        <>
+          {/* Steep collided rage brows */}
+          <path
+            d="M27 33L46 43.5M69 33L50 43.5"
+            stroke={main}
+            strokeWidth="5.2"
+            strokeLinecap="square"
+          />
+          {/* Razor glaring wedge eyes */}
+          <polygon points="30,42 45,46.5 34,52.5" fill={main} />
+          <polygon points="66,42 51,46.5 62,52.5" fill={main} />
+          {/* Wide shouting angular mouth */}
+          <polygon
+            points="33,56 63,56 66,62 61,69 35,69 30,62"
+            fill="#FF2E63"
+            stroke={main}
+            strokeWidth="3"
+            strokeLinejoin="miter"
+          />
+          {/* Clenched top teeth bar */}
+          <polygon points="35,57.5 61,57.5 59,61.5 37,61.5" fill="#F4F6FA" />
         </>
       ) : (
         <>

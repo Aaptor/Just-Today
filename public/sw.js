@@ -1,4 +1,4 @@
-const CACHE_NAME = 'just-today-v43';
+const CACHE_NAME = 'just-today-v44';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {

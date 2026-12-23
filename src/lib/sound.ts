@@ -445,6 +445,100 @@ export function playUndo(): void {
   playSteelClick(540, { gain: 0.11, decay: 0.05, delay: 0.036, thump: true });
 }
 
+/** Dramatic widescreen interrupt sting (vinyl tape-stop pitch drop + low tension sub) */
+export function playCutsceneSting(): void {
+  const audio = getAudio();
+  if (!audio) return;
+  const { ctx, out } = audio;
+  const now = ctx.currentTime;
+
+  // Pitch-dropping tension tone (record-scratch / film freeze)
+  const osc = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const amp = ctx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(340, now);
+  osc.frequency.exponentialRampToValueAtTime(52, now + 0.24);
+
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(1600, now);
+  filter.frequency.exponentialRampToValueAtTime(180, now + 0.24);
+
+  amp.gain.setValueAtTime(0.0001, now);
+  amp.gain.linearRampToValueAtTime(0.16, now + 0.01);
+  amp.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+
+  osc.connect(filter);
+  filter.connect(amp);
+  amp.connect(out);
+  osc.start(now);
+  osc.stop(now + 0.28);
+
+  playTransient(0.05, { freq: 2400, q: 1.4, gain: 0.14 });
+}
+
+/** Heavy collar-grab yoink: air rush + leather slam + sharp iron clamp */
+export function playGrabYoink(): void {
+  playTransient(0.09, { freq: 1100, q: 0.65, gain: 0.26, delay: 0 });
+  playLeatherThud({
+    startFreq: 180,
+    endFreq: 38,
+    duration: 0.22,
+    gain: 0.36,
+    delay: 0.025,
+  });
+  playSteelClick(540, { gain: 0.2, decay: 0.085, delay: 0.03, thump: false });
+  playSteelClick(980, { gain: 0.14, decay: 0.06, delay: 0.055, thump: false });
+}
+
+/** Punchy comic dialogue slam (heavier double-impact on the close-up punchline shake) */
+export function playMascotShout(isPunchline = false): void {
+  if (isPunchline) {
+    playLeatherThud({
+      startFreq: 162,
+      endFreq: 46,
+      duration: 0.15,
+      gain: 0.28,
+    });
+    playSteelClick(860, { gain: 0.16, decay: 0.055, delay: 0.015, thump: false });
+    playLeatherThud({
+      startFreq: 130,
+      endFreq: 52,
+      duration: 0.09,
+      gain: 0.16,
+      delay: 0.09,
+    });
+    return;
+  }
+
+  playLeatherThud({
+    startFreq: 136,
+    endFreq: 54,
+    duration: 0.1,
+    gain: 0.21,
+  });
+  playSteelClick(680, { gain: 0.12, decay: 0.045, thump: false });
+}
+
+/** Tiny deadpan silence exhale when the mascot snaps back to solemn */
+export function playDeadpanSigh(): void {
+  playTransient(0.11, { freq: 480, q: 0.9, gain: 0.085, delay: 0 });
+  playSteelClick(340, { gain: 0.065, decay: 0.03, delay: 0.02, thump: false });
+}
+
+/** Cushioned drop-and-set-down thud when your trainers hit the floor */
+export function playPutDown(): void {
+  playTransient(0.085, { freq: 560, q: 0.75, gain: 0.14, delay: 0 });
+  playLeatherThud({
+    startFreq: 118,
+    endFreq: 36,
+    duration: 0.19,
+    gain: 0.29,
+    delay: 0.15,
+  });
+  playSteelClick(420, { gain: 0.08, decay: 0.04, delay: 0.17, thump: false });
+}
+
 /** Championship triple boxing ring bell (DING-DING-DING!) + warm brass horn swell */
 export function playStageClear(): void {
   playLeatherThud({ startFreq: 132, endFreq: 40, duration: 0.28, gain: 0.22 });
