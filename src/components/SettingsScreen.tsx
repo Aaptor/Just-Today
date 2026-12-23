@@ -10,8 +10,10 @@ import type { AppSettings, CliveInterruptMode } from '../types';
 interface SettingsScreenProps {
   settings: AppSettings;
   soundOn: boolean;
+  musicOn: boolean;
   onUpdateSettings: (next: AppSettings) => void;
   onToggleSound: () => void;
+  onToggleMusic: () => void;
   onReplayCutscene: () => void;
   onOpenSync: () => void;
   onResetAll: () => void;
@@ -39,8 +41,10 @@ const INTERRUPT_OPTIONS: {
 export function SettingsScreen({
   settings,
   soundOn,
+  musicOn,
   onUpdateSettings,
   onToggleSound,
+  onToggleMusic,
   onReplayCutscene,
   onOpenSync,
   onResetAll,
@@ -184,7 +188,8 @@ export function SettingsScreen({
             <div className="settings-row-copy">
               <h2 className="settings-label">SOUND EFFECTS</h2>
               <p className="settings-desc">
-                Gym iron clicks, boxing ring bell countdown, and steel clear chimes.
+                Master audio switch for gym iron clicks, boxing bell countdown,
+                and steel clear chimes.
               </p>
             </div>
             <button
@@ -195,6 +200,27 @@ export function SettingsScreen({
               onClick={onToggleSound}
             >
               {soundOn ? 'ON' : 'OFF'}
+            </button>
+          </div>
+
+          <div className="settings-divider" />
+
+          <div className="settings-row">
+            <div className="settings-row-copy">
+              <h2 className="settings-label">WORKOUT MUSIC</h2>
+              <p className="settings-desc">
+                Heavy industrial soundtrack in Failure Mode, and escalating
+                momentum as you clear exercises in standard runs.
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={musicOn && soundOn}
+              className={`settings-switch ${musicOn && soundOn ? 'is-on' : ''}`}
+              onClick={onToggleMusic}
+            >
+              {musicOn && soundOn ? 'ON' : 'OFF'}
             </button>
           </div>
 

@@ -26,6 +26,12 @@ import {
   LOCATION_PRESETS,
   swapExerciseInWorkout,
 } from './lib/generator';
+import {
+  isMusicEnabled,
+  setMusicEnabled,
+  stopWorkoutMusic,
+  syncWorkoutMusic,
+} from './lib/music';
 import { pickInterruptLine, pickQuip, type QuipTrigger } from './lib/quips';
 import {
   isSoundEnabled,
@@ -222,6 +228,7 @@ export function App() {
     | 'replay-only'
   >(null);
   const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
+  const [musicOn, setMusicOn] = useState<boolean>(() => isMusicEnabled());
   const [hasGeneratedPlan, setHasGeneratedPlan] = useState<boolean>(
     initial.hasGeneratedPlan
   );
@@ -230,10 +237,56 @@ export function App() {
     const next = !soundOn;
     setSoundEnabled(next);
     setSoundOn(next);
-    if (next) {
+    if (!next) {
+      stopWorkoutMusic();
+    } else {
       playStepSelect(1);
     }
   };
+
+  const handleToggleMusic = () => {
+    const next = !musicOn;
+    setMusicEnabled(next);
+    setMusicOn(next);
+    if (next && !soundOn) {
+      setSoundEnabled(true);
+      setSoundOn(true);
+    }
+    if (next) {
+      playStepSelect(2);
+    }
+  };
+
+  // Drive adaptive background music during active workouts
+  const isWorkoutBoardVisible =
+    !showMenu &&
+    !showWizard &&
+    !isLoadingPlan &&
+    !doneForToday &&
+    !showAbout &&
+    !showAvatar &&
+    !showSettings &&
+    pendingSeshTarget === null &&
+    workout.some((w) => !w.completed);
+
+  const musicMode: WorkoutMode = preferences.mode ?? 'standard';
+  const musicCompleted = workout.filter((w) => w.completed).length;
+  const musicTotal = workout.length;
+  const musicProgress = musicTotal > 0 ? musicCompleted / musicTotal : 0;
+
+  useEffect(() => {
+    syncWorkoutMusic({
+      active: isWorkoutBoardVisible,
+      mode: musicMode,
+      progress: musicProgress,
+    });
+  }, [isWorkoutBoardVisible, musicMode, musicProgress, musicOn, soundOn]);
+
+  useEffect(() => {
+    return () => {
+      stopWorkoutMusic();
+    };
+  }, []);
 
   const exitTimerRef = useRef<number | null>(null);
   const quipTimerRef = useRef<number | null>(null);
@@ -724,8 +777,10 @@ export function App() {
         <SettingsScreen
           settings={appSettings}
           soundOn={soundOn}
+          musicOn={musicOn}
           onUpdateSettings={handleUpdateSettings}
           onToggleSound={handleToggleSound}
+          onToggleMusic={handleToggleMusic}
           onReplayCutscene={() => {
             setShowSettings(false);
             setPendingSeshTarget('replay-only');
@@ -1015,10 +1070,62 @@ export function App() {
 
               <button
                 type="button"
+                className={`sound-btn music-btn ${
+                  musicOn && soundOn ? 'is-playing' : 'is-muted'
+                } ${isFailureMode ? 'is-failure' : ''}`}
+                onClick={handleToggleMusic}
+                aria-label={
+                  musicOn && soundOn
+                    ? 'Mute workout music'
+                    : 'Enable workout music'
+                }
+                title={musicOn && soundOn ? 'Music ON' : 'Music OFF'}
+              >
+                {musicOn && soundOn ? (
+                  <span className="music-eq" aria-hidden="true">
+                    <span className="music-eq-bar b1" />
+                    <span className="music-eq-bar b2" />
+                    <span className="music-eq-bar b3" />
+                  </span>
+                ) : (
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path
+                      d="M8 14.5V5.5L15.5 4V12.5"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="square"
+                      strokeLinejoin="miter"
+                    />
+                    <circle
+                      cx="6"
+                      cy="14.5"
+                      r="2"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                    />
+                    <circle
+                      cx="13.5"
+                      cy="12.5"
+                      r="2"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                    />
+                    <path
+                      d="M3.5 3.5L16.5 16.5"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="square"
+                    />
+                  </svg>
+                )}
+              </button>
+
+              <button
+                type="button"
                 className={`sound-btn ${soundOn ? '' : 'is-muted'}`}
                 onClick={handleToggleSound}
-                aria-label={soundOn ? 'Mute sound effects' : 'Enable sound effects'}
-                title={soundOn ? 'Sound ON' : 'Sound OFF'}
+                aria-label={soundOn ? 'Mute all audio' : 'Enable audio'}
+                title={soundOn ? 'Audio ON' : 'Audio OFF'}
               >
                 {soundOn ? (
                   <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
