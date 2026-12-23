@@ -122,14 +122,23 @@ export function StartScreen({
           <div className="start-mark" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none">
               <polygon
-                points="12,2 62,2 62,52 52,62 2,62 2,12"
+                points="13,4 51,4 60,13 60,51 51,60 13,60 4,51 4,13"
                 stroke="currentColor"
-                strokeWidth="3"
+                strokeWidth="3.2"
+                strokeLinejoin="miter"
               />
               <path
-                d="M18 33L28 43L48 21"
+                d="M14 21L29 27.5M50 21L35 27.5"
                 stroke="currentColor"
-                strokeWidth="5.5"
+                strokeWidth="4.5"
+                strokeLinecap="square"
+              />
+              <rect x="19" y="29.5" width="6.5" height="6.5" fill="currentColor" />
+              <rect x="38.5" y="29.5" width="6.5" height="6.5" fill="currentColor" />
+              <path
+                d="M19 46.5L27 42L35 45L45 41"
+                stroke="currentColor"
+                strokeWidth="4.2"
                 strokeLinecap="square"
                 strokeLinejoin="miter"
               />
