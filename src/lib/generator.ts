@@ -154,8 +154,8 @@ export function getPreferencesKey(prefs: WorkoutPreferences): string {
 }
 
 /**
- * Evidence-based per-exercise set counts keeping total session volume
- * inside the productive range without junk-volume fatigue.
+ * Evidence-based per-exercise set counts capped strictly at 2–3 sets so every
+ * session stays crisp and high-effort without junk-volume fatigue.
  */
 function getSetsForExercise(
   exercise: Exercise,
@@ -165,58 +165,58 @@ function getSetsForExercise(
   const isFinisher =
     exercise.pattern === 'core' || exercise.pattern === 'conditioning';
 
-  if (duration === 20) {
-    return difficulty === 'easy' || isFinisher ? 2 : 3;
+  if (difficulty === 'hard') {
+    return 3;
   }
-  if (duration === 40) {
-    if (isFinisher) return difficulty === 'hard' ? 3 : 2;
-    return difficulty === 'hard' ? 4 : 3;
+
+  if (difficulty === 'medium') {
+    return isFinisher ? 2 : 3;
   }
-  if (duration === 60) {
-    if (isFinisher) return 3;
-    return difficulty === 'easy' ? 3 : 4;
+
+  // Easy: 2 sets on shorter sessions (20m/40m), 3 sets on primary compounds for 60m/90m
+  if (duration === 20 || duration === 40) {
+    return 2;
   }
-  // 90 min: 3–4 sets across 10 distinct moves keeps per-muscle volume productive (6–8 sets)
-  if (isFinisher) return 3;
-  return difficulty === 'easy' ? 3 : 4;
+  return isFinisher ? 2 : 3;
 }
 
 /**
- * Evidence-based repetition & duration targets tailored to movement load profile:
- * - Strength compounds (pull-ups, heavy hinges, overhead press): 6–10 reps
- * - Hypertrophy compounds (squats, rows, push-ups, RDLs): 8–12 / 15 reps
- * - Endurance / postural accessories (face pulls, band pull-aparts, bridges): 12–18 reps
- * - Isometric holds & carries: 25–45 sec
+ * Evidence-based repetition & duration targets tailored to movement load profile
+ * and calibrated for 2–3 high-effort sets across Easy / Medium / Hard:
+ * - Strength compounds (pull-ups, heavy hinges, overhead press): 6 / 8 / 12 reps
+ * - Hypertrophy compounds (squats, rows, push-ups, RDLs): 8 / 12 / 15 reps
+ * - Endurance / postural accessories (face pulls, band pull-aparts, bridges): 12 / 16 / 20 reps
+ * - Isometric holds & carries: 25 / 40 / 55 sec
  */
 function getTargetLabel(exercise: Exercise, difficulty: Difficulty): string {
   if (exercise.prescriptionType === 'seconds' || exercise.loadProfile === 'isometric') {
     const secs =
-      difficulty === 'easy' ? 25 : difficulty === 'medium' ? 35 : 45;
+      difficulty === 'easy' ? 25 : difficulty === 'medium' ? 40 : 55;
     return `${secs} sec`;
   }
 
   if (exercise.prescriptionType === 'per-side') {
     if (exercise.loadProfile === 'strength') {
-      const reps = difficulty === 'easy' ? 5 : difficulty === 'medium' ? 7 : 9;
+      const reps = difficulty === 'easy' ? 5 : difficulty === 'medium' ? 8 : 10;
       return `${reps} / side`;
     }
     if (exercise.loadProfile === 'endurance') {
-      const reps = difficulty === 'easy' ? 10 : difficulty === 'medium' ? 12 : 15;
+      const reps = difficulty === 'easy' ? 10 : difficulty === 'medium' ? 14 : 18;
       return `${reps} / side`;
     }
-    const reps = difficulty === 'easy' ? 8 : difficulty === 'medium' ? 10 : 12;
+    const reps = difficulty === 'easy' ? 8 : difficulty === 'medium' ? 10 : 14;
     return `${reps} / side`;
   }
 
   if (exercise.loadProfile === 'strength') {
-    const reps = difficulty === 'easy' ? 6 : difficulty === 'medium' ? 8 : 10;
+    const reps = difficulty === 'easy' ? 6 : difficulty === 'medium' ? 8 : 12;
     return `${reps} reps`;
   }
   if (exercise.loadProfile === 'endurance') {
-    const reps = difficulty === 'easy' ? 12 : difficulty === 'medium' ? 15 : 18;
+    const reps = difficulty === 'easy' ? 12 : difficulty === 'medium' ? 16 : 20;
     return `${reps} reps`;
   }
-  const reps = difficulty === 'easy' ? 8 : difficulty === 'medium' ? 10 : 12;
+  const reps = difficulty === 'easy' ? 8 : difficulty === 'medium' ? 12 : 15;
   return `${reps} reps`;
 }
 

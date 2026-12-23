@@ -242,10 +242,10 @@ describe('generateWorkout exhaustive matrix', () => {
                 }
               }
 
-              // Prescription quality
+              // Prescription quality (strictly 2 or 3 sets across all settings)
               expect(Number.isInteger(item.sets)).toBe(true);
               expect(item.sets).toBeGreaterThanOrEqual(2);
-              expect(item.sets).toBeLessThanOrEqual(4);
+              expect(item.sets).toBeLessThanOrEqual(3);
               expect(item.completed).toBe(false);
 
               const labelMatch = item.targetLabel.match(TARGET_LABEL_PATTERN);
@@ -360,42 +360,42 @@ describe('sports science quality invariants', () => {
     ): { value: number; unit: string } => {
       if (prescriptionType === 'seconds' || loadProfile === 'isometric') {
         return {
-          value: difficulty === 'easy' ? 25 : difficulty === 'medium' ? 35 : 45,
+          value: difficulty === 'easy' ? 25 : difficulty === 'medium' ? 40 : 55,
           unit: 'sec',
         };
       }
       if (prescriptionType === 'per-side') {
         if (loadProfile === 'strength') {
           return {
-            value: difficulty === 'easy' ? 5 : difficulty === 'medium' ? 7 : 9,
+            value: difficulty === 'easy' ? 5 : difficulty === 'medium' ? 8 : 10,
             unit: '/ side',
           };
         }
         if (loadProfile === 'endurance') {
           return {
-            value: difficulty === 'easy' ? 10 : difficulty === 'medium' ? 12 : 15,
+            value: difficulty === 'easy' ? 10 : difficulty === 'medium' ? 14 : 18,
             unit: '/ side',
           };
         }
         return {
-          value: difficulty === 'easy' ? 8 : difficulty === 'medium' ? 10 : 12,
+          value: difficulty === 'easy' ? 8 : difficulty === 'medium' ? 10 : 14,
           unit: '/ side',
         };
       }
       if (loadProfile === 'strength') {
         return {
-          value: difficulty === 'easy' ? 6 : difficulty === 'medium' ? 8 : 10,
+          value: difficulty === 'easy' ? 6 : difficulty === 'medium' ? 8 : 12,
           unit: 'reps',
         };
       }
       if (loadProfile === 'endurance') {
         return {
-          value: difficulty === 'easy' ? 12 : difficulty === 'medium' ? 15 : 18,
+          value: difficulty === 'easy' ? 12 : difficulty === 'medium' ? 16 : 20,
           unit: 'reps',
         };
       }
       return {
-        value: difficulty === 'easy' ? 8 : difficulty === 'medium' ? 10 : 12,
+        value: difficulty === 'easy' ? 8 : difficulty === 'medium' ? 12 : 15,
         unit: 'reps',
       };
     };
