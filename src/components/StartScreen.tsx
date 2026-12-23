@@ -2,9 +2,11 @@ import { useMemo } from 'react';
 import { pickQuip } from '../lib/quips';
 import { countAffordableNewItems } from '../lib/shop';
 import { playStepSelect } from '../lib/sound';
+import { SHARON_BOYFRIEND_QUIPS } from '../lib/tipJar';
 import type {
   AvatarConfig,
   OwnedAvatarItems,
+  SupporterPerks,
   WorkoutPreferences,
 } from '../types';
 import { ActivityHeatmap } from './ActivityHeatmap';
@@ -22,6 +24,7 @@ interface StartScreenProps {
   lastPreferences: WorkoutPreferences;
   soundOn: boolean;
   showCliveQuip?: boolean;
+  supporterPerks?: SupporterPerks;
   onToggleSound: () => void;
   onStartSetup: () => void;
   onStartFailureMode: () => void;
@@ -30,6 +33,7 @@ interface StartScreenProps {
   onOpenAbout: () => void;
   onOpenSync: () => void;
   onOpenSettings: () => void;
+  onOpenTipJar: () => void;
 }
 
 const SPLASH_TEXTS = [
@@ -70,6 +74,7 @@ export function StartScreen({
   lastPreferences,
   soundOn,
   showCliveQuip = true,
+  supporterPerks,
   onToggleSound,
   onStartSetup,
   onStartFailureMode,
@@ -78,6 +83,7 @@ export function StartScreen({
   onOpenAbout,
   onOpenSync,
   onOpenSettings,
+  onOpenTipJar,
 }: StartScreenProps) {
   const affordableCount = countAffordableNewItems(totalPoints, ownedItems);
 
@@ -88,7 +94,17 @@ export function StartScreen({
     return SPLASH_TEXTS[Math.floor(Math.random() * SPLASH_TEXTS.length)];
   }, [affordableCount]);
 
-  const menuQuip = useMemo(() => pickQuip('menu'), []);
+  const menuQuip = useMemo(() => {
+    if (supporterPerks?.hasGirlfriend && Math.random() < 0.45) {
+      return SHARON_BOYFRIEND_QUIPS[
+        Math.floor(Math.random() * SHARON_BOYFRIEND_QUIPS.length)
+      ];
+    }
+    return pickQuip('menu');
+  }, [supporterPerks?.hasGirlfriend]);
+  const coverPlateLabel =
+    (supporterPerks?.hasCustomTitle && supporterPerks.customTitle.trim()) ||
+    'MR. CLIVE';
   // Comical occasional realistic pointing hand nagging you toward START TODAY (~42% of menu visits)
   const showMenuPointingHand = useMemo(() => Math.random() < 0.42, []);
 
@@ -248,13 +264,26 @@ export function StartScreen({
             >
               <span className="start-cover-corner tl" aria-hidden="true" />
               <span className="start-cover-corner br" aria-hidden="true" />
+              {supporterPerks?.hasGirlfriend && (
+                <span
+                  className="clive-sharon-badge"
+                  title="Taken: Sharon from Accounts"
+                >
+                  ♥ SHARON
+                </span>
+              )}
+              {supporterPerks?.hasOverlordBundle && (
+                <span className="clive-overlord-seal" aria-hidden="true">
+                  ★
+                </span>
+              )}
               <MascotAvatar
                 config={avatarConfig}
                 mood="smug"
                 idleSolemn={true}
               />
               <span className="start-cover-plate" aria-hidden="true">
-                MR. CLIVE
+                {coverPlateLabel}
               </span>
             </button>
 
@@ -418,6 +447,18 @@ export function StartScreen({
           </div>
 
           <ActivityHeatmap dailyPoints={dailyPoints} />
+
+          <button
+            type="button"
+            className="start-tip-btn"
+            onClick={() => {
+              playStepSelect(1);
+              onOpenTipJar();
+            }}
+          >
+            <span>★ RENAME CLIVE OR BUY HIM A GIRLFRIEND</span>
+            <span className="start-tip-tag">PERKS ▸</span>
+          </button>
         </div>
       </main>
     </div>

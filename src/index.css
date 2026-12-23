@@ -8461,3 +8461,402 @@ button:focus-visible {
   background: var(--red-crimson);
   color: #ffffff;
 }
+
+/* ===== IN-CHARACTER CLIVE TIP JAR ===== */
+.start-tip-btn {
+  width: 100%;
+  padding: 10px 14px;
+  background: #171413;
+  border: 2px solid rgba(234, 228, 215, 0.24);
+  box-shadow: 4px 4px 0 #0a0908;
+  color: var(--text);
+  font-family: var(--font-pixel);
+  font-size: clamp(0.86rem, 2.7vw, 0.96rem);
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.start-tip-btn:hover {
+  background: #211617;
+  border-color: var(--red-crimson);
+}
+
+.start-tip-tag {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  background: var(--red-oxblood);
+  border: 2px solid var(--red-crimson);
+  color: var(--text);
+  font-size: 0.8rem;
+}
+
+.desk-tip-btn {
+  margin-top: 2px;
+}
+
+.victory-tip-btn {
+  width: 100%;
+  max-width: 320px;
+  padding: 8px 14px;
+  background: #181414;
+  color: var(--text);
+  border: 2px solid rgba(234, 228, 215, 0.3);
+  box-shadow: 3px 3px 0 #0a0908;
+  font-family: var(--font-pixel);
+  font-size: 0.94rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.victory-tip-btn:hover {
+  border-color: var(--red-crimson);
+  background: #221516;
+}
+
+.tip-modal {
+  max-width: 480px;
+  gap: 14px;
+}
+
+.tip-modal-title {
+  margin: 2px 0 0;
+  font-family: var(--font-pixel);
+  font-size: clamp(1.2rem, 4vw, 1.45rem);
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+.tip-clive-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #0f0e0d;
+  border: 2px solid var(--red-crimson);
+  border-left: 4px solid var(--red-scarlet);
+}
+
+.tip-clive-portrait {
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+}
+
+.tip-clive-quote {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.tip-tier-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tip-tier-btn {
+  width: 100%;
+  padding: 10px 12px;
+  background: #191615;
+  border: 2px solid rgba(234, 228, 215, 0.22);
+  box-shadow: 3px 3px 0 #0a0908;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.tip-tier-btn:hover {
+  border-color: rgba(234, 228, 215, 0.52);
+}
+
+.tip-tier-btn.is-selected {
+  background: #231314;
+  border-color: var(--red-scarlet);
+}
+
+.tip-tier-price {
+  min-width: 46px;
+  padding: 5px 8px;
+  background: #0d0c0b;
+  border: 2px solid var(--red-crimson);
+  color: var(--text);
+  font-family: var(--font-pixel);
+  font-size: 1.15rem;
+  text-align: center;
+}
+
+.tip-tier-btn.is-selected .tip-tier-price {
+  background: var(--red-crimson);
+  border-color: var(--text);
+  color: #ffffff;
+}
+
+.tip-tier-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tip-tier-name {
+  font-family: var(--font-pixel);
+  font-size: 1.02rem;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+.tip-tier-sub {
+  font-family: var(--font-pixel);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.tip-tier-mark {
+  font-family: var(--font-pixel);
+  font-size: 1.1rem;
+  color: var(--red-scarlet);
+}
+
+.tip-notice {
+  margin: 0;
+  padding: 8px 10px;
+  background: #1c1313;
+  border: 2px solid var(--red-crimson);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  line-height: 1.3;
+}
+
+.tip-checkout-btn {
+  width: 100%;
+  padding: 13px 16px;
+  background: var(--red-crimson);
+  color: #ffffff;
+  border: 2px solid var(--text);
+  box-shadow: 4px 4px 0 #0a0908;
+  font-family: var(--font-pixel);
+  font-size: 1.08rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.tip-checkout-btn:hover {
+  background: var(--red-scarlet);
+}
+
+.tip-fineprint {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-pixel);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+/* Supporter perks: unlock code, custom title editor, Sharon badge & Overlord seal */
+.tip-owned-pill {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  background: var(--text);
+  color: #11100f;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  vertical-align: middle;
+}
+
+.tip-perk-detail {
+  margin: 0;
+  padding: 8px 10px;
+  background: #141211;
+  border: 2px solid rgba(234, 228, 215, 0.16);
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+.tip-perk-detail strong {
+  color: var(--text);
+  font-family: var(--font-pixel);
+  letter-spacing: 0.06em;
+}
+
+.tip-custom-title-box,
+.tip-redeem-box {
+  padding: 10px;
+  background: #121010;
+  border: 2px solid rgba(234, 228, 215, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tip-custom-title-box {
+  border-color: var(--red-crimson);
+}
+
+.tip-unlock-label {
+  font-family: var(--font-pixel);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.tip-code-row {
+  display: flex;
+  gap: 6px;
+}
+
+.tip-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 7px 10px;
+  background: #0b0a09;
+  border: 2px solid rgba(234, 228, 215, 0.26);
+  color: var(--text);
+  font-family: var(--font-pixel);
+  font-size: 0.92rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tip-input:focus {
+  outline: none;
+  border-color: var(--red-scarlet);
+}
+
+.tip-apply-btn {
+  padding: 7px 12px;
+  background: var(--text);
+  color: #11100f;
+  border: 2px solid #0a0908;
+  box-shadow: 2px 2px 0 #0a0908;
+  font-family: var(--font-pixel);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.tip-apply-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tip-apply-btn:hover:not(:disabled) {
+  background: var(--red-crimson);
+  color: #ffffff;
+}
+
+.tip-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tip-preset-chip {
+  padding: 3px 7px;
+  background: #1d1918;
+  border: 1px solid rgba(234, 228, 215, 0.28);
+  color: var(--text);
+  font-family: var(--font-pixel);
+  font-size: 0.76rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.tip-preset-chip:hover {
+  background: var(--red-crimson);
+  border-color: var(--text);
+  color: #ffffff;
+}
+
+/* Home cover Sharon badge & Overlord seal */
+.clive-sharon-badge {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 5;
+  padding: 2px 5px;
+  background: var(--red-crimson);
+  color: #ffffff;
+  border: 2px solid #0a0908;
+  box-shadow: 2px 2px 0 #0a0908;
+  font-family: var(--font-pixel);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.clive-overlord-seal {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 5;
+  width: 20px;
+  height: 20px;
+  background: var(--text);
+  color: var(--red-crimson);
+  border: 2px solid #0a0908;
+  font-family: var(--font-pixel);
+  font-size: 0.82rem;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+/* Wardrobe pinned Sharon Polaroid note */
+.avatar-sharon-polaroid {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  padding: 6px 10px;
+  background: #eae4d7;
+  color: #11100f;
+  border: 2px solid #0a0908;
+  box-shadow: 4px 4px 0 #0a0908;
+  transform: rotate(3deg);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sharon-heart {
+  color: var(--red-crimson);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.sharon-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+  font-family: var(--font-pixel);
+}
+
+.sharon-copy strong {
+  font-size: 0.86rem;
+  letter-spacing: 0.08em;
+  color: var(--red-crimson);
+}
+
+.sharon-copy span {
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  color: #11100f;
+}

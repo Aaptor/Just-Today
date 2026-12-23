@@ -18,6 +18,7 @@ interface CompletionViewProps {
   canUndo: boolean;
   onUndo: () => void;
   onOpenAvatar: () => void;
+  onOpenTipJar: () => void;
   onBackToMenu: () => void;
   onStartFresh: () => void;
 }
@@ -33,6 +34,7 @@ export function CompletionView({
   canUndo,
   onUndo,
   onOpenAvatar,
+  onOpenTipJar,
   onBackToMenu,
   onStartFresh,
 }: CompletionViewProps) {
@@ -194,6 +196,17 @@ export function CompletionView({
               : shareState === 'downloaded'
                 ? '✓ VERDICT PNG SAVED!'
                 : '↗ SHARE VERDICT CARD'}
+        </button>
+
+        <button
+          type="button"
+          className="victory-tip-btn"
+          onClick={() => {
+            playStepSelect(1);
+            onOpenTipJar();
+          }}
+        >
+          ★ RENAME CLIVE OR BUY HIM A GIRLFRIEND
         </button>
 
         {affordableCount > 0 && (

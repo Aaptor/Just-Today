@@ -160,3 +160,11 @@ export interface OwnedAvatarItems {
   eyewear: AvatarEyewear[];
   outfits: AvatarOutfit[];
 }
+
+export interface SupporterPerks {
+  hasCustomTitle: boolean;
+  customTitle: string;
+  hasGirlfriend: boolean;
+  hasOverlordBundle: boolean;
+  bonusClaimed: boolean;
+}

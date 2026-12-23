@@ -15,6 +15,7 @@ interface AboutScreenProps {
   avatarConfig: AvatarConfig;
   onBack: () => void;
   onStartSetup: () => void;
+  onOpenTipJar?: () => void;
 }
 
 type BriefingTab = 'story' | 'clive' | 'playbook';
@@ -316,6 +317,7 @@ export function AboutScreen({
   avatarConfig,
   onBack,
   onStartSetup,
+  onOpenTipJar,
 }: AboutScreenProps) {
   const [activeTab, setActiveTab] = useState<BriefingTab>('story');
 
@@ -797,6 +799,20 @@ export function AboutScreen({
                 </div>
               )}
             </div>
+
+            {onOpenTipJar && (
+              <button
+                type="button"
+                className="start-tip-btn desk-tip-btn"
+                onClick={() => {
+                  playStepSelect(1);
+                  onOpenTipJar();
+                }}
+              >
+                <span>★ RENAME CLIVE OR BUY HIM A GIRLFRIEND</span>
+                <span className="start-tip-tag">PERKS ▸</span>
+              </button>
+            )}
           </section>
         ) : (
           /* TAB 2: INTERACTIVE 4-DRILL TRAINING PLAYBOOK */

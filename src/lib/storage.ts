@@ -9,6 +9,7 @@ import type {
   LocationPreset,
   OwnedAvatarItems,
   SavedDayState,
+  SupporterPerks,
   WorkoutHistory,
   WorkoutMode,
   WorkoutPreferences,
@@ -22,6 +23,15 @@ const SESSION_SEED_KEY = 'daily_workout_session_seed_v1';
 const AVATAR_KEY = 'daily_workout_avatar_v1';
 const OWNED_AVATAR_KEY = 'daily_workout_owned_avatar_v1';
 const SETTINGS_KEY = 'daily_workout_app_settings_v1';
+const SUPPORTER_PERKS_KEY = 'daily_workout_supporter_perks_v1';
+
+export const DEFAULT_SUPPORTER_PERKS: SupporterPerks = {
+  hasCustomTitle: false,
+  customTitle: '',
+  hasGirlfriend: false,
+  hasOverlordBundle: false,
+  bonusClaimed: false,
+};
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   cliveInterrupts: 'occasional',
@@ -518,6 +528,34 @@ export function saveAppSettings(settings: AppSettings): void {
   }
 }
 
+export function loadSupporterPerks(): SupporterPerks {
+  try {
+    const raw = localStorage.getItem(SUPPORTER_PERKS_KEY);
+    if (!raw) return { ...DEFAULT_SUPPORTER_PERKS };
+    const parsed = JSON.parse(raw) as Partial<SupporterPerks>;
+    return {
+      hasCustomTitle: Boolean(parsed.hasCustomTitle),
+      customTitle:
+        typeof parsed.customTitle === 'string'
+          ? parsed.customTitle.slice(0, 24)
+          : '',
+      hasGirlfriend: Boolean(parsed.hasGirlfriend),
+      hasOverlordBundle: Boolean(parsed.hasOverlordBundle),
+      bonusClaimed: Boolean(parsed.bonusClaimed),
+    };
+  } catch {
+    return { ...DEFAULT_SUPPORTER_PERKS };
+  }
+}
+
+export function saveSupporterPerks(perks: SupporterPerks): void {
+  try {
+    localStorage.setItem(SUPPORTER_PERKS_KEY, JSON.stringify(perks));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 /** Clears all persisted workouts, preferences, Clive gear, points, settings, and session seed */
 export function resetAllAppData(): void {
   try {
@@ -528,6 +566,7 @@ export function resetAllAppData(): void {
     localStorage.removeItem(AVATAR_KEY);
     localStorage.removeItem(OWNED_AVATAR_KEY);
     localStorage.removeItem(SETTINGS_KEY);
+    localStorage.removeItem(SUPPORTER_PERKS_KEY);
   } catch {
     // Ignore storage errors
   }

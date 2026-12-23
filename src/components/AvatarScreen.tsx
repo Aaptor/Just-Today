@@ -24,7 +24,7 @@ import {
   playSwap,
 } from '../lib/sound';
 import { shareOrDownloadCard } from '../lib/shareCard';
-import type { AvatarConfig, OwnedAvatarItems } from '../types';
+import type { AvatarConfig, OwnedAvatarItems, SupporterPerks } from '../types';
 import { BackgroundDoodles } from './BackgroundDoodles';
 import { AVATAR_COLOR_HEX, MascotAvatar } from './MascotAvatar';
 
@@ -32,6 +32,7 @@ interface AvatarScreenProps {
   currentConfig: AvatarConfig;
   ownedItems: OwnedAvatarItems;
   totalPoints: number;
+  supporterPerks?: SupporterPerks;
   onBack: () => void;
   onPurchaseAndSave: (nextConfig: AvatarConfig, cost: number) => void;
 }
@@ -96,6 +97,7 @@ export function AvatarScreen({
   currentConfig,
   ownedItems,
   totalPoints,
+  supporterPerks,
   onBack,
   onPurchaseAndSave,
 }: AvatarScreenProps) {
@@ -309,6 +311,10 @@ export function AvatarScreen({
     COLOR_SHOP.find((i) => i.value === draft.color && i.value !== 'volt')?.label,
   ].filter(Boolean) as string[];
 
+  const displayTitle =
+    (supporterPerks?.hasCustomTitle && supporterPerks.customTitle.trim()) ||
+    'MR. CLIVE';
+
   const handleShareClive = async () => {
     if (shareState === 'busy') return;
     playStepSelect(2);
@@ -316,6 +322,12 @@ export function AvatarScreen({
     try {
       const svgEl =
         cliveStageRef.current?.querySelector<SVGSVGElement>('svg') ?? null;
+      const shareTags = [
+        ...(supporterPerks?.hasGirlfriend ? ['♥ TAKEN · SHARON'] : []),
+        ...(equippedLabels.length > 0
+          ? equippedLabels
+          : ['ORIGINAL GRIME', 'COUNTY TRIALS ’98']),
+      ];
       const result = await shareOrDownloadCard(
         {
           variant: 'wardrobe',
@@ -323,20 +335,15 @@ export function AvatarScreen({
           badge: `COMPOSURE ${composureScore}%`,
           headline:
             composureScore <= 22
-              ? 'CLIVE UNRAVELLED'
-              : equippedLabels.length > 0
-                ? 'MY MR. CLIVE'
-                : 'ACTING HEAD OF PE',
+              ? `${displayTitle} UNRAVELLED`
+              : displayTitle,
           quote: reaction,
           composure: { percent: composureScore, label: annoyanceLabel },
-          tags:
-            equippedLabels.length > 0
-              ? equippedLabels
-              : ['ORIGINAL GRIME', 'COUNTY TRIALS ’98'],
+          tags: shareTags,
           footerUrl: 'KITON.ARKODAY.COM',
           footerSub: 'DRESS MR. CLIVE WITH WORKOUT POINTS',
           filename: 'kit-on-clive.png',
-          shareText: `Look what I did to Mr. Clive on Kit On (Composure: ${composureScore}%) — https://kiton.arkoday.com`,
+          shareText: `Look what I did to ${displayTitle} on Kit On (Composure: ${composureScore}%) — https://kiton.arkoday.com`,
         },
         svgEl
       );
@@ -464,12 +471,24 @@ export function AvatarScreen({
               />
             )}
 
+            {supporterPerks?.hasGirlfriend && (
+              <div className="avatar-sharon-polaroid" aria-label="Clive's girlfriend Sharon from Accounts">
+                <span className="sharon-heart">♥</span>
+                <span className="sharon-copy">
+                  <strong>TAKEN</strong>
+                  <span>SHARON (ACCOUNTS)</span>
+                </span>
+              </div>
+            )}
+
             {/* Stepped pixel plinth nameplate beneath Clive */}
             <div className="avatar-stage-plinth">
-              <span className="avatar-plinth-name">MR. CLIVE</span>
+              <span className="avatar-plinth-name">{displayTitle}</span>
               <span className="avatar-plinth-sub">
                 {pokeCount === 0
-                  ? 'ACTING HEAD OF PE'
+                  ? supporterPerks?.hasGirlfriend
+                    ? '♥ TAKEN (SHARON)'
+                    : 'ACTING HEAD OF PE'
                   : composureScore > 62
                     ? 'UNFAZED'
                     : composureScore > 22

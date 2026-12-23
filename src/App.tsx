@@ -3,6 +3,7 @@ import { AboutScreen } from './components/AboutScreen';
 import { AvatarScreen } from './components/AvatarScreen';
 import { BackgroundDoodles } from './components/BackgroundDoodles';
 import { CliveInterruptModal } from './components/CliveInterruptModal';
+import { CliveTipModal } from './components/CliveTipModal';
 import { CloudSyncModal } from './components/CloudSyncModal';
 import { CompletionView } from './components/CompletionView';
 import { GrabCutscene } from './components/GrabCutscene';
@@ -53,6 +54,7 @@ import {
   DEFAULT_AVATAR,
   DEFAULT_OWNED_AVATAR,
   DEFAULT_PREFERENCES,
+  DEFAULT_SUPPORTER_PERKS,
   EMPTY_HISTORY,
   getOrCreateSessionSeed,
   getTodayDateKey,
@@ -61,6 +63,7 @@ import {
   loadHistory,
   loadOwnedAvatarItems,
   loadPreferences,
+  loadSupporterPerks,
   loadTodayState,
   recordCompletedWorkout,
   resetAllAppData,
@@ -70,14 +73,17 @@ import {
   saveOwnedAvatarItems,
   savePreferences,
   saveSessionSeed,
+  saveSupporterPerks,
   saveTodayState,
 } from './lib/storage';
+import { redeemSupporterCode } from './lib/tipJar';
 import type {
   AppSettings,
   AvatarConfig,
   Equipment,
   OwnedAvatarItems,
   PlannedExercise,
+  SupporterPerks,
   WorkoutHistory,
   WorkoutMode,
   WorkoutPreferences,
@@ -136,6 +142,9 @@ export function App() {
   );
   const [ownedItems, setOwnedItems] = useState<OwnedAvatarItems>(() =>
     loadOwnedAvatarItems()
+  );
+  const [supporterPerks, setSupporterPerks] = useState<SupporterPerks>(() =>
+    loadSupporterPerks()
   );
 
   const [initial] = useState(() => {
@@ -212,6 +221,8 @@ export function App() {
   const [showAvatar, setShowAvatar] = useState<boolean>(false);
   const [showSettings, setShowSettings] = useState<boolean>(false);
   const [showSync, setShowSync] = useState<boolean>(false);
+  const [showTipJar, setShowTipJar] = useState<boolean>(false);
+  const [tipUnlockNotice, setTipUnlockNotice] = useState<string | null>(null);
   const [showWizard, setShowWizard] = useState<boolean>(false);
   const [wizardMode, setWizardMode] = useState<WorkoutMode>('failure');
   const [wizardFromMenu, setWizardFromMenu] = useState<boolean>(true);
@@ -303,6 +314,45 @@ export function App() {
     setAppSettings(next);
   }, []);
 
+  const handleUpdateSupporterPerks = useCallback(
+    (next: SupporterPerks, bonusPoints = 0) => {
+      saveSupporterPerks(next);
+      setSupporterPerks(next);
+      if (bonusPoints > 0) {
+        setHistory((prev) => {
+          const updated: WorkoutHistory = {
+            ...prev,
+            totalPoints: prev.totalPoints + bonusPoints,
+          };
+          saveHistory(updated);
+          return updated;
+        });
+      }
+    },
+    []
+  );
+
+  // Auto-unlock supporter perks when returning from Stripe redirect (?unlock=CLIVE-...)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const unlockCode = params.get('unlock');
+    if (!unlockCode) return;
+
+    const current = loadSupporterPerks();
+    const res = redeemSupporterCode(unlockCode, current);
+    params.delete('unlock');
+    const cleanQuery = params.toString();
+    const cleanUrl = `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}${window.location.hash}`;
+    window.history.replaceState({}, '', cleanUrl);
+
+    if (res.ok) {
+      handleUpdateSupporterPerks(res.nextPerks, res.bonusPoints);
+      setTipUnlockNotice(res.message);
+      setShowTipJar(true);
+    }
+  }, [handleUpdateSupporterPerks]);
+
   const maybeShowQuip = (trigger: QuipTrigger) => {
     if (!appSettings.cliveQuips) return;
     const line = pickQuip(trigger);
@@ -376,6 +426,7 @@ export function App() {
     setPendingSeshTarget(null);
     setPendingInterrupt(null);
     setAppSettings({ ...DEFAULT_APP_SETTINGS });
+    setSupporterPerks({ ...DEFAULT_SUPPORTER_PERKS });
     setShowWizard(false);
     setShowAvatar(false);
     setShowAbout(false);
@@ -696,6 +747,7 @@ export function App() {
         currentConfig={avatarConfig}
         ownedItems={ownedItems}
         totalPoints={history.totalPoints}
+        supporterPerks={supporterPerks}
         onBack={() => {
           setShowAvatar(false);
           setShowMenu(true);
@@ -776,16 +828,31 @@ export function App() {
 
   if (showAbout) {
     return (
-      <AboutScreen
-        avatarConfig={avatarConfig}
-        onBack={() => {
-          setShowAbout(false);
-          setShowMenu(true);
-        }}
-        onStartSetup={() => {
-          launchNewSesh('wizard-failure');
-        }}
-      />
+      <>
+        <AboutScreen
+          avatarConfig={avatarConfig}
+          onBack={() => {
+            setShowAbout(false);
+            setShowMenu(true);
+          }}
+          onStartSetup={() => {
+            launchNewSesh('wizard-failure');
+          }}
+          onOpenTipJar={() => setShowTipJar(true)}
+        />
+        {showTipJar && (
+          <CliveTipModal
+            avatarConfig={avatarConfig}
+            supporterPerks={supporterPerks}
+            initialNotice={tipUnlockNotice}
+            onUpdatePerks={handleUpdateSupporterPerks}
+            onClose={() => {
+              setShowTipJar(false);
+              setTipUnlockNotice(null);
+            }}
+          />
+        )}
+      </>
     );
   }
 
@@ -811,6 +878,7 @@ export function App() {
           lastPreferences={preferences}
           soundOn={soundOn}
           showCliveQuip={appSettings.cliveQuips}
+          supporterPerks={supporterPerks}
           onToggleSound={handleToggleSound}
           onStartSetup={() => {
             launchNewSesh('wizard-from-menu');
@@ -835,6 +903,7 @@ export function App() {
             setShowMenu(false);
             setShowSettings(true);
           }}
+          onOpenTipJar={() => setShowTipJar(true)}
         />
         {showSync && (
           <CloudSyncModal
@@ -842,6 +911,18 @@ export function App() {
             onApplyMerged={applyMergedSnapshot}
             onResetAll={handleResetAllData}
             onClose={() => setShowSync(false)}
+          />
+        )}
+        {showTipJar && (
+          <CliveTipModal
+            avatarConfig={avatarConfig}
+            supporterPerks={supporterPerks}
+            initialNotice={tipUnlockNotice}
+            onUpdatePerks={handleUpdateSupporterPerks}
+            onClose={() => {
+              setShowTipJar(false);
+              setTipUnlockNotice(null);
+            }}
           />
         )}
       </>
@@ -881,26 +962,41 @@ export function App() {
 
   if (doneForToday) {
     return (
-      <CompletionView
-        earnedPoints={lastEarnedPoints}
-        totalPoints={history.totalPoints}
-        completedCount={lastCompletedStats.completed}
-        plannedCount={lastCompletedStats.planned}
-        mode={preferences.mode ?? 'standard'}
-        avatarConfig={avatarConfig}
-        ownedItems={ownedItems}
-        canUndo={completionSnapshot !== null}
-        onUndo={handleUndoCompletion}
-        onOpenAvatar={() => {
-          setShowMenu(false);
-          setShowAvatar(true);
-        }}
-        onBackToMenu={() => {
-          haptic(10);
-          setShowMenu(true);
-        }}
-        onStartFresh={() => launchNewSesh('wizard-fresh')}
-      />
+      <>
+        <CompletionView
+          earnedPoints={lastEarnedPoints}
+          totalPoints={history.totalPoints}
+          completedCount={lastCompletedStats.completed}
+          plannedCount={lastCompletedStats.planned}
+          mode={preferences.mode ?? 'standard'}
+          avatarConfig={avatarConfig}
+          ownedItems={ownedItems}
+          canUndo={completionSnapshot !== null}
+          onUndo={handleUndoCompletion}
+          onOpenAvatar={() => {
+            setShowMenu(false);
+            setShowAvatar(true);
+          }}
+          onOpenTipJar={() => setShowTipJar(true)}
+          onBackToMenu={() => {
+            haptic(10);
+            setShowMenu(true);
+          }}
+          onStartFresh={() => launchNewSesh('wizard-fresh')}
+        />
+        {showTipJar && (
+          <CliveTipModal
+            avatarConfig={avatarConfig}
+            supporterPerks={supporterPerks}
+            initialNotice={tipUnlockNotice}
+            onUpdatePerks={handleUpdateSupporterPerks}
+            onClose={() => {
+              setShowTipJar(false);
+              setTipUnlockNotice(null);
+            }}
+          />
+        )}
+      </>
     );
   }
 
