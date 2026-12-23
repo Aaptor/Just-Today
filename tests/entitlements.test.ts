@@ -203,19 +203,19 @@ describe('Future-proof Entitlements registry & Supporter Perks', () => {
       const tooLow = purchasePerkWithPoints(
         'girlfriend',
         EMPTY_SUPPORTER_PERKS,
-        8000
+        2400
       );
       expect(tooLow.ok).toBe(false);
       expect(tooLow.pointsSpent).toBe(0);
 
-      // Succeeds at 12,000 pts for Sharon
+      // Succeeds at 3,000 pts for Sharon
       const bought = purchasePerkWithPoints(
         'girlfriend',
         EMPTY_SUPPORTER_PERKS,
-        15000
+        3500
       );
       expect(bought.ok).toBe(true);
-      expect(bought.pointsSpent).toBe(12000);
+      expect(bought.pointsSpent).toBe(3000);
       expect(hasEntitlement(bought.nextPerks, 'girlfriend-sharon')).toBe(true);
 
       // Persist & reset everything -> point-bought Sharon survives!

@@ -196,7 +196,9 @@ export function CliveTipModal({
                 <span className="tip-tier-price-col">
                   <span className="tip-tier-price">{tier.amountLabel}</span>
                   <span className="tip-tier-pts">
-                    {(tier.pointPrice / 1000).toFixed(0)}K PTS
+                    {tier.pointPrice >= 1000
+                      ? `${Number((tier.pointPrice / 1000).toFixed(1))}K PTS`
+                      : `${tier.pointPrice} PTS`}
                   </span>
                 </span>
                 <span className="tip-tier-copy">
