@@ -358,12 +358,12 @@ button:focus-visible {
 }
 
 .wizard-tiles {
-  width: min(92%, 780px);
+  width: min(86%, 720px);
   height: 100%;
   margin: 0 auto;
-  padding: max(18px, env(safe-area-inset-top)) 0 max(18px, env(safe-area-inset-bottom));
+  padding: max(22px, env(safe-area-inset-top)) 0 max(22px, env(safe-area-inset-bottom));
   display: grid;
-  gap: 10px;
+  gap: 12px;
   background: transparent;
 }
 
@@ -385,9 +385,9 @@ button:focus-visible {
 
 .wizard-stack-6 {
   flex: 1;
-  width: min(92%, 780px);
+  width: min(86%, 720px);
   margin: 0 auto;
-  padding: max(16px, env(safe-area-inset-top)) 0 14px;
+  padding: max(18px, env(safe-area-inset-top)) 0 16px;
   grid-template-rows: repeat(6, 1fr);
 }
 
@@ -396,79 +396,82 @@ button:focus-visible {
   width: 100%;
   height: 100%;
   min-height: 52px;
-  padding: 10px 24px;
+  padding: 10px clamp(28px, 6cqi, 56px);
   container-type: size;
   background: var(--tile-bg, var(--surface));
   color: var(--text);
-  clip-path: polygon(
-    var(--cut) 0,
-    100% 0,
-    100% calc(100% - var(--cut)),
-    calc(100% - var(--cut)) 100%,
-    0 100%,
-    0 var(--cut)
-  );
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  /* Sharp slanted parallelogram blade */
+  clip-path: polygon(28px 0%, 100% 0%, calc(100% - 28px) 100%, 0% 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transform: translateX(var(--stagger-x, 0px));
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   overflow: hidden;
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.14s ease, background 0.18s ease, opacity 0.14s ease;
 }
 
-/* Sharp electric left edge blade */
+/* Slanted electric edge running parallel to the left angle */
 .wizard-tile::before {
   content: '';
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
-  width: 6px;
+  width: 38px;
   background: var(--tile-accent, var(--accent));
-  transition: width 0.14s ease;
+  clip-path: polygon(28px 0%, 38px 0%, 10px 100%, 0% 100%);
+  transition: width 0.16s ease, filter 0.14s ease;
 }
 
-/* Subtle angular bottom-right corner slash */
+/* Sharp electric tip slash on bottom-right angle */
 .wizard-tile::after {
   content: '';
   position: absolute;
   right: 0;
+  top: 0;
   bottom: 0;
-  width: 24px;
-  height: 24px;
-  background: linear-gradient(
-    135deg,
-    transparent 50%,
-    var(--tile-accent, var(--accent)) 50%
-  );
-  opacity: 0.72;
+  width: 34px;
+  background: var(--tile-accent, var(--accent));
+  clip-path: polygon(30px 0%, 34px 0%, 6px 100%, 2px 100%);
+  opacity: 0.45;
   pointer-events: none;
+  transition: opacity 0.16s ease;
 }
 
 .wizard-tile:hover {
-  transform: translateX(4px);
-  filter: brightness(1.12);
+  transform: translateX(calc(var(--stagger-x, 0px) + 12px)) scale(1.015);
+  filter: brightness(1.16);
 }
 
-.wizard-tile:hover::before {
-  width: 10px;
+.wizard-tile:hover::after {
+  opacity: 0.9;
 }
 
 .wizard-tile:active {
-  transform: translateX(2px) scale(0.99);
+  transform: translateX(calc(var(--stagger-x, 0px) + 18px)) scale(0.99);
+}
+
+/* Kinetic slash-out when picked */
+.wizard-tile.is-slash-picked {
+  transform: translateX(calc(var(--stagger-x, 0px) + 70px)) scale(1.04) !important;
+  filter: brightness(1.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wizard-tile.is-slash-dismissed {
+  transform: translateX(calc(var(--stagger-x, 0px) - 48px)) !important;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .wizard-tile.is-equip-neutral {
-  --tile-accent: rgba(255, 255, 255, 0.22);
+  --tile-accent: rgba(255, 255, 255, 0.24);
   background: rgba(18, 21, 30, 0.72);
   color: var(--text-muted);
-}
-
-.wizard-tile.is-equip-neutral::before {
-  width: 3px;
 }
 
 .wizard-tile.is-equip-neutral::after {
@@ -481,21 +484,22 @@ button:focus-visible {
 }
 
 .wizard-tile.is-equip-selected {
-  box-shadow: inset 0 0 24px var(--tile-glow);
+  box-shadow: inset 0 0 28px var(--tile-glow);
 }
 
 .wizard-tile-label {
-  font-size: clamp(1.125rem, min(33cqh, 7.6cqi), 3rem);
+  font-size: clamp(1.125rem, min(33cqh, 7.2cqi), 3rem);
   font-weight: 700;
+  font-style: italic;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   line-height: 1.1;
 }
 
 .wizard-tile-check {
   position: absolute;
   top: 50%;
-  right: clamp(18px, 4.5cqi, 42px);
+  right: clamp(26px, 6cqi, 52px);
   transform: translateY(-50%);
   color: var(--tile-accent, var(--accent));
   font-size: clamp(1.1rem, 26cqh, 1.75rem);
@@ -734,14 +738,7 @@ button:focus-visible {
   align-items: stretch;
   background: var(--tile-bg, var(--surface));
   color: var(--text);
-  clip-path: polygon(
-    var(--cut) 0,
-    100% 0,
-    100% calc(100% - var(--cut)),
-    calc(100% - var(--cut)) 100%,
-    0 100%,
-    0 var(--cut)
-  );
+  clip-path: polygon(18px 0%, 100% 0%, calc(100% - 18px) 100%, 0% 100%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   cursor: pointer;
   overflow: hidden;
@@ -756,33 +753,30 @@ button:focus-visible {
   left: 0;
   top: 0;
   bottom: 0;
-  width: 6px;
+  width: 26px;
   background: var(--tile-accent, var(--accent));
-  transition: width 0.14s ease;
+  clip-path: polygon(18px 0%, 26px 0%, 8px 100%, 0% 100%);
 }
 
 .exercise-band::after {
   content: '';
   position: absolute;
   right: 0;
+  top: 0;
   bottom: 0;
   width: 22px;
-  height: 22px;
-  background: linear-gradient(
-    135deg,
-    transparent 50%,
-    var(--tile-accent, var(--accent)) 50%
-  );
-  opacity: 0.72;
+  background: var(--tile-accent, var(--accent));
+  clip-path: polygon(18px 0%, 22px 0%, 4px 100%, 0% 100%);
+  opacity: 0.4;
   pointer-events: none;
 }
 
 .exercise-band:hover {
-  filter: brightness(1.1);
+  filter: brightness(1.12);
 }
 
-.exercise-band:hover::before {
-  width: 10px;
+.exercise-band:hover::after {
+  opacity: 0.85;
 }
 
 .exercise-band.tile-exit {
@@ -796,7 +790,7 @@ button:focus-visible {
 .exercise-band-inner {
   width: 100%;
   height: 100%;
-  padding: 0 clamp(14px, 3.2cqi, 28px) 0 clamp(18px, 3.8cqi, 32px);
+  padding: 0 clamp(22px, 4.2cqi, 36px) 0 clamp(24px, 4.6cqi, 40px);
   display: flex;
   align-items: center;
   gap: clamp(8px, 2cqi, 16px);
@@ -1190,18 +1184,18 @@ button:focus-visible {
 
 /* ================= KINETIC TILE ENTRANCE ================= */
 .tile-enter {
-  animation: tileSlashIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--tile-index, 0) * 42ms);
+  animation: tileSlashIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--tile-index, 0) * 45ms);
 }
 
 @keyframes tileSlashIn {
   from {
     opacity: 0;
-    transform: translateX(-20px) skewX(-3deg);
+    transform: translateX(calc(var(--stagger-x, 0px) - 56px));
   }
   to {
     opacity: 1;
-    transform: translateX(0) skewX(0);
+    transform: translateX(var(--stagger-x, 0px));
   }
 }
 

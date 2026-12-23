@@ -1,4 +1,4 @@
-import { type CSSProperties, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import {
   playBack,
   playEquipToggle,
@@ -70,10 +70,20 @@ const EQUIPMENT_OPTIONS: {
   { value: 'full-gym', label: 'Full Gym', tone: 'tone-rose' },
 ];
 
+const SLASH_DELAY_MS = 140;
+
 function lightTap() {
   if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
     navigator.vibrate(10);
   }
+}
+
+/** Computes a balanced diagonal cascade offset centered around 0 */
+function getStaggerOffset(index: number, total: number): string {
+  const center = (total - 1) / 2;
+  const normalized = index - center;
+  const px = Math.round(normalized * 12);
+  return `${px}px`;
 }
 
 export function SetupWizard({
@@ -86,31 +96,56 @@ export function SetupWizard({
 }: SetupWizardProps) {
   const [step, setStep] = useState<number>(0);
   const [draft, setDraft] = useState<WorkoutPreferences>(initialPreferences);
+  const [slashingKey, setSlashingKey] = useState<string | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const advanceWithSlash = (key: string, nextAction: () => void) => {
+    if (slashingKey !== null) return;
+    setSlashingKey(key);
+    timerRef.current = window.setTimeout(() => {
+      setSlashingKey(null);
+      nextAction();
+    }, SLASH_DELAY_MS);
+  };
 
   const handleSelectDifficulty = (difficulty: Difficulty) => {
     lightTap();
     playStepSelect(0);
-    setDraft((prev) => ({ ...prev, difficulty }));
-    setStep(1);
+    advanceWithSlash(`diff-${difficulty}`, () => {
+      setDraft((prev) => ({ ...prev, difficulty }));
+      setStep(1);
+    });
   };
 
   const handleSelectDuration = (duration: DurationMinutes) => {
     lightTap();
     playStepSelect(1);
-    setDraft((prev) => ({ ...prev, duration }));
-    setStep(2);
+    advanceWithSlash(`dur-${duration}`, () => {
+      setDraft((prev) => ({ ...prev, duration }));
+      setStep(2);
+    });
   };
 
   const handleSelectLocation = (location: LocationPreset) => {
     lightTap();
     playStepSelect(2);
     const rememberedEquipment = loadEquipmentForLocation(location);
-    setDraft((prev) => ({
-      ...prev,
-      location,
-      equipment: rememberedEquipment,
-    }));
-    setStep(3);
+    advanceWithSlash(`loc-${location}`, () => {
+      setDraft((prev) => ({
+        ...prev,
+        location,
+        equipment: rememberedEquipment,
+      }));
+      setStep(3);
+    });
   };
 
   const handleToggleEquipment = (eq: Equipment) => {
@@ -141,12 +176,18 @@ export function SetupWizard({
 
   const showBack = step > 0 || canCancel;
   const handleBack = () => {
+    if (slashingKey !== null) return;
     playBack();
     if (step > 0) {
       setStep((s) => s - 1);
     } else if (canCancel) {
       onCancel();
     }
+  };
+
+  const getSlashClass = (key: string) => {
+    if (slashingKey === null) return '';
+    return slashingKey === key ? 'is-slash-picked' : 'is-slash-dismissed';
   };
 
   return (
@@ -204,55 +245,79 @@ export function SetupWizard({
 
       {step === 0 && (
         <div key="step-0" className="wizard-tiles wizard-stack-3">
-          {DIFFICULTY_OPTIONS.map((opt, idx) => (
-            <button
-              key={opt.value}
-              type="button"
-              style={{ '--tile-index': idx } as CSSProperties}
-              className={`wizard-tile tile-enter ${opt.tone} ${
-                draft.difficulty === opt.value ? 'is-selected' : ''
-              }`}
-              onClick={() => handleSelectDifficulty(opt.value)}
-            >
-              <span className="wizard-tile-label">{opt.label}</span>
-            </button>
-          ))}
+          {DIFFICULTY_OPTIONS.map((opt, idx) => {
+            const key = `diff-${opt.value}`;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                style={
+                  {
+                    '--tile-index': idx,
+                    '--stagger-x': getStaggerOffset(idx, DIFFICULTY_OPTIONS.length),
+                  } as CSSProperties
+                }
+                className={`wizard-tile tile-enter ${opt.tone} ${
+                  draft.difficulty === opt.value ? 'is-selected' : ''
+                } ${getSlashClass(key)}`}
+                onClick={() => handleSelectDifficulty(opt.value)}
+              >
+                <span className="wizard-tile-label">{opt.label}</span>
+              </button>
+            );
+          })}
         </div>
       )}
 
       {step === 1 && (
         <div key="step-1" className="wizard-tiles wizard-stack-4">
-          {DURATION_OPTIONS.map((opt, idx) => (
-            <button
-              key={opt.value}
-              type="button"
-              style={{ '--tile-index': idx } as CSSProperties}
-              className={`wizard-tile tile-enter ${opt.tone} ${
-                draft.duration === opt.value ? 'is-selected' : ''
-              }`}
-              onClick={() => handleSelectDuration(opt.value)}
-            >
-              <span className="wizard-tile-label">{opt.label}</span>
-            </button>
-          ))}
+          {DURATION_OPTIONS.map((opt, idx) => {
+            const key = `dur-${opt.value}`;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                style={
+                  {
+                    '--tile-index': idx,
+                    '--stagger-x': getStaggerOffset(idx, DURATION_OPTIONS.length),
+                  } as CSSProperties
+                }
+                className={`wizard-tile tile-enter ${opt.tone} ${
+                  draft.duration === opt.value ? 'is-selected' : ''
+                } ${getSlashClass(key)}`}
+                onClick={() => handleSelectDuration(opt.value)}
+              >
+                <span className="wizard-tile-label">{opt.label}</span>
+              </button>
+            );
+          })}
         </div>
       )}
 
       {step === 2 && (
         <div key="step-2" className="wizard-tiles wizard-stack-4">
-          {LOCATION_OPTIONS.map((opt, idx) => (
-            <button
-              key={opt.value}
-              type="button"
-              style={{ '--tile-index': idx } as CSSProperties}
-              className={`wizard-tile tile-enter ${opt.tone} ${
-                draft.location === opt.value ? 'is-selected' : ''
-              }`}
-              onClick={() => handleSelectLocation(opt.value)}
-            >
-              <span className="wizard-tile-label">{opt.label}</span>
-            </button>
-          ))}
+          {LOCATION_OPTIONS.map((opt, idx) => {
+            const key = `loc-${opt.value}`;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                style={
+                  {
+                    '--tile-index': idx,
+                    '--stagger-x': getStaggerOffset(idx, LOCATION_OPTIONS.length),
+                  } as CSSProperties
+                }
+                className={`wizard-tile tile-enter ${opt.tone} ${
+                  draft.location === opt.value ? 'is-selected' : ''
+                } ${getSlashClass(key)}`}
+                onClick={() => handleSelectLocation(opt.value)}
+              >
+                <span className="wizard-tile-label">{opt.label}</span>
+              </button>
+            );
+          })}
         </div>
       )}
 
@@ -265,7 +330,15 @@ export function SetupWizard({
                 <button
                   key={eq.value}
                   type="button"
-                  style={{ '--tile-index': idx } as CSSProperties}
+                  style={
+                    {
+                      '--tile-index': idx,
+                      '--stagger-x': getStaggerOffset(
+                        idx,
+                        EQUIPMENT_OPTIONS.length
+                      ),
+                    } as CSSProperties
+                  }
                   className={`wizard-tile tile-enter ${
                     active ? `${eq.tone} is-equip-selected` : 'is-equip-neutral'
                   }`}
