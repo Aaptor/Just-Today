@@ -110,14 +110,63 @@ export function playLaunch(): void {
   playTone(659.25, 0.18, { type: 'sine', gain: 0.07, delay: 0.11, endFreq: 1046.5 });
 }
 
-/** Arcade race-start countdown beep (3, 2, 1) and high-energy GO firing chime (0) */
+function makeDistortionCurve(amount: number): Float32Array<ArrayBuffer> {
+  const samples = 256;
+  const curve = new Float32Array(new ArrayBuffer(samples * 4));
+  for (let i = 0; i < samples; i++) {
+    const x = (i * 2) / samples - 1;
+    curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+  }
+  return curve;
+}
+
+function playNoiseCrack(duration: number, gain: number): void {
+  const ctx = getContext();
+  if (!ctx) return;
+
+  const bufferSize = Math.floor(ctx.sampleRate * duration);
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(2400, ctx.currentTime);
+  filter.frequency.exponentialRampToValueAtTime(320, ctx.currentTime + duration);
+  filter.Q.setValueAtTime(1.1, ctx.currentTime);
+
+  const shaper = ctx.createWaveShaper();
+  shaper.curve = makeDistortionCurve(65);
+
+  const amp = ctx.createGain();
+  amp.gain.setValueAtTime(gain, ctx.currentTime);
+  amp.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+
+  noise.connect(filter);
+  filter.connect(shaper);
+  shaper.connect(amp);
+  amp.connect(ctx.destination);
+
+  noise.start(ctx.currentTime);
+  noise.stop(ctx.currentTime + duration + 0.02);
+}
+
+/** Arcade race-start countdown beep (3, 2, 1) and harsh cyber-railgun firing shot (0) */
 export function playCountdownBeep(count: 3 | 2 | 1 | 0): void {
   if (count === 0) {
-    // Crisp firing recoil thump + high-energy GO! launch chord
-    playTone(150, 0.16, { type: 'sine', gain: 0.16, endFreq: 42 });
-    playTone(880, 0.28, { type: 'triangle', gain: 0.11, endFreq: 987.77 });
-    playTone(1318.51, 0.3, { type: 'sine', gain: 0.075, delay: 0.025 });
-    playTone(440, 0.22, { type: 'square', gain: 0.035 });
+    // 1. Harsh metallic noise crack transient
+    playNoiseCrack(0.18, 0.28);
+    // 2. Aggressive pitch-dropping sawtooth recoil punch
+    playTone(260, 0.22, { type: 'sawtooth', gain: 0.16, endFreq: 36 });
+    playTone(130, 0.24, { type: 'square', gain: 0.12, endFreq: 28 });
+    // 3. Biting detuned cyber-blast chord on top
+    playTone(880, 0.22, { type: 'sawtooth', gain: 0.085, endFreq: 520 });
+    playTone(896, 0.22, { type: 'square', gain: 0.075, endFreq: 532 });
     return;
   }
   // 3 -> 2 -> 1 crisp escalating digital countdown beeps
