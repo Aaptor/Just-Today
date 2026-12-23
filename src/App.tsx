@@ -16,6 +16,7 @@ import {
   LOCATION_PRESETS,
   swapExerciseInWorkout,
 } from './lib/generator';
+import { pickQuip, type QuipTrigger } from './lib/quips';
 import {
   isSoundEnabled,
   playBack,
@@ -139,6 +140,9 @@ export function App() {
     () => initial.workout.find((w) => !w.completed)?.instanceId ?? ''
   );
   const [exitingId, setExitingId] = useState<string | null>(null);
+  const [boardQuip, setBoardQuip] = useState<{ id: number; text: string } | null>(
+    null
+  );
   const [undoStack, setUndoStack] = useState<PlannedExercise[][]>([]);
   const [completionSnapshot, setCompletionSnapshot] =
     useState<CompletionSnapshot | null>(null);
@@ -172,11 +176,27 @@ export function App() {
   };
 
   const exitTimerRef = useRef<number | null>(null);
+  const quipTimerRef = useRef<number | null>(null);
+
+  const maybeShowQuip = (trigger: QuipTrigger) => {
+    const line = pickQuip(trigger);
+    if (!line) return;
+    if (quipTimerRef.current !== null) {
+      window.clearTimeout(quipTimerRef.current);
+    }
+    setBoardQuip({ id: Date.now(), text: line });
+    quipTimerRef.current = window.setTimeout(() => {
+      setBoardQuip(null);
+    }, 3200);
+  };
 
   useEffect(() => {
     return () => {
       if (exitTimerRef.current !== null) {
         window.clearTimeout(exitTimerRef.current);
+      }
+      if (quipTimerRef.current !== null) {
+        window.clearTimeout(quipTimerRef.current);
       }
     };
   }, []);
@@ -266,6 +286,7 @@ export function App() {
   const handleShuffle = () => {
     haptic(12);
     playSwap();
+    maybeShowQuip('swap');
     const nextSeed = createSessionSeed();
     saveSessionSeed(nextSeed);
     setSessionSeed(nextSeed);
@@ -303,12 +324,14 @@ export function App() {
       }
       setUndoStack((prev) => [...prev, snapshotBefore]);
       setWorkout(nextWorkout);
+      maybeShowQuip('clear');
     }, EXIT_DURATION_MS);
   };
 
   const handleSwap = (originalIndex: number) => {
     haptic(10);
     playSwap();
+    maybeShowQuip('swap');
     setWorkout((prev) => {
       const next = swapExerciseInWorkout(
         prev,
@@ -337,12 +360,14 @@ export function App() {
       setWorkout(
         snapshotBefore.filter((item) => item.instanceId !== instanceId)
       );
+      maybeShowQuip('remove');
     }, EXIT_DURATION_MS);
   };
 
   const handleUndo = () => {
     haptic(10);
     playUndo();
+    maybeShowQuip('undo');
     setUndoStack((prev) => {
       if (prev.length === 0) return prev;
       const previousWorkout = prev[prev.length - 1];
@@ -682,6 +707,20 @@ export function App() {
           </div>
         </div>
       </header>
+
+      {boardQuip && (
+        <div
+          key={boardQuip.id}
+          className="board-quip-toast"
+          role="status"
+          aria-live="polite"
+        >
+          <span className="board-quip-avatar" aria-hidden="true">
+            <MascotAvatar config={avatarConfig} mood="angry" />
+          </span>
+          <span className="board-quip-text">{boardQuip.text}</span>
+        </div>
+      )}
 
       {remainingEntries.length === 0 ? (
         <div className="empty-full">

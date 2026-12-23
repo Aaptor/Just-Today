@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { pickQuip } from '../lib/quips';
 import { countAffordableNewItems } from '../lib/shop';
 import type { AvatarConfig, OwnedAvatarItems } from '../types';
 import { BackgroundDoodles } from './BackgroundDoodles';
@@ -16,13 +17,6 @@ interface CompletionViewProps {
   onStartFresh: () => void;
 }
 
-const WELL_DONE_LINES = [
-  'YOU SHOWED UP AND HANDLED IT.',
-  'TODAY IS IN THE BAG. RESPECT.',
-  'CLEAN RUN. NOTHING LEFT TO PROVE TODAY.',
-  'THAT’S HOW MOMENTUM IS BUILT.',
-];
-
 export function CompletionView({
   earnedPoints,
   totalPoints,
@@ -35,7 +29,7 @@ export function CompletionView({
   onStartFresh,
 }: CompletionViewProps) {
   const subtitleLine = useMemo(
-    () => WELL_DONE_LINES[Math.floor(Math.random() * WELL_DONE_LINES.length)],
+    () => pickQuip('victory', true) ?? 'TODAY IS IN THE BAG. RESPECT.',
     []
   );
   const previousTotal = Math.max(0, totalPoints - earnedPoints);

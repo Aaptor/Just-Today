@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { formatDurationShort, LOCATION_PRESETS } from '../lib/generator';
+import { pickQuip } from '../lib/quips';
 import { countAffordableNewItems } from '../lib/shop';
 import { playStepSelect } from '../lib/sound';
 import type {
@@ -76,6 +77,8 @@ export function StartScreen({
     }
     return SPLASH_TEXTS[Math.floor(Math.random() * SPLASH_TEXTS.length)];
   }, [affordableCount]);
+
+  const menuQuip = useMemo(() => pickQuip('menu'), []);
 
   const handleStart = () => {
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
@@ -187,6 +190,11 @@ export function StartScreen({
             </button>
 
             <div className="start-hero-meta">
+              {menuQuip && (
+                <div className="mascot-speech-bubble" role="note">
+                  {menuQuip}
+                </div>
+              )}
               <p className="start-tagline">ONE PLAN. TODAY ONLY.</p>
               {doneForToday && (
                 <div className="start-status-badge">// TODAY CLEARED</div>
