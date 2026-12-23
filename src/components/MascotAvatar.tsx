@@ -7,10 +7,14 @@ export const AVATAR_COLOR_HEX: Record<
 > = {
   volt: { hex: '#C8FF2E', label: 'Original Grime', secondary: '#22E5FF' },
   magenta: { hex: '#FF2E63', label: 'Hot Pink', secondary: '#FFB800' },
+  bubblegum: { hex: '#FF77E9', label: 'Bubblegum', secondary: '#22E5FF' },
+  slime: { hex: '#4ADE80', label: 'Bog Slime', secondary: '#FFB800' },
   solar: { hex: '#FFB800', label: 'Hi-Vis Yellow', secondary: '#FF2E63' },
   violet: { hex: '#C084FC', label: 'Soft Pastel', secondary: '#22E5FF' },
+  ice: { hex: '#E2E8F0', label: 'Chalk Dust', secondary: '#FF2E63' },
   cyan: { hex: '#22E5FF', label: 'Mint Fresh', secondary: '#C8FF2E' },
   orange: { hex: '#FF6B2B', label: 'Hazard Orange', secondary: '#C8FF2E' },
+  crimson: { hex: '#EF4444', label: 'Tomato Red', secondary: '#FFB800' },
 };
 
 interface MascotAvatarProps {
@@ -520,6 +524,138 @@ export function MascotAvatar({
         </>
       )}
 
+      {config.headgear === 'propeller' && (
+        <>
+          {/* Multi-panel kid's propeller beanie */}
+          <polygon
+            points="24,25 32,12 64,12 72,25"
+            fill="#22E5FF"
+            stroke="#0B0D12"
+            strokeWidth="2.2"
+            strokeLinejoin="miter"
+          />
+          <polygon points="36,12 60,12 56,25 40,25" fill="#FF2E63" />
+          <polygon points="24,22 72,22 75,27 21,27" fill="#FFB800" stroke="#0B0D12" strokeWidth="1.8" />
+          {/* Propeller post + angled spinning blades */}
+          <rect x="46.5" y="6" width="3" height="7" fill="#E2E8F0" stroke="#0B0D12" strokeWidth="1.2" />
+          <polygon points="32,5 48,7.5 34,10" fill="#FFB800" stroke="#0B0D12" strokeWidth="1.4" />
+          <polygon points="64,5 48,7.5 62,10" fill="#C8FF2E" stroke="#0B0D12" strokeWidth="1.4" />
+          <circle cx="48" cy="7.5" r="2.2" fill="#FF2E63" stroke="#0B0D12" strokeWidth="1.2" />
+        </>
+      )}
+
+      {config.headgear === 'banana' && (
+        <>
+          {/* Splayed cartoon banana peel slapped on Clive's skull */}
+          <polygon
+            points="44,8 52,8 54,14 42,14"
+            fill="#78350F"
+            stroke="#0B0D12"
+            strokeWidth="1.8"
+          />
+          <polygon
+            points="43,13 53,13 76,24 68,31 50,21 28,31 20,24"
+            fill="#FACC15"
+            stroke="#0B0D12"
+            strokeWidth="2.2"
+            strokeLinejoin="miter"
+          />
+          <polygon
+            points="45,14 51,14 58,31 48,34 39,30"
+            fill="#FEF08A"
+            stroke="#0B0D12"
+            strokeWidth="2"
+            strokeLinejoin="miter"
+          />
+          <path d="M26 24L33 21M70 24L63 21" stroke="#A16207" strokeWidth="1.6" />
+        </>
+      )}
+
+      {config.headgear === 'bucket' && (
+        <>
+          {/* Upside-down galvanized janitor mop bucket */}
+          <polygon
+            points="22,28 28,5 68,5 74,28"
+            fill="#94A3B8"
+            stroke="#0B0D12"
+            strokeWidth="2.4"
+            strokeLinejoin="miter"
+          />
+          <polygon points="31,7 37,7 34,26 28,26" fill="#CBD5E1" opacity="0.7" />
+          <polygon points="19,25 77,25 76,30 20,30" fill="#64748B" stroke="#0B0D12" strokeWidth="2" />
+          {/* Wire handle dangling crookedly */}
+          <path
+            d="M23 26L15 36L24 44"
+            stroke="#CBD5E1"
+            strokeWidth="2.2"
+            strokeLinejoin="miter"
+          />
+          {/* Water drips */}
+          <polygon points="69,32 72,38 66,38" fill="#38BDF8" />
+          <polygon points="28,32 30,36 26,36" fill="#38BDF8" />
+        </>
+      )}
+
+      {config.headgear === 'pigeon' && (
+        <>
+          {/* Twigs nest */}
+          <path
+            d="M28 21L68 21M32 19L64 23M34 23L62 18"
+            stroke="#92400E"
+            strokeWidth="2.6"
+            strokeLinecap="square"
+          />
+          {/* Plump geometric grey city pigeon sitting proudly on Clive's head */}
+          <polygon
+            points="34,19 42,9 58,11 66,19 60,22 36,22"
+            fill="#94A3B8"
+            stroke="#0B0D12"
+            strokeWidth="2"
+            strokeLinejoin="miter"
+          />
+          {/* Iridescent green neck stripe */}
+          <polygon points="37,11 45,11 46,16 36,16" fill="#22C55E" opacity="0.75" />
+          {/* Pigeon head + angry orange eye + beak */}
+          <polygon
+            points="34,4 44,4 46,12 34,12"
+            fill="#64748B"
+            stroke="#0B0D12"
+            strokeWidth="1.8"
+          />
+          <polygon points="34,7 28,9 34,11" fill="#FFB800" stroke="#0B0D12" strokeWidth="1.4" />
+          <rect x="37" y="6.5" width="2.5" height="2.5" fill="#F97316" />
+          {/* Wing detail */}
+          <polygon points="46,14 60,15 58,20 45,19" fill="#475569" />
+        </>
+      )}
+
+      {config.headgear === 'crown-cardboard' && (
+        <>
+          {/* Wonky fast-food paper crown */}
+          <g transform="rotate(6 48 16)">
+            <polygon
+              points="28,23 26,8 38,15 48,5 58,15 70,8 68,23"
+              fill="#F59E0B"
+              stroke="#0B0D12"
+              strokeWidth="2.2"
+              strokeLinejoin="miter"
+            />
+            <polygon points="30,20 66,20 66,23 30,23" fill="#B45309" />
+            {/* Piece of tape holding the front together */}
+            <rect
+              x="44"
+              y="12"
+              width="9"
+              height="5"
+              fill="#E2E8F0"
+              opacity="0.78"
+              stroke="#0B0D12"
+              strokeWidth="1.2"
+            />
+          </g>
+        </>
+      )}
+
       {/* ===== FACE ANNOYANCES ===== */}
       {config.eyewear === 'googly' && (
         <>
@@ -675,6 +811,113 @@ export function MascotAvatar({
             strokeLinecap="square"
             strokeLinejoin="miter"
           />
+        </>
+      )}
+
+      {config.eyewear === 'monocle' && (
+        <>
+          {/* Pompous gold monocle with jagged crack over right eye + dangling chain */}
+          <circle
+            cx="58"
+            cy="48.5"
+            r="8.5"
+            fill="rgba(226, 232, 240, 0.16)"
+            stroke="#FFB800"
+            strokeWidth="2.6"
+          />
+          {/* Jagged glass crack */}
+          <path
+            d="M54 42L58 48L55 52L61 55"
+            stroke="#FFFFFF"
+            strokeWidth="1.5"
+            strokeLinecap="square"
+          />
+          {/* Gold monocle chain draping down cheek */}
+          <path
+            d="M66.5 50L72 60L70 73"
+            stroke="#FFB800"
+            strokeWidth="1.8"
+            strokeDasharray="3 2"
+          />
+        </>
+      )}
+
+      {config.eyewear === 'pacifier' && (
+        <>
+          {/* Pastel blue baby pacifier plugged over Clive's mouth */}
+          <polygon
+            points="37,56 59,56 62,62 59,68 37,68 34,62"
+            fill="#7DD3FC"
+            stroke="#0B0D12"
+            strokeWidth="2.2"
+            strokeLinejoin="miter"
+          />
+          <circle
+            cx="48"
+            cy="62"
+            r="4.2"
+            fill="#0284C7"
+            stroke="#0B0D12"
+            strokeWidth="1.8"
+          />
+          {/* Pull ring */}
+          <polygon
+            points="43,66 53,66 55,73 41,73"
+            fill="none"
+            stroke="#38BDF8"
+            strokeWidth="2.6"
+            strokeLinejoin="miter"
+          />
+        </>
+      )}
+
+      {config.eyewear === 'snorkel' && (
+        <>
+          {/* Crooked orange snorkel tube sticking up the right side */}
+          <polygon
+            points="73,18 81,18 81,64 62,64 62,58 73,58"
+            fill="#FF6B2B"
+            stroke="#0B0D12"
+            strokeWidth="2.2"
+            strokeLinejoin="miter"
+          />
+          <rect x="73" y="18" width="8" height="5" fill="#FACC15" stroke="#0B0D12" strokeWidth="1.6" />
+          {/* Oversized cyan diving goggles */}
+          <polygon
+            points="23,41 73,41 72,56 52,56 48,51 44,56 24,56"
+            fill="rgba(34, 229, 255, 0.34)"
+            stroke="#22E5FF"
+            strokeWidth="2.8"
+            strokeLinejoin="miter"
+          />
+          <path d="M29 45L38 45M56 45L65 45" stroke="#FFFFFF" strokeWidth="2" opacity="0.7" />
+        </>
+      )}
+
+      {config.eyewear === 'sticky-note' && (
+        <>
+          {/* Bright yellow square Post-It slapped crookedly over Clive's right eye */}
+          <g transform="rotate(8 58 48)">
+            <polygon
+              points="46,37 72,37 72,58 66,62 46,62"
+              fill="#FDE047"
+              stroke="#0B0D12"
+              strokeWidth="2"
+              strokeLinejoin="miter"
+            />
+            <polygon points="66,58 72,58 66,62" fill="#CA8A04" />
+            <text
+              x="58"
+              y="53"
+              textAnchor="middle"
+              fill="#111318"
+              fontSize="10"
+              fontWeight="900"
+              fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+            >
+              NO
+            </text>
+          </g>
         </>
       )}
 
@@ -885,6 +1128,96 @@ export function MascotAvatar({
             strokeLinecap="square"
             strokeLinejoin="miter"
           />
+        </>
+      )}
+      {config.outfit === 'floaties' && (
+        <>
+          {/* Puffy bright-orange inflatable arm floaties on both sides */}
+          <polygon
+            points="6,64 21,62 23,82 7,84"
+            fill="#FF6B2B"
+            stroke="#0B0D12"
+            strokeWidth="2.2"
+            strokeLinejoin="miter"
+          />
+          <path d="M8 73H22" stroke="#FACC15" strokeWidth="3" />
+          <polygon
+            points="75,62 90,64 89,84 73,82"
+            fill="#FF6B2B"
+            stroke="#0B0D12"
+            strokeWidth="2.2"
+            strokeLinejoin="miter"
+          />
+          <path d="M74 73H88" stroke="#FACC15" strokeWidth="3" />
+        </>
+      )}
+
+      {config.outfit === 'bowtie' && (
+        <>
+          {/* Comically oversized circus polka-dot bowtie */}
+          <polygon
+            points="16,71 45,80 16,92"
+            fill="#FF2E63"
+            stroke="#0B0D12"
+            strokeWidth="2.2"
+            strokeLinejoin="miter"
+          />
+          <polygon
+            points="80,71 51,80 80,92"
+            fill="#FF2E63"
+            stroke="#0B0D12"
+            strokeWidth="2.2"
+            strokeLinejoin="miter"
+          />
+          <circle cx="25" cy="79" r="2.2" fill="#FDE047" />
+          <circle cx="33" cy="84" r="2" fill="#22E5FF" />
+          <circle cx="71" cy="79" r="2.2" fill="#FDE047" />
+          <circle cx="63" cy="84" r="2" fill="#22E5FF" />
+          <polygon
+            points="43,75 53,75 55,81 53,87 43,87 41,81"
+            fill="#FFB800"
+            stroke="#0B0D12"
+            strokeWidth="2"
+          />
+        </>
+      )}
+
+      {config.outfit === 'cone-collar' && (
+        <>
+          {/* Flared translucent plastic veterinary "cone of shame" */}
+          <polygon
+            points="8,62 24,75 72,75 88,62 82,91 14,91"
+            fill="rgba(226, 232, 240, 0.24)"
+            stroke="#E2E8F0"
+            strokeWidth="2.4"
+            strokeLinejoin="miter"
+          />
+          <path
+            d="M24 75L20 90M72 75L76 90M48 75V91"
+            stroke="#94A3B8"
+            strokeWidth="1.6"
+            strokeDasharray="3 3"
+          />
+          <path d="M23 75H73" stroke="#22E5FF" strokeWidth="3" />
+        </>
+      )}
+
+      {config.outfit === 'tutu' && (
+        <>
+          {/* Flared jagged pastel-pink ballet tutu */}
+          <polygon
+            points="16,74 80,74 91,87 79,91 69,86 59,92 48,87 37,92 27,86 17,91 5,87"
+            fill="#F472B6"
+            stroke="#0B0D12"
+            strokeWidth="2.2"
+            strokeLinejoin="miter"
+          />
+          <polygon
+            points="22,74 74,74 82,84 68,85 58,82 48,86 38,82 28,85 14,84"
+            fill="#FBCFE8"
+            opacity="0.7"
+          />
+          <rect x="22" y="72" width="52" height="4.5" fill="#EC4899" stroke="#0B0D12" strokeWidth="1.4" />
         </>
       )}
     </svg>

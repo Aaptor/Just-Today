@@ -323,31 +323,48 @@ export function recordCompletedWorkout(
 const VALID_COLORS = new Set<string>([
   'volt',
   'magenta',
+  'bubblegum',
+  'slime',
   'solar',
   'violet',
+  'ice',
   'cyan',
   'orange',
+  'crimson',
 ]);
 const VALID_HEADGEAR = new Set<string>([
   'none',
   'cone',
+  'propeller',
   'dunce',
+  'banana',
   'sock',
+  'bucket',
+  'pigeon',
   'anvil',
+  'crown-cardboard',
   'clown',
 ]);
 const VALID_EYEWEAR = new Set<string>([
   'none',
+  'monocle',
   'googly',
+  'pacifier',
   'tape',
+  'snorkel',
   'clown-nose',
+  'sticky-note',
   'blindfold',
 ]);
 const VALID_OUTFITS = new Set<string>([
   'none',
+  'floaties',
   'bib',
+  'bowtie',
   'shackle',
+  'cone-collar',
   'sign',
+  'tutu',
   'trash',
 ]);
 

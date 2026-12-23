@@ -55,32 +55,49 @@ const VALID_EQUIPMENT = new Set<Equipment>([
 ]);
 const VALID_COLORS = new Set<AvatarColor>([
   'volt',
-  'cyan',
   'magenta',
+  'bubblegum',
+  'slime',
   'solar',
   'violet',
+  'ice',
+  'cyan',
   'orange',
+  'crimson',
 ]);
 const VALID_HEADGEAR = new Set<AvatarHeadgear>([
   'none',
   'cone',
+  'propeller',
   'dunce',
+  'banana',
   'sock',
+  'bucket',
+  'pigeon',
   'anvil',
+  'crown-cardboard',
   'clown',
 ]);
 const VALID_EYEWEAR = new Set<AvatarEyewear>([
   'none',
+  'monocle',
   'googly',
+  'pacifier',
   'tape',
+  'snorkel',
   'clown-nose',
+  'sticky-note',
   'blindfold',
 ]);
 const VALID_OUTFITS = new Set<AvatarOutfit>([
   'none',
+  'floaties',
   'bib',
+  'bowtie',
   'shackle',
+  'cone-collar',
   'sign',
+  'tutu',
   'trash',
 ]);
 

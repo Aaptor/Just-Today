@@ -125,26 +125,26 @@ describe('Clive spite shop pricing, affordability & annoyance score', () => {
 
   describe('countAffordableNewItems', () => {
     it('matches exact affordability thresholds at 0, 250, 1000, and 2500 pts for default starter ownership', () => {
-      // Paid hindrances by price:
+      // Paid items across all 4 expanded catalogs (35 total paid items):
       // <= 0: 0
       // <= 150: magenta(150) -> 1
-      // <= 250: magenta(150), solar(250), cone(200), googly(250) -> 4
-      // <= 1000: all 18 except anvil(1100), blindfold(1200), trash(1500), clown(2000) -> 14
-      // <= 2500: all 18 unowned paid items -> 18
+      // <= 250: magenta(150), bubblegum(180), slime(220), solar(250), cone(200), monocle(180), googly(250), floaties(220) -> 8
+      // <= 1000: all 35 except anvil(1100), crown-cardboard(1600), clown(2000), blindfold(1200), tutu(1250), trash(1500) -> 29
+      // <= 2500: all 35 unowned paid items -> 35
       expect(countAffordableNewItems(0, DEFAULT_OWNED_AVATAR)).toBe(0);
       expect(countAffordableNewItems(149, DEFAULT_OWNED_AVATAR)).toBe(0);
       expect(countAffordableNewItems(150, DEFAULT_OWNED_AVATAR)).toBe(1);
-      expect(countAffordableNewItems(250, DEFAULT_OWNED_AVATAR)).toBe(4);
-      expect(countAffordableNewItems(1000, DEFAULT_OWNED_AVATAR)).toBe(14);
-      expect(countAffordableNewItems(2500, DEFAULT_OWNED_AVATAR)).toBe(18);
+      expect(countAffordableNewItems(250, DEFAULT_OWNED_AVATAR)).toBe(8);
+      expect(countAffordableNewItems(1000, DEFAULT_OWNED_AVATAR)).toBe(29);
+      expect(countAffordableNewItems(2500, DEFAULT_OWNED_AVATAR)).toBe(35);
     });
 
     it('excludes already-owned hindrances from affordable count', () => {
       const partiallyOwned: OwnedAvatarItems = {
-        colors: ['volt', 'magenta', 'solar'],
+        colors: ['volt', 'magenta', 'bubblegum', 'slime', 'solar'],
         headgear: ['none', 'cone'],
-        eyewear: ['none'],
-        outfits: ['none'],
+        eyewear: ['none', 'monocle'],
+        outfits: ['none', 'floaties'],
       };
       // At 250 pts: only googly(250) remains unowned & affordable
       expect(countAffordableNewItems(250, partiallyOwned)).toBe(1);

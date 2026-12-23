@@ -103,31 +103,48 @@ export interface WorkoutHistory {
 export type AvatarColor =
   | 'volt'
   | 'magenta'
+  | 'bubblegum'
+  | 'slime'
   | 'solar'
   | 'violet'
+  | 'ice'
   | 'cyan'
-  | 'orange';
+  | 'orange'
+  | 'crimson';
 
 export type AvatarHeadgear =
   | 'none'
   | 'cone'
+  | 'propeller'
   | 'dunce'
+  | 'banana'
   | 'sock'
+  | 'bucket'
+  | 'pigeon'
   | 'anvil'
+  | 'crown-cardboard'
   | 'clown';
 
 export type AvatarEyewear =
   | 'none'
+  | 'monocle'
   | 'googly'
+  | 'pacifier'
   | 'tape'
+  | 'snorkel'
   | 'clown-nose'
+  | 'sticky-note'
   | 'blindfold';
 
 export type AvatarOutfit =
   | 'none'
+  | 'floaties'
   | 'bib'
+  | 'bowtie'
   | 'shackle'
+  | 'cone-collar'
   | 'sign'
+  | 'tutu'
   | 'trash';
 
 export interface AvatarConfig {

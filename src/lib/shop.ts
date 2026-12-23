@@ -31,6 +31,20 @@ export const COLOR_SHOP: ShopItem<AvatarColor>[] = [
     reaction: 'Hot pink? On a silhouette of this calibre? Deeply unserious.',
   },
   {
+    value: 'bubblegum',
+    label: 'Bubblegum',
+    price: 180,
+    annoyance: 16,
+    reaction: 'Bubblegum pink? I resemble an unclaimed seaside arcade prize.',
+  },
+  {
+    value: 'slime',
+    label: 'Bog Slime',
+    price: 220,
+    annoyance: 15,
+    reaction: 'Swamp green? Dreadfully unflattering for a man of my complexion.',
+  },
+  {
     value: 'solar',
     label: 'Hi-Vis Yellow',
     price: 250,
@@ -45,6 +59,13 @@ export const COLOR_SHOP: ShopItem<AvatarColor>[] = [
     reaction: 'Soft lavender? Please. I cultivate gravitas, not a bath bomb.',
   },
   {
+    value: 'ice',
+    label: 'Chalk Dust',
+    price: 320,
+    annoyance: 14,
+    reaction: 'Chalk white? Honestly, I look like an overused gym whiteboard.',
+  },
+  {
     value: 'cyan',
     label: 'Mint Fresh',
     price: 350,
@@ -57,6 +78,13 @@ export const COLOR_SHOP: ShopItem<AvatarColor>[] = [
     price: 400,
     annoyance: 20,
     reaction: 'Hazard orange? Beneath my dignity. Though I still wear it better than most.',
+  },
+  {
+    value: 'crimson',
+    label: 'Tomato Red',
+    price: 450,
+    annoyance: 20,
+    reaction: 'Tomato red? People will wrongly assume I am actually exerting myself.',
   },
 ];
 
@@ -76,11 +104,25 @@ export const HEADGEAR_SHOP: ShopItem<AvatarHeadgear>[] = [
     reaction: 'A traffic cone? I am a sporting visionary, not a municipal roundabout.',
   },
   {
+    value: 'propeller',
+    label: 'Propeller Cap',
+    price: 300,
+    annoyance: 22,
+    reaction: 'A propeller beanie? I hold a 2014 5K medal, not a primary-school bus pass.',
+  },
+  {
     value: 'dunce',
     label: 'Dunce Cap',
     price: 400,
     annoyance: 24,
     reaction: 'A dunce cap? Rich, considering I’m the only credentialled athlete in the room.',
+  },
+  {
+    value: 'banana',
+    label: 'Banana Peel',
+    price: 500,
+    annoyance: 25,
+    reaction: 'A discarded banana peel? Truly bottom-of-the-barrel slapstick.',
   },
   {
     value: 'sock',
@@ -90,11 +132,32 @@ export const HEADGEAR_SHOP: ShopItem<AvatarHeadgear>[] = [
     reaction: 'Is that… damp? Honestly, the sheer collapse of decorum here is staggering.',
   },
   {
+    value: 'bucket',
+    label: 'Mop Bucket',
+    price: 750,
+    annoyance: 29,
+    reaction: 'A janitor’s bucket? It’s echoing in here and smells faintly of leisure-centre bleach.',
+  },
+  {
+    value: 'pigeon',
+    label: 'City Pigeon',
+    price: 1000,
+    annoyance: 30,
+    reaction: 'There is an actual urban pigeon nesting on my skull. Do something.',
+  },
+  {
     value: 'anvil',
     label: '100kg Brick',
     price: 1100,
     annoyance: 32,
     reaction: 'A hundred kilos on my cranium? Childish. Thankfully my neck posture is elite.',
+  },
+  {
+    value: 'crown-cardboard',
+    label: 'Paper Crown',
+    price: 1600,
+    annoyance: 27,
+    reaction: 'A fast-food paper crown? Insulting. Though admittedly it frames my brows nicely.',
   },
   {
     value: 'clown',
@@ -114,11 +177,25 @@ export const EYEWEAR_SHOP: ShopItem<AvatarEyewear>[] = [
     reaction: 'Good. My gaze is wasted behind novelty nonsense.',
   },
   {
+    value: 'monocle',
+    label: 'Cracked Monocle',
+    price: 180,
+    annoyance: 14,
+    reaction: 'A cracked monocle? I respect the breeding, though the fracture is rather unhelpful.',
+  },
+  {
     value: 'googly',
     label: 'Googly Eyes',
     price: 250,
     annoyance: 20,
     reaction: 'Googly eyes? You are defacing one of the most distinguished stares in fitness.',
+  },
+  {
+    value: 'pacifier',
+    label: 'Pacifier',
+    price: 350,
+    annoyance: 24,
+    reaction: 'A baby’s dummy? Utterly infantile. Remove it at once.',
   },
   {
     value: 'tape',
@@ -128,11 +205,25 @@ export const EYEWEAR_SHOP: ShopItem<AvatarEyewear>[] = [
     reaction: 'Mmmph! Mmmph! (Silencing the only expert here! Utterly disgraceful!)',
   },
   {
+    value: 'snorkel',
+    label: 'Snorkel Mask',
+    price: 600,
+    annoyance: 25,
+    reaction: 'A snorkel? We are indoors. Honestly, it’s fogging up my glare.',
+  },
+  {
     value: 'clown-nose',
     label: 'Squeaky Nose',
     price: 700,
     annoyance: 28,
     reaction: 'It squeaked. I heard it squeak. Kindly remove this immediately.',
+  },
+  {
+    value: 'sticky-note',
+    label: 'Post-It Note',
+    price: 950,
+    annoyance: 29,
+    reaction: 'You’ve slapped a sticky note directly over my good eye. Unprofessional.',
   },
   {
     value: 'blindfold',
@@ -152,11 +243,25 @@ export const OUTFIT_SHOP: ShopItem<AvatarOutfit>[] = [
     reaction: 'Finally. Restraint and taste — two qualities I champion daily.',
   },
   {
+    value: 'floaties',
+    label: 'Arm Floaties',
+    price: 220,
+    annoyance: 18,
+    reaction: 'Inflatable armbands? For the record, I earned my 25-metre badge in 1998.',
+  },
+  {
     value: 'bib',
     label: 'Baby Bib',
     price: 300,
     annoyance: 20,
     reaction: 'A baby bib? Truly pathetic humour. I’m almost embarrassed for you.',
+  },
+  {
+    value: 'bowtie',
+    label: 'Giant Bowtie',
+    price: 420,
+    annoyance: 22,
+    reaction: 'An oversized circus bowtie? It’s brushing my jawline. Dreadful.',
   },
   {
     value: 'shackle',
@@ -166,11 +271,25 @@ export const OUTFIT_SHOP: ShopItem<AvatarOutfit>[] = [
     reaction: 'A ball and chain? A rather crude attempt to handicap superior genetics.',
   },
   {
+    value: 'cone-collar',
+    label: 'Vet Cone',
+    price: 700,
+    annoyance: 27,
+    reaction: 'A veterinary cone of shame?! I am not a recovering spaniel!',
+  },
+  {
     value: 'sign',
     label: 'WRONG Sign',
     price: 900,
     annoyance: 28,
     reaction: 'Factually inaccurate. I have never once been wrong since at least 2012.',
+  },
+  {
+    value: 'tutu',
+    label: 'Pink Tutu',
+    price: 1250,
+    annoyance: 31,
+    reaction: 'A pink tutu? My Swindon leisure-centre credibility will never recover.',
   },
   {
     value: 'trash',
