@@ -750,7 +750,7 @@ button:focus-visible {
 .about-card {
   position: relative;
   padding: 20px 22px 20px 26px;
-  background: var(--tile-bg, var(--surface));
+  background: rgba(18, 21, 30, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.09);
   clip-path: polygon(
     14px 0,
@@ -771,8 +771,13 @@ button:focus-visible {
   left: 0;
   top: 0;
   bottom: 0;
-  width: 5px;
-  background: var(--tile-accent, var(--accent));
+  width: 3px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.about-hero-card::before {
+  width: 4px;
+  background: var(--accent);
 }
 
 .about-kicker {
@@ -780,7 +785,7 @@ button:focus-visible {
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
-  color: var(--tile-accent, var(--accent));
+  color: var(--accent);
 }
 
 .about-title {
@@ -802,7 +807,7 @@ button:focus-visible {
   font-family: var(--font-mono);
   font-size: 0.875rem;
   font-weight: 800;
-  color: var(--tile-accent, var(--accent));
+  color: var(--text-muted);
   letter-spacing: 0.06em;
 }
 
