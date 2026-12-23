@@ -1541,12 +1541,75 @@ button:focus-visible {
   min-height: 0;
   width: min(94%, 680px);
   margin: 0 auto;
-  padding: 14px 0 10px;
+  padding: 12px 0 10px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   overflow: hidden;
+}
+
+.mission-progress {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 0 6px;
+}
+
+.mission-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.mission-progress-stat {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.mission-segments {
+  display: flex;
+  gap: 5px;
+  height: 13px;
+}
+
+.mission-seg {
+  flex: 1;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transform: skewX(-18deg);
+  transition: background-color 0.24s ease, border-color 0.24s ease,
+    box-shadow 0.24s ease;
+}
+
+.mission-seg.is-done {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 12px rgba(200, 255, 46, 0.5);
+}
+
+.mission-seg.is-current {
+  background: rgba(200, 255, 46, 0.26);
+  border-color: rgba(200, 255, 46, 0.65);
+  animation: segPulse 1.3s ease-in-out infinite;
+}
+
+@keyframes segPulse {
+  0%,
+  100% {
+    background: rgba(200, 255, 46, 0.2);
+  }
+  50% {
+    background: rgba(200, 255, 46, 0.48);
+  }
 }
 
 .deck-stage {

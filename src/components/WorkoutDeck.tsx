@@ -45,9 +45,42 @@ export function WorkoutDeck({
   const isExiting = exitingId === activeEntry.item.instanceId;
   const currentNum = String(completedCount + 1).padStart(2, '0');
   const totalNum = String(totalCount).padStart(2, '0');
+  const percent =
+    totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   return (
     <div className="deck-arena">
+      {/* CHUNKY SEGMENTED MISSION PROGRESS BAR */}
+      <div
+        className="mission-progress"
+        role="progressbar"
+        aria-valuenow={completedCount}
+        aria-valuemin={0}
+        aria-valuemax={totalCount}
+        aria-label="Workout progress"
+      >
+        <div className="mission-progress-head">
+          <span>// RUN PROGRESS</span>
+          <span className="mission-progress-stat">
+            {completedCount} / {totalCount} CLEARED · {percent}%
+          </span>
+        </div>
+        <div className="mission-segments">
+          {Array.from({ length: totalCount }).map((_, idx) => {
+            const isDone = idx < completedCount;
+            const isCurrent = idx === completedCount;
+            return (
+              <span
+                key={idx}
+                className={`mission-seg ${isDone ? 'is-done' : ''} ${
+                  isCurrent ? 'is-current' : ''
+                }`}
+              />
+            );
+          })}
+        </div>
+      </div>
+
       {/* CENTER STAGE: GIANT ACTIVE HERO CARD */}
       <div className="deck-stage">
         {/* Stacked card depth silhouettes behind active card when more moves remain */}

@@ -537,12 +537,6 @@ export function App() {
     remainingEntries[0];
 
   const completedCount = workout.filter((w) => w.completed).length;
-  const progressRatio =
-    doneForToday
-      ? 1
-      : workout.length > 0
-        ? completedCount / workout.length
-        : 0;
 
   const activeLocation = LOCATION_PRESETS[preferences.location];
   const eqSummary =
@@ -686,13 +680,6 @@ export function App() {
               )}
             </div>
           </div>
-        </div>
-
-        <div className="plan-progress-track" aria-hidden="true">
-          <div
-            className="plan-progress-fill"
-            style={{ transform: `scaleX(${progressRatio})` }}
-          />
         </div>
       </header>
 
