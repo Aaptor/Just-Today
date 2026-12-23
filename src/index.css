@@ -288,18 +288,22 @@ button:focus-visible {
 
 .mc-splash {
   position: absolute;
-  right: 4px;
-  bottom: -6px;
-  transform: rotate(-9deg);
+  right: 2px;
+  top: 22%;
+  z-index: 4;
+  transform: rotate(-10deg);
   transform-origin: center;
   font-family: var(--font-mono);
-  font-size: clamp(0.74rem, 2.6vw, 0.96rem);
+  font-size: clamp(0.76rem, 2.7vw, 1rem);
   font-weight: 800;
   letter-spacing: 0.04em;
   color: #ffb800;
   text-shadow:
+    -2px -2px 0 #0b0d12,
+    2px -2px 0 #0b0d12,
+    -2px 2px 0 #0b0d12,
     2px 2px 0 #0b0d12,
-    0 0 14px rgba(255, 184, 0, 0.55);
+    0 0 16px rgba(255, 184, 0, 0.6);
   white-space: nowrap;
   pointer-events: none;
   animation: mcSplashBounce 1.15s ease-in-out infinite;
@@ -308,10 +312,10 @@ button:focus-visible {
 @keyframes mcSplashBounce {
   0%,
   100% {
-    transform: rotate(-9deg) scale(0.95);
+    transform: rotate(-10deg) scale(0.95);
   }
   50% {
-    transform: rotate(-9deg) scale(1.09);
+    transform: rotate(-10deg) scale(1.09);
   }
 }
 
