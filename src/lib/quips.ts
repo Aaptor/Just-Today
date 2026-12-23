@@ -16,6 +16,8 @@ const QUIPS: Record<QuipTrigger, string[]> = {
     'No excuses, no notes from your mum. Whistle’s ready whenever you are, champ.',
     'Look alive. If you forget your kit today it’s straight into the lost-property plimsolls.',
     'Always good to give back to the lower-ability group. Hit Start when you’re ready.',
+    'Everything’s “wellness” and “mindfulness” these days. Back in my day we had cold mud and got on with it.',
+    'Country went soft the day they started handing out participation medals, mate. Press Start.',
   ],
   clear: [
     'Not bad, champ. Bit sloppy on the last two, mind — nothing I didn’t spot instantly.',
@@ -34,6 +36,7 @@ const QUIPS: Record<QuipTrigger, string[]> = {
     'Too tough? Bless. Suppose not everyone’s got semi-pro grit like yours truly.',
     'Taking the soft option. Classic bottom-set mentality, that.',
     'Fine, drop it. Just remember I’m standing here in shorts watching all of this.',
+    'Skipping drills now? Health and safety gone mad, honestly. Never had this in the nineties.',
   ],
   swap: [
     'Swapping drills already? Stop faffing about and get on with it, sunshine.',
@@ -41,6 +44,7 @@ const QUIPS: Record<QuipTrigger, string[]> = {
     'Looking for something lighter? Don’t worry, I can spot kit-forgetting energy a mile off.',
     'Keep shuffling, mate — I’m sure there’s a nice gentle stretch for you in there somewhere.',
     'Interesting choice. Not what a natural athlete like me would’ve picked, obviously, but carry on.',
+    'Everyone wants a personalised routine these days. Back in ’98 you did what you were told and thanked the council.',
   ],
   undo: [
     'Oi! Caught you tapping early. Nothing gets past the Head of PE.',
@@ -160,6 +164,7 @@ const INTERRUPT_LINES: string[] = [
   'Saw a wobble on the final rep — nothing gets past the Head of PE. +1 set. Put some proper graft into it.',
   'Nice try, lad, but we don’t stop just because it feels mildly uncomfortable. +1 extra set. No notes from your mum.',
   'If I’d let standards slip like that at county trials I’d never have made the reserves bench. +1 extra set — crack on.',
+  'No participation trophies in my sports hall, sunshine. +1 extra set — proper old-fashioned standards.',
 ];
 
 export function pickInterruptLine(): string {

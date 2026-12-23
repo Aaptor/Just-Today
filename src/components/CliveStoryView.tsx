@@ -82,7 +82,7 @@ const STORY_BEATS: StoryBeat[] = [
     mood: 'disappointed',
     cliveScale: 'mid',
     sfxStamp: 'VAUXHALL ASTRA',
-    text: 'He lives alone in a tidy ground-floor flat twelve minutes away and drives a silver 2009 Vauxhall Astra with two flat footballs in the boot. Divorced in 2016 after timing his ex-wife’s supermarket shop on a clip-on stopwatch and calling her “sluggish on the turn.”',
+    text: 'He lives alone in a tidy ground-floor flat twelve minutes away and drives a silver 2009 Vauxhall Astra while muttering at talk radio about “health and safety gone mad.” Divorced in 2016 after timing his ex-wife’s supermarket shop on a clip-on stopwatch and calling her “sluggish on the turn.”',
   },
   {
     id: 'beat-6',
@@ -103,7 +103,7 @@ const STORY_BEATS: StoryBeat[] = [
     speaker: 'MR. CLIVE',
     mood: 'smug',
     cliveScale: 'close',
-    text: '“Don’t tell me it’s cold out, sunshine — you’re just not moving fast enough. Look at me, shorts in three degrees. Pure mental steel.” (A 2000W fan heater runs secretly under his PE office desk on setting 3.)',
+    text: '“Don’t tell me it’s cold out, sunshine — everything’s gone soft since they banned proper cross-country in the rain. Look at me, shorts in three degrees.” (A 2000W fan heater runs secretly under his PE office desk on setting 3.)',
   },
   {
     id: 'beat-8',

@@ -93,7 +93,7 @@ const DESK_ARTIFACTS: DeskArtifact[] = [
     claim:
       '“Fuels an elite touchline mindset. Hydration and focus — that’s what separates pros.”',
     reality:
-      'Chipped mug reading “WORLD’S OKAYEST COACH” — receipt taped inside lid shows he bought it himself at Leigh Delamere services in 2011.',
+      'Chipped mug reading “WORLD’S OKAYEST COACH” — bought it himself at Leigh Delamere services in 2011. Loudly refuses oat milk in the staffroom (“proper builder’s tea or instant granules, end of”).',
     cliveReaction:
       'It was an ironic purchase! Four sugars is rapid-release glycogen, lad!',
   },
