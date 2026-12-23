@@ -147,84 +147,83 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
   }, []);
 
   useEffect(() => {
-    // Act I: Cold quiet double-take ("oh.")
+    // Opening cold double-take sound only — cutscene never auto-advances past beats
     const tNotice = window.setTimeout(() => {
       playDisappointedNotice();
     }, 10);
 
-    // Act II-A: Mascot glides slowly forward out of the gloom, squinting
-    const tApproach = window.setTimeout(() => {
-      setPhase('approach');
-    }, 760);
-
-    // Act II-B: Reluctantly picks you up into the interrogation spotlight
-    const tLift = window.setTimeout(() => {
-      setPhase('lift');
-      playReluctantLift();
-      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        navigator.vibrate(20);
-      }
-    }, 1360);
-
-    // Act III-A: Slow head-to-toe inspection + dry realization
-    const tJudge1 = window.setTimeout(() => {
-      setPhase('judge-1');
-      playDeadpanSigh();
-    }, 2020);
-
-    // Act III-B: Slow disappointed head-shake + weary exhale puff + brutal verdict
-    const tJudge2 = window.setTimeout(() => {
-      setPhase('judge-2');
-      playHeavyExhale();
-    }, 4080);
-
-    // Act IV: Heavy resigned silence before setting you down
-    const tSigh = window.setTimeout(() => {
-      setPhase('sigh');
-      playDeadpanSigh();
-    }, 6380);
-
-    // Act V: Gently puts you back on the floor and walks off
-    const tDrop = window.setTimeout(() => {
-      triggerDrop();
-    }, 7160);
-
-    timersRef.current = [
-      tNotice,
-      tApproach,
-      tLift,
-      tJudge1,
-      tJudge2,
-      tSigh,
-      tDrop,
-    ];
+    timersRef.current = [tNotice];
 
     return () => {
       clearTimers();
     };
-  }, [triggerDrop]);
+  }, []);
 
-  const handleTap = () => {
-    // Tapping during inspection jumps smoothly to the verdict, then gently drops you
+  const advanceCutscene = useCallback(() => {
+    if (dropStartedRef.current || doneRef.current) return;
+
+    if (phase === 'notice') {
+      // Smoothly animate Clive stepping in and lifting you up, then pause on Beat 1
+      clearTimers();
+      setPhase('approach');
+
+      const tLift = window.setTimeout(() => {
+        setPhase('lift');
+        playReluctantLift();
+        if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+          navigator.vibrate(20);
+        }
+      }, 420);
+
+      const tJudge1 = window.setTimeout(() => {
+        setPhase('judge-1');
+        playDeadpanSigh();
+      }, 940);
+
+      timersRef.current = [tLift, tJudge1];
+      return;
+    }
+
+    if (phase === 'approach' || phase === 'lift') {
+      // Rapid tap skips straight to Beat 1 and pauses there
+      clearTimers();
+      if (phase === 'approach') {
+        playReluctantLift();
+      }
+      setPhase('judge-1');
+      playDeadpanSigh();
+      return;
+    }
+
     if (phase === 'judge-1') {
       clearTimers();
       setPhase('judge-2');
       playHeavyExhale();
-      const tSigh = window.setTimeout(() => {
-        setPhase('sigh');
-        playDeadpanSigh();
-      }, 2300);
-      const tDrop = window.setTimeout(() => {
-        triggerDrop();
-      }, 3080);
-      timersRef.current = [tSigh, tDrop];
       return;
     }
 
-    if (phase === 'judge-2' || phase === 'sigh') {
+    if (phase === 'judge-2') {
+      clearTimers();
+      setPhase('sigh');
+      playDeadpanSigh();
+      return;
+    }
+
+    if (phase === 'sigh') {
       triggerDrop();
     }
-  };
+  }, [phase, triggerDrop]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        advanceCutscene();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [advanceCutscene]);
 
   const mascotMood =
     phase === 'judge-2' || phase === 'sigh' || phase === 'drop'
@@ -246,7 +245,7 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
           '--mascot-accent': palette.secondary,
         } as CSSProperties
       }
-      onClick={handleTap}
+      onClick={advanceCutscene}
       role="dialog"
       aria-modal="true"
       aria-label="Clive disappointed inspection cutscene"
@@ -379,11 +378,11 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
       {/* Subtle quiet bottom letterbox */}
       <div className="grab-letterbox is-bottom" aria-hidden="true">
         <span className="grab-cinema-hint">
-          {phase === 'judge-1'
-            ? 'TAP TO CONTINUE ▸'
-            : phase === 'judge-2' || phase === 'sigh'
-              ? 'TAP TO BE PUT DOWN ▸▸'
-              : 'PROVE CLIVE WRONG // JUST TODAY'}
+          {phase === 'sigh'
+            ? 'TAP TO BE PUT DOWN ▸▸'
+            : phase === 'drop'
+              ? 'PROVE CLIVE WRONG // JUST TODAY'
+              : 'TAP TO CONTINUE ▸'}
         </span>
       </div>
     </div>
