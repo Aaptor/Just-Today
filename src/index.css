@@ -542,12 +542,7 @@ button:focus-visible {
   min-height: 58px;
   padding: 12px 24px;
   clip-path: polygon(16px 0%, 100% 0%, calc(100% - 16px) 100%, 0% 100%);
-  background: linear-gradient(
-    120deg,
-    rgba(34, 229, 255, 0.14) 0%,
-    rgba(18, 21, 30, 0.92) 60%
-  );
-  border-left: 4px solid #22e5ff;
+  background: rgba(18, 21, 30, 0.92);
   color: var(--text);
   font-family: var(--font-mono);
   font-size: 0.875rem;
@@ -569,7 +564,8 @@ button:focus-visible {
 }
 
 .start-secondary-btn:hover {
-  color: #22e5ff;
+  background: rgba(30, 35, 48, 0.96);
+  color: var(--accent);
   transform: rotate(0.4deg) translateX(5px);
 }
 
@@ -593,8 +589,7 @@ button:focus-visible {
   width: 100%;
   padding: 13px 16px;
   clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
-  background: rgba(18, 21, 30, 0.84);
-  border-left: 4px solid #ffb800;
+  background: rgba(18, 21, 30, 0.9);
   color: var(--text-muted);
   font-family: var(--font-mono);
   font-size: 0.78rem;
@@ -611,6 +606,7 @@ button:focus-visible {
 
 .start-studio-btn:hover {
   transform: rotate(0deg) translateY(-2px);
+  background: rgba(30, 35, 48, 0.96);
   color: var(--text);
 }
 
@@ -653,8 +649,7 @@ button:focus-visible {
 .start-about-pill {
   padding: 12px 14px;
   clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
-  background: rgba(192, 132, 252, 0.1);
-  border-left: 4px solid #c084fc;
+  background: rgba(18, 21, 30, 0.9);
   color: var(--text);
   font-family: var(--font-mono);
   font-size: 0.76rem;
@@ -671,8 +666,8 @@ button:focus-visible {
 }
 
 .start-about-pill:hover {
-  background: rgba(192, 132, 252, 0.22);
-  color: #c084fc;
+  background: rgba(30, 35, 48, 0.96);
+  color: var(--accent);
   transform: rotate(0.4deg) translateY(-2px);
 }
 
