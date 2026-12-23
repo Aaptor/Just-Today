@@ -35,7 +35,7 @@ const MOOD_LABELS: Record<CliveShopMood, string> = {
 };
 
 const INITIAL_REACTION =
-  'I already project rarefied elegance. Kindly keep your hands off my silhouette.';
+  'Oi! Hands off the Head of PE. Do you want two laps of the astroturf?';
 
 export function AvatarScreen({
   currentConfig,

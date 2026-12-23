@@ -10,16 +10,16 @@ interface AboutScreenProps {
 }
 
 const CLIVE_CREDENTIALS = [
-  { label: '5K PB', value: '34:12 (HILLY COURSE)' },
-  { label: 'ROLE', value: 'UNOFFICIAL MONITOR' },
-  { label: 'CREDENTIALS', value: 'CLIP-ON STOPWATCH' },
+  { label: 'ROLE', value: 'HEAD OF PE (ACTING)' },
+  { label: 'PEAK', value: '1998 COUNTY TRIALS' },
+  { label: 'BLEEP TEST', value: 'LVL 11.2 (UNVERIFIED)' },
 ];
 
 const CLIVE_NOTES = [
-  'Completed the 2014 Swindon Charity 5K into a light headwind and has remained available for unsolicited form advice ever since.',
-  'Maintains three pairs of £180 running trainers in pristine condition for brisk walks to Pret.',
-  'Would comfortably be competing at regional level today were it not for a mild shin splint sustained in Year 10.',
-  'Insists he is “not being critical, just realistic” while standing slightly too close to the squat rack.',
+  'Nearly signed semi-pro in 1998 before a suspect hamstring in county trials and still brings it up every Tuesday.',
+  'Wears polyester PE shorts outdoors in November purely to inform everyone they are “just not moving fast enough.”',
+  'Has not demonstrated a single press-up since 2009 (“protecting the rotator cuff”) while lecturing everyone on explosiveness.',
+  'Keeps a crate of unclaimed lost-property plimsolls in the PE office for anyone who forgets their kit.',
 ];
 
 const TRAINING_RULES = [
@@ -100,10 +100,10 @@ export function AboutScreen({
             balanced, science-backed daily workout, and clear the board.
           </p>
           <p className="about-copy">
-            “Look, I’m Clive. No surname required — one name is plenty if you’ve
-            got presence. I’m not here to hold your hand; I’m here because
-            frankly, someone needs to keep standards up around here. Follow the
-            four rules below properly. Or don’t. I’ll be watching either way.”
+            “Alright, eyes up — Mr. Clive here. Acting Head of PE, natural
+            athlete, nearly went semi-pro in ’98. I’m not here to baby you; I’m
+            here because somebody has to keep standards up in this sports hall.
+            Follow the four rules below properly, or it’s laps of the astroturf.”
           </p>
 
           <div className="clive-dossier-stats" aria-label="Clive credentials">

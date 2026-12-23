@@ -8,55 +8,55 @@ export type QuipTrigger =
 
 const QUIPS: Record<QuipTrigger, string[]> = {
   menu: [
-    'Ah, splendid. Always rewarding to lend my calibre to a beginner’s routine.',
-    'People often ask how I maintain this aura. Discipline, mostly. You’ll get there one day.',
-    'Do take your time. I’m only squeezing this in before my recovery flat white at Pret.',
-    'Technically my 2014 5K was 34:11 on my watch — hilly course — so I know a thing or two.',
-    'Marvelous to see you trying again. Honestly, it’s rather sweet.',
-    'One does what one can for the less conditioned. Press Start whenever you feel brave.',
-    'I’d demonstrate myself, naturally, were I not preserving my knees after Year 10 cross-country.',
-    'Always happy to elevate the room simply by being in it.',
+    'Alright, kit on, stop chatting. You’re lucky to have genuine 1998 county-trial pedigree in your corner.',
+    'Not cold out, sunshine — you’re just not moving fast enough. Look at me, shorts in November.',
+    'Would’ve gone semi-pro if my hamstring hadn’t gone in ’98. Anyway, press Start before I get the bleep test out.',
+    'People in the staffroom ask how I stay this sharp. Natural athleticism, mate. Can’t teach it.',
+    'I’d demonstrate the whole session myself, obviously, but I’m resting the rotator cuff for five-a-side.',
+    'No excuses, no notes from your mum. Whistle’s ready whenever you are, champ.',
+    'Look alive. If you forget your kit today it’s straight into the lost-property plimsolls.',
+    'Always good to give back to the lower-ability group. Hit Start when you’re ready.',
   ],
   clear: [
-    'Oh, how charming. A solid five and a half out of ten, I’d say.',
-    'Not terrible at all. Obviously I’d have shown a touch more poise, but lovely try.',
-    'Sweet little effort. Bit hasty on the eccentric, which I naturally spotted at once.',
-    'Passable. Reminds me of my warm-up back in my Swindon leisure-centre era.',
-    'Good for you. Truly adorable watching people discover effort for the first time.',
-    'Right. Acceptable. Wouldn’t quite turn heads at my level, of course, but carry on.',
-    'Well done — though frankly, my silent presence did half the heavy lifting there.',
-    'A respectable amateur attempt. Do try to look slightly more composed on the next one.',
+    'Not bad, champ. Bit sloppy on the last two, mind — nothing I didn’t spot instantly.',
+    'Right, passable. Back in my county-trial days that was literally my warm-up, but crack on.',
+    'Decent effort, sunshine. Obviously my coaching presence did half the heavy lifting there.',
+    'Six out of ten. Would’ve been higher if you had my natural explosiveness, obviously.',
+    'Ticked off the clipboard. Keep moving or we’re doing laps of the astroturf in the drizzle.',
+    'Fair play, nearly looked athletic for a second. You’re welcome for the guidance.',
+    'Acceptable. Don’t start celebrating yet — I hit Level 11.2 on the bleep test without breaking sweat.',
+    'Better. See what happens when you actually listen to a trained professional?',
   ],
   remove: [
-    'Ah, stepping aside from the challenging one. Wise to know one’s limits, I suppose.',
-    'Personally I’ve never ducked a movement in my life, but we aren’t all built the same.',
-    'Noted. Not everyone possesses a 34-minute 5K mentality, and that’s perfectly fine.',
-    'Oh, too demanding? Bless. Feel free to curate a gentler afternoon for yourself.',
-    'How predictable. Still, I admire the breezy lack of ambition.',
-    'Crossing that off my mental clipboard. Some of us were simply forged differently.',
+    'Skipping that one? Right, note from your mum is it? Unbelievable.',
+    'Funny how nobody ever skips the easy bits. Never ducked a drill in my life, personally.',
+    'Crossed it off my clipboard. Don’t come crying to me when you fail the bleep test, mate.',
+    'Too tough? Bless. Suppose not everyone’s got semi-pro grit like yours truly.',
+    'Taking the soft option. Classic bottom-set mentality, that.',
+    'Fine, drop it. Just remember I’m standing here in shorts watching all of this.',
   ],
   swap: [
-    'Browsing for something less taxing? One understands, truly.',
-    'Switching already? I’d have simply mastered it on the first try, personally.',
-    'Oh, how delightfully fussy. Take all the time you need.',
-    'Do keep shuffling — I’m sure there’s a lovely light stretch in there somewhere.',
-    'Interesting strategy. Not what an elite mind would choose, naturally, but proceed.',
+    'Swapping drills already? Stop faffing about and get on with it, sunshine.',
+    'Picking and choosing now, are we? Back in ’98 you did what the gaffer wrote on the whiteboard.',
+    'Looking for something lighter? Don’t worry, I can spot kit-forgetting energy a mile off.',
+    'Keep shuffling, mate — I’m sure there’s a nice gentle stretch for you in there somewhere.',
+    'Interesting choice. Not what a natural athlete like me would’ve picked, obviously, but carry on.',
   ],
   undo: [
-    'Ah, slightly premature on that tap. Fortunately nothing gets past my eye.',
-    'I did wonder. Good to see my high standards are finally rubbing off on you.',
-    'Naturally I caught that immediately. Carry on, then.',
-    'A touch optimistic with that clear, weren’t we. Happens to amateurs.',
-    'Honesty is admirable, even when prompted by my silent disapproval.',
+    'Oi! Caught you tapping early. Nothing gets past the Head of PE.',
+    'Thought you’d sneak that past my whistle, did you? Back on the line, champ.',
+    'Classic shortcut merchant. Good job I’ve got eyes like a hawk.',
+    'Knew you hadn’t finished those reps. Honesty’s part of sportsmanship, mate.',
+    'Right, back to it. Do it properly or it’s twenty minutes of cross-country.',
   ],
   victory: [
-    'Oh, how lovely — you finished. Obviously you have my supervision to thank.',
-    'Charming little session. Not quite my 2014 charity 5K standard, mind, but genuinely sweet.',
-    'Well done. Frankly, my mere aura adds at least twenty percent to your output.',
-    'Pleasantly competent. Don’t let it go to your head — true greatness takes years of Pret walks.',
-    'Bravo, I suppose. Almost looked vaguely athletic near the end there.',
-    'A tidy beginner’s triumph. I’ll graciously accept partial credit for keeping your standards intact.',
-    'Splendid. You’re very welcome for the mentorship — most people would pay handsomely for this.',
+    'Whistle’s blown — full time. Obviously you’ve got my elite coaching standards to thank for that.',
+    'Not a bad shift, champ. Nowhere near my 1998 county-trial numbers, mind, but tidy enough.',
+    'See what happens when you listen to a man who hit Level 11.2 on the bleep test? Results.',
+    'Fair play, you actually finished. I’ll take eighty percent of the credit for keeping your head in it.',
+    'Decent effort for the lower set. Go grab a sip of lukewarm water, you’ve earned it.',
+    'Properly done. Honestly, half the schools in this borough would kill for my supervision.',
+    'Full marks for turning up, sunshine. Same again tomorrow — and bring proper trainers.',
   ],
 };
 
@@ -83,68 +83,68 @@ export interface GrabCutsceneScript {
   sting: string;
   /** Deadpan stamp on the lift frame */
   stamp: string;
-  /** Beat 1: Clive introduces himself with outrageous hubris */
+  /** Beat 1: Clive introduces himself with narcissistic PE-teacher hubris */
   setup: string;
-  /** Beat 2: maddeningly pompous, patronizing observation */
+  /** Beat 2: maddeningly patronizing PE-teacher observation */
   punchline: string;
-  /** Beat 3: dismissive aristocratic sigh as he sets you down */
+  /** Beat 3: dismissive whistle/sigh as he sets you down */
   dropOff: string;
 }
 
 const GRAB_SCRIPTS: GrabCutsceneScript[] = [
   {
-    sting: 'ah. one moment.',
-    stamp: 'VIP MENTORSHIP',
+    sting: 'oi. hold on.',
+    stamp: 'KIT INSPECTION',
     setup:
-      'Clive. Ran the 2014 Swindon 5K in 34:12 — hilly course, savage headwind — so you’re in rather rarefied company.',
+      'Mr. Clive. Acting Head of PE. Nearly signed semi-pro in ’98 before my hamstring went — so listen closely.',
     punchline:
-      'Do try to appreciate having someone of my calibre oversee your little routine today. Most people only dream of this level of poise.',
-    dropOff: '*sigh* ...right. off you potter, then.',
+      'Honestly, you’re lucky to have someone of my pedigree watching over you today. Tuck your shirt in and try not to embarrass the department.',
+    dropOff: '*whistle* ...right. off you jog, sunshine.',
   },
   {
-    sting: 'oh. good morning.',
-    stamp: 'ELITE EYE',
+    sting: 'oi. eyes up here.',
+    stamp: 'BLEEP TEST 11.2',
     setup:
-      'I’m Clive. No surname required — true gravitas rarely needs a second word.',
+      'Name’s Clive. Staffroom legend. Unverified Level 11.2 on the bleep test — no, you don’t need to check the binder.',
     punchline:
-      'Honestly, it’s rather sweet seeing everyday folk give fitness a go. Just try to keep the reps dignified while I’m watching.',
-    dropOff: '*sigh* ...carry on. do your modest best.',
+      'I’d smash this whole workout myself in half the time, obviously, but I’m protecting my knees for Thursday five-a-side.',
+    dropOff: '*sigh* ...go on then. show me what you’ve got, champ.',
   },
   {
-    sting: 'hold still, please.',
-    stamp: 'CALIBRE CHECK',
+    sting: 'hang on a second.',
+    stamp: 'COUNTY TRIALS ’98',
     setup:
-      'Clive here. Would demonstrate the whole session myself, naturally, were I not protecting a historic Year 10 shin splint.',
+      'Clive here. Shorts in November, whistle on the lanyard, standards through the roof.',
     punchline:
-      'Instead I’ll generously lend you my stopwatch and my impeccably high standards. Try not to look too out of breath.',
-    dropOff: '*sigh* ...splendid. proceed.',
+      'Don’t tell me you’re tired before we’ve even started — you’re just not moving fast enough. Give me proper reps or it’s laps of the astroturf.',
+    dropOff: '*sigh* ...line up. on my whistle.',
   },
   {
-    sting: 'ah. it’s you.',
-    stamp: 'HIGH STANDARDS',
+    sting: 'wait right there.',
+    stamp: 'PE DEPARTMENT',
     setup:
-      'Morning. Clive — unofficial authority on form, tempo, and brisk walks to Pret in £180 trainers.',
+      'Morning, champ. Mr. Clive. Twenty years of inspiring greatness from the touchline with a clipboard and a mug of instant coffee.',
     punchline:
-      'Don’t fret about matching my athletic aura, obviously. Even a charming little amateur effort is better than nothing.',
-    dropOff: '*sigh* ...right. off you go, then.',
+      'No notes from home, no faffing about, and if you slack off you’re doing the next session in lost-property plimsolls.',
+    dropOff: '*sigh* ...alright. get moving, mate.',
   },
   {
-    sting: 'excuse me.',
-    stamp: 'AUDIENCE GRANTED',
+    sting: 'excuse me, mate.',
+    stamp: 'NATURAL ATHLETE',
     setup:
-      'Name’s Clive. People often ask how I stay so composed around mediocre form. Breeding, mostly.',
+      'Clive. People always say I’ve still got the physique of a semi-pro centre-half. Pure genetics, honestly.',
     punchline:
-      'Anyway, I’ve carved out ten precious minutes to elevate your workout with my presence. You’re welcome in advance.',
-    dropOff: '*sigh* ...down you go. try to look tidy.',
+      'Obviously I don’t expect you to reach my level today — just try to keep the reps tidy while I time you.',
+    dropOff: '*sigh* ...down you go. chop-chop.',
   },
   {
-    sting: 'one tiny second.',
-    stamp: 'SUPERVISION',
+    sting: 'one second, sunshine.',
+    stamp: 'CLIPBOARD CHECK',
     setup:
-      'Clive. Former unofficial monitor at Swindon Leisure Centre — frankly they were intimidated by my clipboard.',
+      'Mr. Clive — unofficial authority on form, grit, and cross-country in sideways rain.',
     punchline:
-      'Just a polite reminder that I can spot a half-rep from forty yards, even through a phone screen. Standards matter.',
-    dropOff: '*sigh* ...alright. let’s see this little attempt.',
+      'Just so we’re clear, I can spot a half-rep from the far end of the sports hall. Do it properly or we start again.',
+    dropOff: '*whistle* ...right. let’s see it then.',
   },
 ];
 
@@ -153,13 +153,13 @@ export function pickGrabScript(): GrabCutsceneScript {
 }
 
 const INTERRUPT_LINES: string[] = [
-  'Hold everything. That final rep looked suspiciously hasty. Adding +1 extra set so you can finish with a shred of poise.',
-  'Not so fast. My clip-on stopwatch says you wrapped up eleven seconds too early. One more set, if you please.',
-  'I couldn’t in good conscience sign off on that depth. Adding +1 set. You’ll thank me for the standards later.',
-  'You tapped complete awfully enthusiastically. Suspicious. Let’s add +1 extra set just to be thorough.',
-  'Ah, noticed a slight wobble near the end there. Naturally nothing escapes me. +1 set — do try to look composed.',
-  'Charming effort, truly, though a bit light for someone under my supervision. Adding +1 set. Carry on.',
-  'Back in 2014 we didn’t stop just because it felt mildly warm. +1 extra set on the board.',
+  'Blowing the whistle on that one, champ. Last two reps were half-hearted — adding +1 extra set. Don’t argue with the referee.',
+  'Hold on, sunshine. My stopwatch says you rushed that by twelve seconds. +1 extra set, or it’s two laps of the astroturf.',
+  'Not having that depth in my sports hall. Adding +1 set. You’ll thank me when you’re half as fit as I was in ’98.',
+  'Tapped complete a bit quick there, didn’t we, mate? Suspicious. +1 extra set on the clipboard.',
+  'Saw a wobble on the final rep — nothing gets past the Head of PE. +1 set. Put some proper graft into it.',
+  'Nice try, lad, but we don’t stop just because it feels mildly uncomfortable. +1 extra set. No notes from your mum.',
+  'If I’d let standards slip like that at county trials I’d never have made the reserves bench. +1 extra set — crack on.',
 ];
 
 export function pickInterruptLine(): string {
