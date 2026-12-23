@@ -15,9 +15,9 @@
   --red-crimson: #dc2638;
   --red-scarlet: #f23f4e;
   --red-rose: #df6d76;
-  --font-display: 'Pixelify Sans', ui-monospace, SFMono-Regular, monospace;
-  --font-pixel: 'Silkscreen', 'Pixelify Sans', ui-monospace, monospace;
-  --font-mono: 'Pixelify Sans', ui-monospace, SFMono-Regular, monospace;
+  --font-display: 'Jersey 20', ui-monospace, SFMono-Regular, monospace;
+  --font-pixel: 'Jersey 15', 'Jersey 20', ui-monospace, monospace;
+  --font-mono: 'Jersey 20', ui-monospace, SFMono-Regular, monospace;
   --cut: 12px;
 }
 
@@ -5644,16 +5644,16 @@ button:focus-visible {
   text-shadow: 2px 2px 0 #050608;
 }
 
-/* Chunky Silkscreen arcade pixel font for big titles, tags & HUD pills */
+/* Chunky Jersey 15 arcade pixel font for big titles, tags & HUD pills (wide-open crisp C vs O) */
 .start-title {
   font-family: var(--font-pixel);
-  font-size: clamp(2.45rem, 11.4vw, 4.45rem);
-  letter-spacing: -0.04em;
-  line-height: 0.96;
+  font-size: clamp(3.4rem, 15.2vw, 6.1rem);
+  letter-spacing: 0.01em;
+  line-height: 0.86;
 }
 
 .title-line-bottom {
-  text-shadow: 3px 3px 0 #050608, 0 0 18px rgba(230, 43, 63, 0.25);
+  text-shadow: 3px 3px 0 #0c0c0d, 0 0 18px rgba(230, 43, 63, 0.25);
 }
 
 .start-date,
@@ -5674,56 +5674,69 @@ button:focus-visible {
 .completion-kicker,
 .heatmap-kicker,
 .heatmap-zoom-btn,
-.about-mugshot-tag {
+.about-mugshot-tag,
+.mascot-speaker-name {
   font-family: var(--font-pixel);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
 }
 
 .victory-title {
   font-family: var(--font-pixel);
-  font-size: clamp(1.85rem, 7.6vw, 2.95rem);
-  letter-spacing: -0.02em;
-  text-shadow: 3px 3px 0 #050608;
+  font-size: clamp(2.4rem, 9.5vw, 3.85rem);
+  letter-spacing: 0.02em;
+  text-shadow: 3px 3px 0 #0c0c0d;
 }
 
 .hero-exercise-name {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
 }
 
 .hero-sets,
 .hero-target,
 .completion-points {
   font-family: var(--font-pixel);
-  text-shadow: 2px 2px 0 #050608;
+  text-shadow: 2px 2px 0 #0c0c0d;
 }
 
 .fighter-label {
   font-family: var(--font-pixel);
-  font-size: clamp(0.88rem, 12cqi, 1.85rem);
-  letter-spacing: -0.02em;
+  font-size: clamp(1.25rem, 15cqi, 2.4rem);
+  letter-spacing: 0.02em;
 }
 
 .armory-label {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(0.9rem, 9cqi, 1.35rem);
+  font-weight: 400;
+  font-size: clamp(1.05rem, 10.5cqi, 1.55rem);
 }
 
 .start-primary-btn,
 .wizard-go-bar {
   font-family: var(--font-pixel);
-  font-size: clamp(0.92rem, 3vw, 1.15rem);
-  letter-spacing: 0.05em;
+  font-size: clamp(1.2rem, 3.8vw, 1.48rem);
+  letter-spacing: 0.07em;
   text-shadow: none;
-  border: 2px solid #050608;
-  box-shadow: 4px 4px 0 #050608;
+  border: 2px solid #0c0c0d;
+  box-shadow: 4px 4px 0 #0c0c0d;
 }
 
 .start-failure-title {
   font-family: var(--font-pixel);
-  font-size: clamp(0.95rem, 3.6vw, 1.2rem);
+  font-size: clamp(1.25rem, 4.4vw, 1.55rem);
+  letter-spacing: 0.04em;
+}
+
+.mascot-speech-bubble,
+.board-quip-text,
+.about-copy,
+.settings-desc,
+.briefing-live-quote,
+.desk-claim-text,
+.desk-reality-text,
+.widget-caption {
+  font-size: 1.05em;
   letter-spacing: 0.02em;
 }
 
