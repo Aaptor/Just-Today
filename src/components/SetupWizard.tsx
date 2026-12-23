@@ -33,10 +33,34 @@ const DIFFICULTY_OPTIONS: {
   value: Difficulty;
   label: string;
   tone: string;
+  multiplier: string;
+  bars: 1 | 2 | 3;
+  code: string;
 }[] = [
-  { value: 'easy', label: 'Easy', tone: 'tone-sage' },
-  { value: 'medium', label: 'Medium', tone: 'tone-sand' },
-  { value: 'hard', label: 'Hard', tone: 'tone-rose' },
+  {
+    value: 'easy',
+    label: 'Easy',
+    tone: 'tone-sage',
+    multiplier: '1× PTS',
+    bars: 1,
+    code: '01',
+  },
+  {
+    value: 'medium',
+    label: 'Medium',
+    tone: 'tone-sand',
+    multiplier: '2× PTS',
+    bars: 2,
+    code: '02',
+  },
+  {
+    value: 'hard',
+    label: 'Hard',
+    tone: 'tone-rose',
+    multiplier: '3× PTS',
+    bars: 3,
+    code: '03',
+  },
 ];
 
 const DURATION_OPTIONS: {
@@ -570,27 +594,41 @@ export function SetupWizard({
       </button>
 
       {step === 0 && (
-        <div key="step-0" className="wizard-tiles wizard-stack-3">
+        <div key="step-0" className="fighter-banners">
           {DIFFICULTY_OPTIONS.map((opt, idx) => {
             const key = `diff-${opt.value}`;
             return (
               <button
                 key={opt.value}
                 type="button"
-                style={
-                  {
-                    '--tile-index': idx,
-                    '--stagger-x': getStaggerOffset(idx, DIFFICULTY_OPTIONS.length),
-                  } as CSSProperties
-                }
-                className={`wizard-tile tile-enter ${opt.tone} ${
+                style={{ '--tile-index': idx } as CSSProperties}
+                className={`fighter-banner ${opt.tone} ${
                   draft.difficulty === opt.value ? 'is-selected' : ''
                 } ${getSlashClass(key)}`}
                 onClick={() => handleSelectDifficulty(opt.value)}
               >
-                <span className="wizard-tile-content">
+                <span className="fighter-ghost-num" aria-hidden="true">
+                  {opt.code}
+                </span>
+
+                <span className="fighter-top-tag">{opt.multiplier}</span>
+
+                <span className="fighter-portrait-wrap">
                   <DifficultyFace level={opt.value} />
-                  <span className="wizard-tile-label">{opt.label}</span>
+                </span>
+
+                <span className="fighter-bottom">
+                  <span className="fighter-label">{opt.label}</span>
+                  <span className="fighter-meter" aria-hidden="true">
+                    {[1, 2, 3].map((barIdx) => (
+                      <span
+                        key={barIdx}
+                        className={`fighter-bar ${
+                          barIdx <= opt.bars ? 'is-lit' : ''
+                        }`}
+                      />
+                    ))}
+                  </span>
                 </span>
               </button>
             );
