@@ -613,6 +613,7 @@ export function App() {
       <>
         <StartScreen
           totalPoints={history.totalPoints}
+          dailyPoints={history.dailyPoints ?? {}}
           avatarConfig={avatarConfig}
           ownedItems={ownedItems}
           hasActivePlan={hasGeneratedPlan}

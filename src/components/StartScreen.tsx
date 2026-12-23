@@ -8,11 +8,13 @@ import type {
   OwnedAvatarItems,
   WorkoutPreferences,
 } from '../types';
+import { ActivityHeatmap } from './ActivityHeatmap';
 import { BackgroundDoodles } from './BackgroundDoodles';
 import { MascotAvatar } from './MascotAvatar';
 
 interface StartScreenProps {
   totalPoints: number;
+  dailyPoints: Record<string, number>;
   avatarConfig: AvatarConfig;
   ownedItems: OwnedAvatarItems;
   hasActivePlan: boolean;
@@ -56,6 +58,7 @@ function formatHudDate(): string {
 
 export function StartScreen({
   totalPoints,
+  dailyPoints,
   avatarConfig,
   ownedItems,
   hasActivePlan,
@@ -330,6 +333,8 @@ export function StartScreen({
               </button>
             )}
           </div>
+
+          <ActivityHeatmap dailyPoints={dailyPoints} />
         </div>
       </main>
     </div>

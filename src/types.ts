@@ -79,6 +79,8 @@ export interface WorkoutHistory {
   recentExerciseIds: string[];
   lastCompletedDate: string | null;
   totalPoints: number;
+  /** Map of YYYY-MM-DD -> total points earned on that calendar day */
+  dailyPoints?: Record<string, number>;
 }
 
 export type AvatarColor =

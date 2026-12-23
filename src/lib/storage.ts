@@ -191,6 +191,24 @@ export function saveTodayState(state: SavedDayState): void {
   }
 }
 
+const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function sanitizeDailyPoints(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const result: Record<string, number> = {};
+  for (const [key, val] of Object.entries(raw as Record<string, unknown>)) {
+    if (
+      DATE_KEY_RE.test(key) &&
+      typeof val === 'number' &&
+      Number.isFinite(val) &&
+      val > 0
+    ) {
+      result[key] = Math.round(val);
+    }
+  }
+  return result;
+}
+
 export function loadHistory(): WorkoutHistory {
   try {
     const raw = localStorage.getItem(HISTORY_KEY);
@@ -199,22 +217,36 @@ export function loadHistory(): WorkoutHistory {
         recentExerciseIds: [],
         lastCompletedDate: null,
         totalPoints: 0,
+        dailyPoints: {},
       };
     }
     const parsed = JSON.parse(raw) as Partial<WorkoutHistory>;
+    const lastCompletedDate = parsed.lastCompletedDate ?? null;
+    const totalPoints =
+      typeof parsed.totalPoints === 'number' ? parsed.totalPoints : 0;
+    const dailyPoints = sanitizeDailyPoints(parsed.dailyPoints);
+    if (
+      Object.keys(dailyPoints).length === 0 &&
+      lastCompletedDate &&
+      DATE_KEY_RE.test(lastCompletedDate) &&
+      totalPoints > 0
+    ) {
+      dailyPoints[lastCompletedDate] = Math.min(totalPoints, 120);
+    }
     return {
       recentExerciseIds: Array.isArray(parsed.recentExerciseIds)
         ? parsed.recentExerciseIds
         : [],
-      lastCompletedDate: parsed.lastCompletedDate ?? null,
-      totalPoints:
-        typeof parsed.totalPoints === 'number' ? parsed.totalPoints : 0,
+      lastCompletedDate,
+      totalPoints,
+      dailyPoints,
     };
   } catch {
     return {
       recentExerciseIds: [],
       lastCompletedDate: null,
       totalPoints: 0,
+      dailyPoints: {},
     };
   }
 }
@@ -237,10 +269,16 @@ export function recordCompletedWorkout(
     new Set([...exerciseIds, ...prev.recentExerciseIds])
   ).slice(0, 12);
 
+  const nextDailyPoints: Record<string, number> = {
+    ...(prev.dailyPoints ?? {}),
+  };
+  nextDailyPoints[today] = (nextDailyPoints[today] ?? 0) + earnedPoints;
+
   const next: WorkoutHistory = {
     recentExerciseIds: mergedIds,
     lastCompletedDate: today,
     totalPoints: prev.totalPoints + earnedPoints,
+    dailyPoints: nextDailyPoints,
   };
   saveHistory(next);
   return next;
@@ -359,6 +397,7 @@ export const EMPTY_HISTORY: WorkoutHistory = {
   recentExerciseIds: [],
   lastCompletedDate: null,
   totalPoints: 0,
+  dailyPoints: {},
 };
 
 /** Clears all persisted workouts, preferences, Clive gear, points, and session seed */

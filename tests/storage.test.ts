@@ -209,6 +209,7 @@ describe('storage utilities', () => {
         recentExerciseIds: [],
         lastCompletedDate: null,
         totalPoints: 0,
+        dailyPoints: {},
       });
     });
 
@@ -246,6 +247,7 @@ describe('storage utilities', () => {
 
       expect(second.totalPoints).toBe(260);
       expect(second.lastCompletedDate).toBe(getTodayDateKey());
+      expect(second.dailyPoints?.[getTodayDateKey()]).toBe(260);
       expect(second.recentExerciseIds).toHaveLength(12);
       expect(new Set(second.recentExerciseIds).size).toBe(12);
       // Newest exercises come first, duplicates collapsed, oldest evicted past 12
@@ -271,11 +273,13 @@ describe('storage utilities', () => {
         recentExerciseIds: ['pushup'],
         lastCompletedDate: '2026-12-20',
         totalPoints: 500,
+        dailyPoints: { '2026-12-20': 120 },
       });
       expect(loadHistory()).toEqual({
         recentExerciseIds: ['pushup'],
         lastCompletedDate: '2026-12-20',
         totalPoints: 500,
+        dailyPoints: { '2026-12-20': 120 },
       });
 
       localStorage.setItem('daily_workout_history_v3', 'not-json');
@@ -283,6 +287,7 @@ describe('storage utilities', () => {
         recentExerciseIds: [],
         lastCompletedDate: null,
         totalPoints: 0,
+        dailyPoints: {},
       });
     });
   });
@@ -462,6 +467,7 @@ describe('storage utilities', () => {
         recentExerciseIds: [],
         lastCompletedDate: null,
         totalPoints: 0,
+        dailyPoints: {},
       });
       expect(loadAvatarConfig()).toEqual(DEFAULT_AVATAR);
       expect(loadOwnedAvatarItems()).toEqual(DEFAULT_OWNED_AVATAR);

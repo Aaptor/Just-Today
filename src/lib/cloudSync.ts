@@ -483,6 +483,19 @@ export function mergeSnapshots(
           ? remote.updatedAt
           : new Date().toISOString();
 
+  const mergedDailyPoints: Record<string, number> = {};
+  for (const source of [local.history.dailyPoints, remote.history.dailyPoints]) {
+    if (!source) continue;
+    for (const [dateKey, pts] of Object.entries(source)) {
+      if (DATE_KEY_PATTERN.test(dateKey) && Number.isFinite(pts) && pts > 0) {
+        mergedDailyPoints[dateKey] = Math.max(
+          mergedDailyPoints[dateKey] ?? 0,
+          Math.round(pts)
+        );
+      }
+    }
+  }
+
   const merged: SyncSnapshot = {
     preferences: {
       difficulty: newer.preferences.difficulty,
@@ -500,6 +513,7 @@ export function mergeSnapshots(
         local.history.lastCompletedDate,
         remote.history.lastCompletedDate
       ),
+      dailyPoints: mergedDailyPoints,
     },
     avatarConfig: mergedAvatar,
     ownedItems: mergedOwned,
