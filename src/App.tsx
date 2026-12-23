@@ -13,6 +13,7 @@ import {
 } from './lib/generator';
 import {
   isSoundEnabled,
+  playBack,
   playExerciseClear,
   playRemove,
   playStageClear,
@@ -437,6 +438,42 @@ export function App() {
         <div className="plan-topbar-inner">
           <div className="plan-topbar-row">
             <div className="plan-topbar-left">
+              <button
+                type="button"
+                className="home-logo-btn"
+                onClick={() => {
+                  haptic(10);
+                  playBack();
+                  setShowMenu(true);
+                }}
+                aria-label="Return to main menu"
+                title="Main menu"
+              >
+                <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <polygon
+                    points="13,4 51,4 60,13 60,51 51,60 13,60 4,51 4,13"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                    strokeLinejoin="miter"
+                  />
+                  <path
+                    d="M14 21L29 27.5M50 21L35 27.5"
+                    stroke="currentColor"
+                    strokeWidth="5"
+                    strokeLinecap="square"
+                  />
+                  <rect x="19" y="30" width="7" height="7" fill="currentColor" />
+                  <rect x="38" y="30" width="7" height="7" fill="currentColor" />
+                  <path
+                    d="M19 47L27 42.5L35 45.5L45 41.5"
+                    stroke="currentColor"
+                    strokeWidth="4.6"
+                    strokeLinecap="square"
+                    strokeLinejoin="miter"
+                  />
+                </svg>
+              </button>
+
               {!doneForToday && undoStack.length > 0 && (
                 <button
                   type="button"
