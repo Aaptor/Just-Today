@@ -40,6 +40,14 @@ export function CliveInterruptModal({
           <MascotAvatar config={avatarConfig} mood="smug" />
         </div>
 
+        <img
+          src={`${import.meta.env.BASE_URL}clive/hand-point.webp`}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="real-hand-interrupt"
+        />
+
         <p className="interrupt-quote">“{line}”</p>
 
         <div className="interrupt-penalty-box">

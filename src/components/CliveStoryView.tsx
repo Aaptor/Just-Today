@@ -316,6 +316,16 @@ export function CliveStoryView({
           <MascotAvatar config={avatarConfig} mood={beat.mood} />
         </div>
 
+        {(beat.id === 'beat-5-hamstring' || beat.id === 'beat-6') && (
+          <img
+            src={`${import.meta.env.BASE_URL}clive/hand-point.webp`}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="real-hand-vn"
+          />
+        )}
+
         {/* Scene progress pips */}
         <div className="vn-pips" aria-hidden="true">
           {beats.map((b, idx) => (

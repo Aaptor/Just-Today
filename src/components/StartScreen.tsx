@@ -90,6 +90,8 @@ export function StartScreen({
   }, [affordableCount]);
 
   const menuQuip = useMemo(() => pickQuip('menu'), []);
+  // Comical occasional realistic pointing hand nagging you toward START TODAY (~42% of menu visits)
+  const showMenuPointingHand = useMemo(() => Math.random() < 0.42, []);
 
   const handleStart = () => {
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
@@ -346,13 +348,24 @@ export function StartScreen({
             </>
           ) : (
             <>
-              <button
-                type="button"
-                className="start-primary-btn"
-                onClick={handleStart}
-              >
-                <span>{doneForToday ? 'NEW RUN ▸▸' : 'START TODAY ▸▸'}</span>
-              </button>
+              <div className="start-primary-wrap">
+                <button
+                  type="button"
+                  className="start-primary-btn"
+                  onClick={handleStart}
+                >
+                  <span>{doneForToday ? 'NEW RUN ▸▸' : 'START TODAY ▸▸'}</span>
+                </button>
+                {showMenuPointingHand && (
+                  <img
+                    src={`${import.meta.env.BASE_URL}clive/hand-point.webp`}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    className="real-hand-menu-point"
+                  />
+                )}
+              </div>
 
               <button
                 type="button"

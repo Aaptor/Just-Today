@@ -500,6 +500,15 @@ export function AboutScreen({
                   selectedArtifact.id === 'incident' ? 'is-classified' : ''
                 }`}
               >
+                {selectedArtifact.id === 'incident' && (
+                  <img
+                    src={`${import.meta.env.BASE_URL}clive/hand-grab.webp`}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    className="real-hand-desk-snatch"
+                  />
+                )}
                 <div className="desk-inspector-head">
                   <span className="desk-inspector-title">
                     FILE #{selectedArtifact.code} // {selectedArtifact.title}

@@ -33,81 +33,16 @@ type CutscenePhase =
 
 const DROP_DURATION_MS = 1020;
 
-function GrabHand({
-  side,
-  stroke,
-  accent,
-}: {
-  side: 'left' | 'right';
-  stroke: string;
-  accent: string;
-}) {
+function GrabHand({ side }: { side: 'left' | 'right' }) {
+  const src = `${import.meta.env.BASE_URL}clive/hand-grab.webp`;
   return (
-    <svg
-      viewBox="0 0 156 176"
-      fill="none"
-      className={`grab-hand-svg is-${side}`}
+    <img
+      src={src}
+      alt=""
       aria-hidden="true"
-    >
-      {/* Heavy chamfered forearm cuff */}
-      <polygon
-        points="0,46 58,36 66,140 0,132"
-        fill="#0B0D12"
-        stroke={stroke}
-        strokeWidth="4.4"
-        strokeLinejoin="miter"
-      />
-      {/* Muted wristband stripe */}
-      <polygon
-        points="36,40 54,37 62,139 44,137"
-        fill={accent}
-        fillOpacity="0.65"
-      />
-      {/* Clamped fingers holding you up for inspection */}
-      <polygon
-        points="58,30 124,22 144,38 136,60 66,60"
-        fill="#141824"
-        stroke={stroke}
-        strokeWidth="4.4"
-        strokeLinejoin="miter"
-      />
-      <polygon
-        points="62,60 136,58 150,74 138,96 64,96"
-        fill="#141824"
-        stroke={stroke}
-        strokeWidth="4.4"
-        strokeLinejoin="miter"
-      />
-      <polygon
-        points="62,96 132,96 144,110 130,128 64,128"
-        fill="#141824"
-        stroke={stroke}
-        strokeWidth="4.4"
-        strokeLinejoin="miter"
-      />
-      <polygon
-        points="58,128 116,128 128,142 114,158 56,152"
-        fill="#141824"
-        stroke={stroke}
-        strokeWidth="4.4"
-        strokeLinejoin="miter"
-      />
-      {/* Hooked thumb resting on top */}
-      <polygon
-        points="50,32 88,8 116,18 106,38 62,44"
-        fill="#0B0D12"
-        stroke={stroke}
-        strokeWidth="4.4"
-        strokeLinejoin="miter"
-      />
-      {/* Knuckle ticks */}
-      <path
-        d="M106 36V52M112 70V86M108 104V118M98 136V148"
-        stroke={stroke}
-        strokeWidth="3.4"
-        strokeLinecap="square"
-      />
-    </svg>
+      draggable={false}
+      className={`grab-hand-photo is-${side}`}
+    />
   );
 }
 
@@ -357,21 +292,13 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
         )}
       </div>
 
-      {/* Giant angular mascot hands gingerly holding you up, then setting you back down */}
+      {/* Overly realistic photographic hands gingerly picking you up, then setting you back down */}
       <div className="grab-hands-layer" aria-hidden="true">
         <div className="grab-hand-wrap is-left">
-          <GrabHand
-            side="left"
-            stroke={palette.hex}
-            accent={palette.secondary}
-          />
+          <GrabHand side="left" />
         </div>
         <div className="grab-hand-wrap is-right">
-          <GrabHand
-            side="right"
-            stroke={palette.hex}
-            accent={palette.secondary}
-          />
+          <GrabHand side="right" />
         </div>
       </div>
 

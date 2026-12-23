@@ -1206,6 +1206,15 @@ export function App() {
           <span className="board-quip-text">
             <span className="mascot-speaker-name">CLIVE:</span> {boardQuip.text}
           </span>
+          {boardQuip.id % 3 === 0 && (
+            <img
+              src={`${import.meta.env.BASE_URL}clive/hand-point.webp`}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              className="real-hand-toast"
+            />
+          )}
         </div>
       )}
 
