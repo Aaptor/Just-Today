@@ -31,7 +31,7 @@ export function AvatarScreen({
   onPurchaseAndSave,
 }: AvatarScreenProps) {
   const [draft, setDraft] = useState<AvatarConfig>(currentConfig);
-  const [mood, setMood] = useState<'angry' | 'proud'>('angry');
+  const [mood, setMood] = useState<'angry' | 'solemn' | 'proud'>('angry');
 
   const unownedCost = getDraftUnownedCost(draft, ownedItems);
   const canAfford = totalPoints >= unownedCost;
@@ -100,7 +100,9 @@ export function AvatarScreen({
               className="avatar-mini-btn"
               onClick={() => {
                 playEquipToggle(mood === 'angry');
-                setMood((m) => (m === 'angry' ? 'proud' : 'angry'));
+                setMood((m) =>
+                  m === 'angry' ? 'solemn' : m === 'solemn' ? 'proud' : 'angry'
+                );
               }}
             >
               MOOD: {mood.toUpperCase()}

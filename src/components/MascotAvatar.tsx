@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { AvatarColor, AvatarConfig } from '../types';
 
 export const AVATAR_COLOR_HEX: Record<
@@ -14,15 +15,57 @@ export const AVATAR_COLOR_HEX: Record<
 
 interface MascotAvatarProps {
   config: AvatarConfig;
-  mood?: 'angry' | 'proud';
+  mood?: 'angry' | 'proud' | 'solemn';
+  /** When true (and mood is 'angry'), occasionally drops into a solemn disappointed stare for a few seconds */
+  idleSolemn?: boolean;
   className?: string;
 }
 
 export function MascotAvatar({
   config,
   mood = 'angry',
+  idleSolemn = false,
   className = '',
 }: MascotAvatarProps) {
+  const [isSolemnMoment, setIsSolemnMoment] = useState(false);
+
+  useEffect(() => {
+    if (!idleSolemn || mood !== 'angry') {
+      setIsSolemnMoment(false);
+      return;
+    }
+
+    let waitTimer: number | null = null;
+    let holdTimer: number | null = null;
+    let cancelled = false;
+
+    const scheduleNext = (initial = false) => {
+      // First one happens a bit sooner (6–11s) so you notice it, then every 11–20s
+      const minMs = initial ? 6000 : 11000;
+      const spreadMs = initial ? 5000 : 9000;
+      const delay = minMs + Math.random() * spreadMs;
+
+      waitTimer = window.setTimeout(() => {
+        if (cancelled) return;
+        setIsSolemnMoment(true);
+        holdTimer = window.setTimeout(() => {
+          if (cancelled) return;
+          setIsSolemnMoment(false);
+          scheduleNext(false);
+        }, 2600);
+      }, delay);
+    };
+
+    scheduleNext(true);
+
+    return () => {
+      cancelled = true;
+      if (waitTimer !== null) window.clearTimeout(waitTimer);
+      if (holdTimer !== null) window.clearTimeout(holdTimer);
+    };
+  }, [idleSolemn, mood]);
+
+  const effectiveMood = isSolemnMoment ? 'solemn' : mood;
   const palette = AVATAR_COLOR_HEX[config.color] ?? AVATAR_COLOR_HEX.volt;
   const main = palette.hex;
   const accent = palette.secondary;
@@ -120,41 +163,66 @@ export function MascotAvatar({
       )}
 
       {/* ===== FACE (BROWS, EYES, MOUTH) ===== */}
-      {mood === 'proud' ? (
-        <path
-          d="M31 38L44 42M65 38L52 42"
-          stroke={main}
-          strokeWidth="4.2"
-          strokeLinecap="square"
-        />
+      {effectiveMood === 'solemn' ? (
+        <>
+          {/* Drooped disappointed brows */}
+          <path
+            d="M31 41.5L44 38.5M65 41.5L52 38.5"
+            stroke={main}
+            strokeWidth="3.6"
+            strokeLinecap="square"
+          />
+          {/* Heavy half-lidded solemn eyes */}
+          <rect x="34.5" y="47.5" width="7.5" height="3.4" fill={main} />
+          <rect x="54" y="47.5" width="7.5" height="3.4" fill={main} />
+          {/* Quiet disappointed flat frown */}
+          <path
+            d="M39 61.5L48 59.5L57 61.5"
+            stroke={main}
+            strokeWidth="3.6"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+        </>
       ) : (
-        <path
-          d="M30 37L45 43.5M66 37L51 43.5"
-          stroke={main}
-          strokeWidth="4.5"
-          strokeLinecap="square"
-        />
-      )}
+        <>
+          {effectiveMood === 'proud' ? (
+            <path
+              d="M31 38L44 42M65 38L52 42"
+              stroke={main}
+              strokeWidth="4.2"
+              strokeLinecap="square"
+            />
+          ) : (
+            <path
+              d="M30 37L45 43.5M66 37L51 43.5"
+              stroke={main}
+              strokeWidth="4.5"
+              strokeLinecap="square"
+            />
+          )}
 
-      <rect x="35" y="45.5" width="6.5" height="6.5" fill={main} />
-      <rect x="54.5" y="45.5" width="6.5" height="6.5" fill={main} />
+          <rect x="35" y="45.5" width="6.5" height="6.5" fill={main} />
+          <rect x="54.5" y="45.5" width="6.5" height="6.5" fill={main} />
 
-      {mood === 'proud' ? (
-        <path
-          d="M35 58L44 63L62 57"
-          stroke={main}
-          strokeWidth="4.2"
-          strokeLinecap="square"
-          strokeLinejoin="miter"
-        />
-      ) : (
-        <path
-          d="M35 62.5L43 58L51 61L61 57"
-          stroke={main}
-          strokeWidth="4.2"
-          strokeLinecap="square"
-          strokeLinejoin="miter"
-        />
+          {effectiveMood === 'proud' ? (
+            <path
+              d="M35 58L44 63L62 57"
+              stroke={main}
+              strokeWidth="4.2"
+              strokeLinecap="square"
+              strokeLinejoin="miter"
+            />
+          ) : (
+            <path
+              d="M35 62.5L43 58L51 61L61 57"
+              stroke={main}
+              strokeWidth="4.2"
+              strokeLinecap="square"
+              strokeLinejoin="miter"
+            />
+          )}
+        </>
       )}
 
       {/* ===== EYEWEAR ===== */}

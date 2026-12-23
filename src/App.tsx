@@ -140,9 +140,11 @@ export function App() {
     () => initial.workout.find((w) => !w.completed)?.instanceId ?? ''
   );
   const [exitingId, setExitingId] = useState<string | null>(null);
-  const [boardQuip, setBoardQuip] = useState<{ id: number; text: string } | null>(
-    null
-  );
+  const [boardQuip, setBoardQuip] = useState<{
+    id: number;
+    text: string;
+    mood: 'angry' | 'solemn';
+  } | null>(null);
   const [undoStack, setUndoStack] = useState<PlannedExercise[][]>([]);
   const [completionSnapshot, setCompletionSnapshot] =
     useState<CompletionSnapshot | null>(null);
@@ -184,7 +186,11 @@ export function App() {
     if (quipTimerRef.current !== null) {
       window.clearTimeout(quipTimerRef.current);
     }
-    setBoardQuip({ id: Date.now(), text: line });
+    setBoardQuip({
+      id: Date.now(),
+      text: line,
+      mood: trigger === 'remove' ? 'solemn' : 'angry',
+    });
     quipTimerRef.current = window.setTimeout(() => {
       setBoardQuip(null);
     }, 3200);
@@ -595,7 +601,11 @@ export function App() {
                 aria-label="Return to main menu"
                 title="Main menu"
               >
-                <MascotAvatar config={avatarConfig} mood="angry" />
+                <MascotAvatar
+                  config={avatarConfig}
+                  mood={boardQuip?.mood === 'solemn' ? 'solemn' : 'angry'}
+                  idleSolemn={true}
+                />
               </button>
 
               {!doneForToday && undoStack.length > 0 && (
@@ -716,7 +726,7 @@ export function App() {
           aria-live="polite"
         >
           <span className="board-quip-avatar" aria-hidden="true">
-            <MascotAvatar config={avatarConfig} mood="angry" />
+            <MascotAvatar config={avatarConfig} mood={boardQuip.mood} />
           </span>
           <span className="board-quip-text">{boardQuip.text}</span>
         </div>

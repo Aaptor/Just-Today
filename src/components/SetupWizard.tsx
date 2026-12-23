@@ -550,7 +550,7 @@ export function SetupWizard({
       )}
 
       <div className="wizard-floating-mascot" aria-hidden="true">
-        <MascotAvatar config={avatarConfig} mood="angry" />
+        <MascotAvatar config={avatarConfig} mood="angry" idleSolemn={true} />
       </div>
 
       <button

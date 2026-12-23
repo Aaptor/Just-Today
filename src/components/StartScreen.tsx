@@ -186,6 +186,7 @@ export function StartScreen({
               <MascotAvatar
                 config={avatarConfig}
                 mood={doneForToday ? 'proud' : 'angry'}
+                idleSolemn={true}
               />
             </button>
 
