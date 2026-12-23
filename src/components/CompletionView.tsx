@@ -40,17 +40,17 @@ export function CompletionView({
 
   const subtitleLine = useMemo(() => {
     if (isZero) {
-      return 'Zero exercises completed and you tapped Done? Right, straight into the lost-property plimsolls tomorrow, sunshine.';
+      return 'Zero exercises completed and you tapped Done? What a load of absolute bollocks. Straight into the crusty lost-property plimsolls tomorrow.';
     }
     if (isPartial) {
-      return `Stopping at ${completedCount} of ${plannedCount}? Right. Note from your mum, is it? Partial credit on the register, I suppose.`;
+      return `Bottling it at ${completedCount} of ${plannedCount}? Got a sick note from your mum too, champ? Half-arsed, frankly.`;
     }
     if (isFailure) {
-      return 'Survived Failure Mode, champ? Fair play. Still nothing on my 1998 county-trial pre-season, obviously, but tidy effort.';
+      return 'Survived Failure Mode without spewing? Fair play, lad. Still piss-easy next to my ’98 county-trial pre-season, obviously.';
     }
     return (
       pickQuip('victory', true) ??
-      'Full time. Obviously you’ve got my elite PE supervision to thank.'
+      'Full time. Obviously you’ve got my god-tier PE coaching to thank.'
     );
   }, [isZero, isPartial, isFailure, completedCount, plannedCount]);
   const previousTotal = Math.max(0, totalPoints - earnedPoints);

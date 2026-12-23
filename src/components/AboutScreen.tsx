@@ -43,7 +43,7 @@ const DESK_ARTIFACTS: DeskArtifact[] = [
     reality:
       'Match-day physiotherapist log: pulled left hamstring during the warm-up jog 9 minutes before kick-off. Never touched the ball.',
     cliveReaction:
-      'Oi! That pitch was practically a bog, sunshine! Put that programme back!',
+      'Oi! That pitch was an absolute bog, sunshine! Put that bloody programme back!',
   },
   {
     id: 'bleep',
@@ -56,7 +56,7 @@ const DESK_ARTIFACTS: DeskArtifact[] = [
     reality:
       'Laminated sheet shows “11.2” written in blue Biro over thick Tipp-Ex. Witness signature (“C. Clive”) matches the athlete signature.',
     cliveReaction:
-      'The ink smudged in the sports-hall humidity! Stop scrutinising my binder!',
+      'The ink smudged in the sports-hall humidity! Stop poking your nose into my bloody binder!',
   },
   {
     id: 'shorts',
@@ -69,7 +69,7 @@ const DESK_ARTIFACTS: DeskArtifact[] = [
     reality:
       'Maintains a 2000W fan heater directly under the PE office desk on setting 3 and wears thermal base-shorts nobody is allowed to mention.',
     cliveReaction:
-      'That heater is strictly for drying damp rugby bibs, mate! Mind your business!',
+      'That heater is strictly for drying damp rugby bibs, mate! Mind your own bloody business!',
   },
   {
     id: 'crate',
@@ -80,9 +80,9 @@ const DESK_ARTIFACTS: DeskArtifact[] = [
     claim:
       '“Forget your kit, you borrow from the crate. Builds character and personal responsibility.”',
     reality:
-      'Contains 14 exclusively left-footed plimsolls, one stiff 2007 Umbro top, and a whistle nobody has touched since the Coalition government.',
+      'Contains 14 exclusively left-footed plimsolls, one rock-stiff 2007 Umbro top that stands up on its own, and a whistle encrusted with mystery salt.',
     cliveReaction:
-      'Nothing builds grit faster than running cross-country in two left plimsolls, champ.',
+      'Nothing builds grit faster than running cross-country in two crusty left plimsolls, champ.',
   },
   {
     id: 'mug',
@@ -95,7 +95,7 @@ const DESK_ARTIFACTS: DeskArtifact[] = [
     reality:
       'Chipped mug reading “WORLD’S OKAYEST COACH” — bought it himself at Leigh Delamere services in 2011. Loudly refuses oat milk in the staffroom (“proper builder’s tea or instant granules, end of”).',
     cliveReaction:
-      'It was an ironic purchase! Four sugars is rapid-release glycogen, lad!',
+      'It was an ironic purchase, you melt! Four sugars is rapid-release glycogen!',
   },
   {
     id: 'incident',
@@ -106,9 +106,9 @@ const DESK_ARTIFACTS: DeskArtifact[] = [
     claim:
       '“I don’t demonstrate press-ups anymore purely to protect an old rotator-cuff war wound.”',
     reality:
-      'Attempted one “explosive clap press-up” in front of Year 11, audibly split his polo shirt down the back, blamed “uneven sports-hall parquet,” and has coached from a folding chair ever since.',
+      'Attempted one “explosive clap press-up” in front of Year 11, audibly split both his polo shirt and his boxers mid-air, blamed “uneven sports-hall parquet,” and has coached exclusively from a folding chair ever since.',
     cliveReaction:
-      'OI!! WHO GAVE YOU CLEARANCE FOR FILE 06?! SHUT THAT RIGHT NOW — TWO LAPS OF THE ASTROTURF!!',
+      'OI!! WHO THE HELL GAVE YOU CLEARANCE FOR FILE 06?! SHUT THAT RIGHT NOW — LAPS OF THE ASTROTURF TILL YOU SPEW!!',
     lockedUntil: 3,
   },
 ];
@@ -120,7 +120,7 @@ const EFFORT_STAGES = [
     bars: 2,
     tone: 'is-muted',
     caption: 'Feels breezy. Good for warming up, but muscles get zero reason to adapt.',
-    clive: 'Are we exercising or stretching for assembly, sunshine? Pick it up.',
+    clive: 'Are we working out or stretching for assembly, sunshine? Put some bloody arse into it.',
   },
   {
     level: 2,
@@ -146,7 +146,7 @@ const EFFORT_STAGES = [
     tone: 'is-failure',
     caption:
       'Muscles physically cannot complete another clean rep. Save this for Failure Mode or final sets.',
-    clive: 'Empty tank! Whistle’s out — don’t collapse on my newly varnished floor.',
+    clive: 'Empty tank! Whistle’s out — don’t puke on my newly varnished sports-hall floor.',
   },
 ];
 

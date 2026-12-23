@@ -35,7 +35,7 @@ const MOOD_LABELS: Record<CliveShopMood, string> = {
 };
 
 const INITIAL_REACTION =
-  'Oi! Hands off the Head of PE. Do you want two laps of the astroturf?';
+  'Oi! Get your grubby mitts off the Head of PE before I make you run laps till you puke.';
 
 export function AvatarScreen({
   currentConfig,

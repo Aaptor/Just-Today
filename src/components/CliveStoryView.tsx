@@ -71,7 +71,7 @@ const STORY_BEATS: StoryBeat[] = [
     cliveScale: 'close',
     sfxStamp: '*RRRIP!*',
     shake: true,
-    text: 'In March 2009 he attempted one “explosive clap press-up” in front of Year 11 to prove a point. His polo shirt audibly split down the spine. He blamed “uneven parquet” and has demonstrated every exercise verbally from a folding chair since.',
+    text: 'In March 2009 he attempted one “explosive clap press-up” in front of Year 11 to prove he still had it. His polo shirt AND boxers audibly split mid-air. He blamed “uneven parquet” and has demonstrated every exercise verbally from a folding chair since.',
   },
   {
     id: 'beat-5',
@@ -82,7 +82,7 @@ const STORY_BEATS: StoryBeat[] = [
     mood: 'disappointed',
     cliveScale: 'mid',
     sfxStamp: 'VAUXHALL ASTRA',
-    text: 'He lives alone in a tidy ground-floor flat twelve minutes away and drives a silver 2009 Vauxhall Astra while muttering at talk radio about “health and safety gone mad.” Divorced in 2016 after timing his ex-wife’s supermarket shop on a clip-on stopwatch and calling her “sluggish on the turn.”',
+    text: 'He lives alone in a tidy ground-floor flat that smells faintly of Lynx Africa and instant gravy, driving a silver 2009 Vauxhall Astra while yelling at talk radio about “health and safety gone mad.” Divorced in 2016 after timing his ex-wife’s Tesco shop on a clip-on stopwatch and calling her “piss-poor on the turn.”',
   },
   {
     id: 'beat-6',
@@ -114,7 +114,7 @@ const STORY_BEATS: StoryBeat[] = [
     mood: 'smug',
     cliveScale: 'looming',
     showPointHand: true,
-    text: '“Right. Enough of my biography, champ. You’ve got twenty years of touchline brilliance watching you today. Clear the board properly — or it’s lost-property plimsolls and two laps of the astroturf.”',
+    text: '“Right. Enough of my bloody biography, champ. You’ve got twenty years of touchline brilliance watching your arse today. Clear the board properly — or it’s crusty lost-property plimsolls and laps till you puke.”',
   },
 ];
 
