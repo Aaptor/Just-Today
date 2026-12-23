@@ -56,8 +56,9 @@ export const DEFAULT_PREFERENCES: WorkoutPreferences = {
 
 const DIFFICULTY_MULTIPLIER: Record<Difficulty, number> = {
   easy: 1,
-  medium: 2,
-  hard: 3,
+  medium: 1.5,
+  hard: 2,
+  brutal: 2.5,
 };
 
 export const FAILURE_MODE_POINTS = 120;
@@ -154,7 +155,15 @@ export function saveEquipmentForLocation(
   }
 }
 
+const VALID_DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard', 'brutal'];
 const VALID_DURATIONS: DurationMinutes[] = [20, 40, 60, 90];
+
+function sanitizeDifficulty(val: unknown): Difficulty {
+  if (typeof val === 'string' && VALID_DIFFICULTIES.includes(val as Difficulty)) {
+    return val as Difficulty;
+  }
+  return DEFAULT_PREFERENCES.difficulty;
+}
 
 function sanitizeDuration(val: unknown): DurationMinutes {
   if (typeof val === 'number' && VALID_DURATIONS.includes(val as DurationMinutes)) {
@@ -175,7 +184,7 @@ export function loadPreferences(): WorkoutPreferences {
     if (!raw) return DEFAULT_PREFERENCES;
     const parsed = JSON.parse(raw) as Partial<WorkoutPreferences>;
     return {
-      difficulty: parsed.difficulty ?? DEFAULT_PREFERENCES.difficulty,
+      difficulty: sanitizeDifficulty(parsed.difficulty),
       duration: sanitizeDuration(parsed.duration),
       location: parsed.location ?? DEFAULT_PREFERENCES.location,
       equipment:
@@ -207,6 +216,7 @@ export function loadTodayState(): SavedDayState | null {
     }
     parsed.preferences = {
       ...parsed.preferences,
+      difficulty: sanitizeDifficulty(parsed.preferences?.difficulty),
       duration: sanitizeDuration(parsed.preferences?.duration),
     };
     return parsed;

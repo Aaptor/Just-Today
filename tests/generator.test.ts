@@ -18,7 +18,7 @@ import type {
   WorkoutPreferences,
 } from '../src/types';
 
-const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
+const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard', 'brutal'];
 const DURATIONS: DurationMinutes[] = [20, 40, 60, 90];
 const LOCATIONS: LocationPreset[] = ['home', 'quiet', 'gym', 'outdoors'];
 
@@ -359,45 +359,66 @@ describe('sports science quality invariants', () => {
       difficulty: Difficulty
     ): { value: number; unit: string } => {
       if (prescriptionType === 'seconds' || loadProfile === 'isometric') {
-        return {
-          value: difficulty === 'easy' ? 25 : difficulty === 'medium' ? 40 : 55,
-          unit: 'sec',
+        const vals: Record<Difficulty, number> = {
+          easy: 25,
+          medium: 35,
+          hard: 45,
+          brutal: 55,
         };
+        return { value: vals[difficulty], unit: 'sec' };
       }
       if (prescriptionType === 'per-side') {
         if (loadProfile === 'strength') {
-          return {
-            value: difficulty === 'easy' ? 5 : difficulty === 'medium' ? 8 : 10,
-            unit: '/ side',
+          const vals: Record<Difficulty, number> = {
+            easy: 4,
+            medium: 6,
+            hard: 8,
+            brutal: 10,
           };
+          return { value: vals[difficulty], unit: '/ side' };
         }
         if (loadProfile === 'endurance') {
-          return {
-            value: difficulty === 'easy' ? 10 : difficulty === 'medium' ? 14 : 18,
-            unit: '/ side',
+          const vals: Record<Difficulty, number> = {
+            easy: 10,
+            medium: 13,
+            hard: 16,
+            brutal: 18,
           };
+          return { value: vals[difficulty], unit: '/ side' };
         }
-        return {
-          value: difficulty === 'easy' ? 8 : difficulty === 'medium' ? 10 : 14,
-          unit: '/ side',
+        const vals: Record<Difficulty, number> = {
+          easy: 8,
+          medium: 10,
+          hard: 12,
+          brutal: 14,
         };
+        return { value: vals[difficulty], unit: '/ side' };
       }
       if (loadProfile === 'strength') {
-        return {
-          value: difficulty === 'easy' ? 6 : difficulty === 'medium' ? 8 : 12,
-          unit: 'reps',
+        const vals: Record<Difficulty, number> = {
+          easy: 6,
+          medium: 8,
+          hard: 10,
+          brutal: 12,
         };
+        return { value: vals[difficulty], unit: 'reps' };
       }
       if (loadProfile === 'endurance') {
-        return {
-          value: difficulty === 'easy' ? 12 : difficulty === 'medium' ? 16 : 20,
-          unit: 'reps',
+        const vals: Record<Difficulty, number> = {
+          easy: 12,
+          medium: 15,
+          hard: 18,
+          brutal: 20,
         };
+        return { value: vals[difficulty], unit: 'reps' };
       }
-      return {
-        value: difficulty === 'easy' ? 8 : difficulty === 'medium' ? 12 : 15,
-        unit: 'reps',
+      const vals: Record<Difficulty, number> = {
+        easy: 8,
+        medium: 10,
+        hard: 12,
+        brutal: 15,
       };
+      return { value: vals[difficulty], unit: 'reps' };
     };
 
     const prefsBase: Omit<WorkoutPreferences, 'difficulty'> = {

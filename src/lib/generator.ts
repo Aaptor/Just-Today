@@ -176,7 +176,11 @@ export function getPreferencesKey(prefs: WorkoutPreferences): string {
 
 /**
  * Evidence-based per-exercise set counts capped strictly at 2–3 sets so every
- * session stays crisp and high-effort without junk-volume fatigue.
+ * session stays crisp and high-effort without junk-volume fatigue:
+ * - Easy:   2 sets across every move
+ * - Medium: 2 sets on shorter runs (20m/40m) & finishers; 3 sets on compounds for 60m/90m
+ * - Hard:   3 sets on all compounds, 2 sets on core/conditioning finishers
+ * - Brutal: 3 sets on every move including finishers
  */
 function getSetsForExercise(
   exercise: Exercise,
@@ -191,28 +195,32 @@ function getSetsForExercise(
   const isFinisher =
     exercise.pattern === 'core' || exercise.pattern === 'conditioning';
 
-  if (difficulty === 'hard') {
+  if (difficulty === 'brutal') {
     return 3;
   }
 
-  if (difficulty === 'medium') {
+  if (difficulty === 'hard') {
     return isFinisher ? 2 : 3;
   }
 
-  // Easy: 2 sets on shorter sessions (20m/40m), 3 sets on primary compounds for 60m/90m
-  if (duration === 20 || duration === 40) {
-    return 2;
+  if (difficulty === 'medium') {
+    if (duration === 20 || duration === 40) {
+      return 2;
+    }
+    return isFinisher ? 2 : 3;
   }
-  return isFinisher ? 2 : 3;
+
+  // Easy: steady 2 sets across all moves
+  return 2;
 }
 
 /**
  * Evidence-based repetition & duration targets tailored to movement load profile
- * and calibrated for 2–3 high-effort sets across Easy / Medium / Hard:
- * - Strength compounds (pull-ups, heavy hinges, overhead press): 6 / 8 / 12 reps
- * - Hypertrophy compounds (squats, rows, push-ups, RDLs): 8 / 12 / 15 reps
- * - Endurance / postural accessories (face pulls, band pull-aparts, bridges): 12 / 16 / 20 reps
- * - Isometric holds & carries: 25 / 40 / 55 sec
+ * and smoothly graduated across Easy / Medium / Hard / Brutal:
+ * - Strength compounds (pull-ups, heavy hinges, overhead press): 6 / 8 / 10 / 12 reps
+ * - Hypertrophy compounds (squats, rows, push-ups, RDLs):        8 / 10 / 12 / 15 reps
+ * - Endurance / postural accessories (face pulls, bridges):     12 / 15 / 18 / 20 reps
+ * - Isometric holds & carries:                                  25 / 35 / 45 / 55 sec
  */
 function getTargetLabel(
   exercise: Exercise,
@@ -224,34 +232,68 @@ function getTargetLabel(
   }
 
   if (exercise.prescriptionType === 'seconds' || exercise.loadProfile === 'isometric') {
-    const secs =
-      difficulty === 'easy' ? 25 : difficulty === 'medium' ? 40 : 55;
-    return `${secs} sec`;
+    const secsByDiff: Record<Difficulty, number> = {
+      easy: 25,
+      medium: 35,
+      hard: 45,
+      brutal: 55,
+    };
+    return `${secsByDiff[difficulty]} sec`;
   }
 
   if (exercise.prescriptionType === 'per-side') {
     if (exercise.loadProfile === 'strength') {
-      const reps = difficulty === 'easy' ? 5 : difficulty === 'medium' ? 8 : 10;
-      return `${reps} / side`;
+      const repsByDiff: Record<Difficulty, number> = {
+        easy: 4,
+        medium: 6,
+        hard: 8,
+        brutal: 10,
+      };
+      return `${repsByDiff[difficulty]} / side`;
     }
     if (exercise.loadProfile === 'endurance') {
-      const reps = difficulty === 'easy' ? 10 : difficulty === 'medium' ? 14 : 18;
-      return `${reps} / side`;
+      const repsByDiff: Record<Difficulty, number> = {
+        easy: 10,
+        medium: 13,
+        hard: 16,
+        brutal: 18,
+      };
+      return `${repsByDiff[difficulty]} / side`;
     }
-    const reps = difficulty === 'easy' ? 8 : difficulty === 'medium' ? 10 : 14;
-    return `${reps} / side`;
+    const repsByDiff: Record<Difficulty, number> = {
+      easy: 8,
+      medium: 10,
+      hard: 12,
+      brutal: 14,
+    };
+    return `${repsByDiff[difficulty]} / side`;
   }
 
   if (exercise.loadProfile === 'strength') {
-    const reps = difficulty === 'easy' ? 6 : difficulty === 'medium' ? 8 : 12;
-    return `${reps} reps`;
+    const repsByDiff: Record<Difficulty, number> = {
+      easy: 6,
+      medium: 8,
+      hard: 10,
+      brutal: 12,
+    };
+    return `${repsByDiff[difficulty]} reps`;
   }
   if (exercise.loadProfile === 'endurance') {
-    const reps = difficulty === 'easy' ? 12 : difficulty === 'medium' ? 16 : 20;
-    return `${reps} reps`;
+    const repsByDiff: Record<Difficulty, number> = {
+      easy: 12,
+      medium: 15,
+      hard: 18,
+      brutal: 20,
+    };
+    return `${repsByDiff[difficulty]} reps`;
   }
-  const reps = difficulty === 'easy' ? 8 : difficulty === 'medium' ? 12 : 15;
-  return `${reps} reps`;
+  const repsByDiff: Record<Difficulty, number> = {
+    easy: 8,
+    medium: 10,
+    hard: 12,
+    brutal: 15,
+  };
+  return `${repsByDiff[difficulty]} reps`;
 }
 
 export function getEligibleExercises(
@@ -286,6 +328,7 @@ export function getEligibleExercises(
     if (strictDifficulty) {
       if (isFailure) {
         if (
+          !ex.difficulties.includes('brutal') &&
           !ex.difficulties.includes('hard') &&
           !ex.difficulties.includes('medium')
         ) {

@@ -36,7 +36,7 @@ const DIFFICULTY_OPTIONS: {
   label: string;
   tone: string;
   multiplier: string;
-  bars: 1 | 2 | 3;
+  bars: 1 | 2 | 3 | 4;
   code: string;
 }[] = [
   {
@@ -50,18 +50,26 @@ const DIFFICULTY_OPTIONS: {
   {
     value: 'medium',
     label: 'Medium',
-    tone: 'tone-lavender',
-    multiplier: '2× PTS',
+    tone: 'tone-sand',
+    multiplier: '1.5× PTS',
     bars: 2,
     code: '02',
   },
   {
     value: 'hard',
     label: 'Hard',
-    tone: 'tone-rose',
-    multiplier: '3× PTS',
+    tone: 'tone-peach',
+    multiplier: '2× PTS',
     bars: 3,
     code: '03',
+  },
+  {
+    value: 'brutal',
+    label: 'Brutal',
+    tone: 'tone-rose',
+    multiplier: '2.5× PTS',
+    bars: 4,
+    code: '04',
   },
 ];
 
@@ -179,10 +187,14 @@ function DifficultyFace({
   avatarConfig: AvatarConfig;
 }) {
   const mood =
-    level === 'hard' ? 'furious' : level === 'medium' ? 'disappointed' : 'smug';
+    level === 'brutal' || level === 'hard'
+      ? 'furious'
+      : level === 'medium'
+        ? 'disappointed'
+        : 'smug';
   const tierConfig: AvatarConfig = {
     ...avatarConfig,
-    color: level === 'hard' ? 'crimson' : 'volt',
+    color: level === 'brutal' ? 'crimson' : 'volt',
   };
   return (
     <MascotAvatar
@@ -608,7 +620,7 @@ export function SetupWizard({
       </button>
 
       {step === 0 && (
-        <div key="step-0" className="fighter-banners">
+        <div key="step-0" className="fighter-banners fighter-banners-4">
           {DIFFICULTY_OPTIONS.map((opt, idx) => {
             const key = `diff-${opt.value}`;
             return (
@@ -637,7 +649,7 @@ export function SetupWizard({
                 <span className="fighter-bottom">
                   <span className="fighter-label">{opt.label}</span>
                   <span className="fighter-meter" aria-hidden="true">
-                    {[1, 2, 3].map((barIdx) => (
+                    {[1, 2, 3, 4].map((barIdx) => (
                       <span
                         key={barIdx}
                         className={`fighter-bar ${

@@ -37,7 +37,12 @@ export interface CloudSessionInfo {
 const BACKUP_PREFIX = 'JT1-';
 const MAX_RECENT_EXERCISES = 12;
 
-const VALID_DIFFICULTIES = new Set<Difficulty>(['easy', 'medium', 'hard']);
+const VALID_DIFFICULTIES = new Set<Difficulty>([
+  'easy',
+  'medium',
+  'hard',
+  'brutal',
+]);
 const VALID_DURATIONS = new Set<DurationMinutes>([20, 40, 60, 90]);
 const VALID_LOCATIONS = new Set<LocationPreset>([
   'home',

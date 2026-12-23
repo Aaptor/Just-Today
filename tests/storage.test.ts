@@ -76,17 +76,21 @@ describe('storage utilities', () => {
     it('computes exact points across all duration × difficulty combinations', () => {
       const cases: Array<[DurationMinutes, Difficulty, number]> = [
         [20, 'easy', 20],
-        [20, 'medium', 40],
-        [20, 'hard', 60],
+        [20, 'medium', 30],
+        [20, 'hard', 40],
+        [20, 'brutal', 50],
         [40, 'easy', 40],
-        [40, 'medium', 80],
-        [40, 'hard', 120],
+        [40, 'medium', 60],
+        [40, 'hard', 80],
+        [40, 'brutal', 100],
         [60, 'easy', 60],
-        [60, 'medium', 120],
-        [60, 'hard', 180],
+        [60, 'medium', 90],
+        [60, 'hard', 120],
+        [60, 'brutal', 150],
         [90, 'easy', 90],
-        [90, 'medium', 180],
-        [90, 'hard', 270],
+        [90, 'medium', 135],
+        [90, 'hard', 180],
+        [90, 'brutal', 225],
       ];
 
       for (const [duration, difficulty, expected] of cases) {
@@ -95,13 +99,13 @@ describe('storage utilities', () => {
     });
 
     it('scales earned points proportionally to exercises actually completed', () => {
-      // Medium 40m = 80 pts across 6 planned exercises
-      expect(calculateEarnedPoints(40, 'medium', 0, 6)).toBe(0);
-      expect(calculateEarnedPoints(40, 'medium', 3, 6)).toBe(40);
-      expect(calculateEarnedPoints(40, 'medium', 1, 6)).toBe(13);
-      expect(calculateEarnedPoints(40, 'medium', 6, 6)).toBe(80);
+      // Hard 40m = 80 pts across 6 planned exercises
+      expect(calculateEarnedPoints(40, 'hard', 0, 6)).toBe(0);
+      expect(calculateEarnedPoints(40, 'hard', 3, 6)).toBe(40);
+      expect(calculateEarnedPoints(40, 'hard', 1, 6)).toBe(13);
+      expect(calculateEarnedPoints(40, 'hard', 6, 6)).toBe(80);
       // Never exceeds 100% even if completed > planned
-      expect(calculateEarnedPoints(40, 'medium', 8, 6)).toBe(80);
+      expect(calculateEarnedPoints(40, 'hard', 8, 6)).toBe(80);
 
       // Failure Mode awards 120 pts max scaled across 4 compounds
       expect(calculateWorkoutPoints(20, 'easy', 'failure')).toBe(120);
