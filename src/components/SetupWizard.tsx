@@ -67,11 +67,42 @@ const DURATION_OPTIONS: {
   value: DurationMinutes;
   label: string;
   tone: string;
+  movesLabel: string;
+  bars: 1 | 2 | 3 | 4;
+  code: string;
 }[] = [
-  { value: 20, label: '20 min', tone: 'tone-sky' },
-  { value: 40, label: '40 min', tone: 'tone-sage' },
-  { value: 60, label: '1 hour', tone: 'tone-lavender' },
-  { value: 90, label: '1 hr 30', tone: 'tone-peach' },
+  {
+    value: 20,
+    label: '20 min',
+    tone: 'tone-sky',
+    movesLabel: '5 MOVES',
+    bars: 1,
+    code: '20',
+  },
+  {
+    value: 40,
+    label: '40 min',
+    tone: 'tone-sage',
+    movesLabel: '6 MOVES',
+    bars: 2,
+    code: '40',
+  },
+  {
+    value: 60,
+    label: '1 hour',
+    tone: 'tone-lavender',
+    movesLabel: '8 MOVES',
+    bars: 3,
+    code: '60',
+  },
+  {
+    value: 90,
+    label: '1 hr 30',
+    tone: 'tone-peach',
+    movesLabel: '10 MOVES',
+    bars: 4,
+    code: '90',
+  },
 ];
 
 const LOCATION_OPTIONS: {
@@ -637,27 +668,41 @@ export function SetupWizard({
       )}
 
       {step === 1 && (
-        <div key="step-1" className="wizard-tiles wizard-stack-4">
+        <div key="step-1" className="fighter-banners fighter-banners-4">
           {DURATION_OPTIONS.map((opt, idx) => {
             const key = `dur-${opt.value}`;
             return (
               <button
                 key={opt.value}
                 type="button"
-                style={
-                  {
-                    '--tile-index': idx,
-                    '--stagger-x': getStaggerOffset(idx, DURATION_OPTIONS.length),
-                  } as CSSProperties
-                }
-                className={`wizard-tile tile-enter ${opt.tone} ${
+                style={{ '--tile-index': idx } as CSSProperties}
+                className={`fighter-banner ${opt.tone} ${
                   draft.duration === opt.value ? 'is-selected' : ''
                 } ${getSlashClass(key)}`}
                 onClick={() => handleSelectDuration(opt.value)}
               >
-                <span className="wizard-tile-content">
+                <span className="fighter-ghost-num" aria-hidden="true">
+                  {opt.code}
+                </span>
+
+                <span className="fighter-top-tag">{opt.movesLabel}</span>
+
+                <span className="fighter-portrait-wrap">
                   <DurationDial minutes={opt.value} />
-                  <span className="wizard-tile-label">{opt.label}</span>
+                </span>
+
+                <span className="fighter-bottom">
+                  <span className="fighter-label">{opt.label}</span>
+                  <span className="fighter-meter" aria-hidden="true">
+                    {[1, 2, 3, 4].map((barIdx) => (
+                      <span
+                        key={barIdx}
+                        className={`fighter-bar ${
+                          barIdx <= opt.bars ? 'is-lit' : ''
+                        }`}
+                      />
+                    ))}
+                  </span>
                 </span>
               </button>
             );

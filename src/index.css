@@ -1379,6 +1379,20 @@ button:focus-visible {
   }
 }
 
+/* 4-card fighter banner layout adapts cleanly to a crisp 2x2 grid on narrow phones */
+@media (max-width: 640px) {
+  .fighter-banners.fighter-banners-4 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .fighter-banners.fighter-banners-4 .fighter-banner {
+    padding: 16px 12px;
+  }
+}
+
 .wizard-tiles {
   position: relative;
   z-index: 2;
