@@ -1,5 +1,6 @@
 import { createSessionSeed, LOCATION_PRESETS } from './generator';
 import type {
+  AvatarConfig,
   Difficulty,
   DurationMinutes,
   Equipment,
@@ -14,6 +15,16 @@ const LOCATION_GEAR_KEY = 'daily_workout_location_gear_v1';
 const DAY_STATE_KEY = 'daily_workout_day_v2';
 const HISTORY_KEY = 'daily_workout_history_v3';
 const SESSION_SEED_KEY = 'daily_workout_session_seed_v1';
+const AVATAR_KEY = 'daily_workout_avatar_v1';
+
+export const AVATAR_UNLOCK_POINTS = 2000;
+
+export const DEFAULT_AVATAR: AvatarConfig = {
+  color: 'volt',
+  headgear: 'none',
+  eyewear: 'none',
+  outfit: 'none',
+};
 
 export const DEFAULT_PREFERENCES: WorkoutPreferences = {
   difficulty: 'medium',
@@ -226,4 +237,28 @@ export function recordCompletedWorkout(
   };
   saveHistory(next);
   return next;
+}
+
+export function loadAvatarConfig(): AvatarConfig {
+  try {
+    const raw = localStorage.getItem(AVATAR_KEY);
+    if (!raw) return DEFAULT_AVATAR;
+    const parsed = JSON.parse(raw) as Partial<AvatarConfig>;
+    return {
+      color: parsed.color ?? DEFAULT_AVATAR.color,
+      headgear: parsed.headgear ?? DEFAULT_AVATAR.headgear,
+      eyewear: parsed.eyewear ?? DEFAULT_AVATAR.eyewear,
+      outfit: parsed.outfit ?? DEFAULT_AVATAR.outfit,
+    };
+  } catch {
+    return DEFAULT_AVATAR;
+  }
+}
+
+export function saveAvatarConfig(config: AvatarConfig): void {
+  try {
+    localStorage.setItem(AVATAR_KEY, JSON.stringify(config));
+  } catch {
+    // Ignore storage errors
+  }
 }

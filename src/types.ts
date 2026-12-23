@@ -80,3 +80,40 @@ export interface WorkoutHistory {
   lastCompletedDate: string | null;
   totalPoints: number;
 }
+
+export type AvatarColor =
+  | 'volt'
+  | 'cyan'
+  | 'magenta'
+  | 'solar'
+  | 'violet'
+  | 'orange';
+
+export type AvatarHeadgear =
+  | 'none'
+  | 'headband'
+  | 'cap'
+  | 'crown'
+  | 'halo'
+  | 'horns';
+
+export type AvatarEyewear =
+  | 'none'
+  | 'shades'
+  | 'visor'
+  | 'eyepatch'
+  | 'scouter';
+
+export type AvatarOutfit =
+  | 'none'
+  | 'hoodie'
+  | 'chain'
+  | 'scarf'
+  | 'cape';
+
+export interface AvatarConfig {
+  color: AvatarColor;
+  headgear: AvatarHeadgear;
+  eyewear: AvatarEyewear;
+  outfit: AvatarOutfit;
+}

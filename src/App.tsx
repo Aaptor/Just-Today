@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AboutScreen } from './components/AboutScreen';
+import { AvatarScreen } from './components/AvatarScreen';
 import { CompletionView } from './components/CompletionView';
 import { ExerciseCard } from './components/ExerciseCard';
 import { HypeLoader } from './components/HypeLoader';
+import { MascotAvatar } from './components/MascotAvatar';
 import { SetupWizard } from './components/SetupWizard';
 import { StartScreen } from './components/StartScreen';
 import {
@@ -28,16 +30,19 @@ import {
   calculateWorkoutPoints,
   getOrCreateSessionSeed,
   getTodayDateKey,
+  loadAvatarConfig,
   loadHistory,
   loadPreferences,
   loadTodayState,
   recordCompletedWorkout,
+  saveAvatarConfig,
   saveHistory,
   savePreferences,
   saveSessionSeed,
   saveTodayState,
 } from './lib/storage';
 import type {
+  AvatarConfig,
   Equipment,
   PlannedExercise,
   WorkoutHistory,
@@ -81,6 +86,9 @@ interface CompletionSnapshot {
 
 export function App() {
   const [history, setHistory] = useState(() => loadHistory());
+  const [avatarConfig, setAvatarConfig] = useState<AvatarConfig>(() =>
+    loadAvatarConfig()
+  );
 
   const [initial] = useState(() => {
     const savedToday = loadTodayState();
@@ -135,6 +143,7 @@ export function App() {
   );
   const [showMenu, setShowMenu] = useState<boolean>(true);
   const [showAbout, setShowAbout] = useState<boolean>(false);
+  const [showAvatar, setShowAvatar] = useState<boolean>(false);
   const [showWizard, setShowWizard] = useState<boolean>(false);
   const [wizardFromMenu, setWizardFromMenu] = useState<boolean>(true);
   const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(false);
@@ -350,6 +359,25 @@ export function App() {
     setShowWizard(true);
   };
 
+  if (showAvatar) {
+    return (
+      <AvatarScreen
+        currentConfig={avatarConfig}
+        totalPoints={history.totalPoints}
+        onBack={() => {
+          setShowAvatar(false);
+          setShowMenu(true);
+        }}
+        onSave={(nextConfig) => {
+          saveAvatarConfig(nextConfig);
+          setAvatarConfig(nextConfig);
+          setShowAvatar(false);
+          setShowMenu(true);
+        }}
+      />
+    );
+  }
+
   if (showAbout) {
     return (
       <AboutScreen
@@ -372,6 +400,7 @@ export function App() {
     return (
       <StartScreen
         totalPoints={history.totalPoints}
+        avatarConfig={avatarConfig}
         hasActivePlan={hasGeneratedPlan}
         remainingCount={remainingCount}
         doneForToday={doneForToday}
@@ -388,6 +417,10 @@ export function App() {
           setShowWizard(false);
         }}
         onQuickLaunch={handleQuickLaunch}
+        onOpenAvatar={() => {
+          setShowMenu(false);
+          setShowAvatar(true);
+        }}
         onOpenAbout={() => {
           setShowMenu(false);
           setShowAbout(true);
@@ -423,8 +456,13 @@ export function App() {
       <CompletionView
         earnedPoints={lastEarnedPoints}
         totalPoints={history.totalPoints}
+        avatarConfig={avatarConfig}
         canUndo={completionSnapshot !== null}
         onUndo={handleUndoCompletion}
+        onOpenAvatar={() => {
+          setShowMenu(false);
+          setShowAvatar(true);
+        }}
         onBackToMenu={() => {
           haptic(10);
           setShowMenu(true);
@@ -473,29 +511,7 @@ export function App() {
                 aria-label="Return to main menu"
                 title="Main menu"
               >
-                <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                  <polygon
-                    points="13,4 51,4 60,13 60,51 51,60 13,60 4,51 4,13"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                    strokeLinejoin="miter"
-                  />
-                  <path
-                    d="M14 21L29 27.5M50 21L35 27.5"
-                    stroke="currentColor"
-                    strokeWidth="5"
-                    strokeLinecap="square"
-                  />
-                  <rect x="19" y="30" width="7" height="7" fill="currentColor" />
-                  <rect x="38" y="30" width="7" height="7" fill="currentColor" />
-                  <path
-                    d="M19 47L27 42.5L35 45.5L45 41.5"
-                    stroke="currentColor"
-                    strokeWidth="4.6"
-                    strokeLinecap="square"
-                    strokeLinejoin="miter"
-                  />
-                </svg>
+                <MascotAvatar config={avatarConfig} mood="angry" />
               </button>
 
               {!doneForToday && undoStack.length > 0 && (

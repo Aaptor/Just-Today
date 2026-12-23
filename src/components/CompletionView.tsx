@@ -1,10 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AVATAR_UNLOCK_POINTS } from '../lib/storage';
+import type { AvatarConfig } from '../types';
+import { MascotAvatar } from './MascotAvatar';
 
 interface CompletionViewProps {
   earnedPoints: number;
   totalPoints: number;
+  avatarConfig: AvatarConfig;
   canUndo: boolean;
   onUndo: () => void;
+  onOpenAvatar: () => void;
   onBackToMenu: () => void;
   onStartFresh: () => void;
 }
@@ -19,8 +24,10 @@ const WELL_DONE_LINES = [
 export function CompletionView({
   earnedPoints,
   totalPoints,
+  avatarConfig,
   canUndo,
   onUndo,
+  onOpenAvatar,
   onBackToMenu,
   onStartFresh,
 }: CompletionViewProps) {
@@ -28,10 +35,12 @@ export function CompletionView({
     () => WELL_DONE_LINES[Math.floor(Math.random() * WELL_DONE_LINES.length)],
     []
   );
+  const previousTotal = Math.max(0, totalPoints - earnedPoints);
+  const justUnlockedAvatar =
+    previousTotal < AVATAR_UNLOCK_POINTS && totalPoints >= AVATAR_UNLOCK_POINTS;
+
   const [displayEarned, setDisplayEarned] = useState(0);
-  const [displayTotal, setDisplayTotal] = useState(
-    Math.max(0, totalPoints - earnedPoints)
-  );
+  const [displayTotal, setDisplayTotal] = useState(previousTotal);
 
   useEffect(() => {
     const startTotal = Math.max(0, totalPoints - earnedPoints);
@@ -63,30 +72,7 @@ export function CompletionView({
         <span className="hype-corner br" aria-hidden="true" />
 
         <div className="victory-mascot" aria-hidden="true">
-          <svg viewBox="0 0 64 64" fill="none">
-            <polygon
-              points="13,4 51,4 60,13 60,51 51,60 13,60 4,51 4,13"
-              stroke="currentColor"
-              strokeWidth="3.2"
-              strokeLinejoin="miter"
-            />
-            {/* Proud fierce brows + cocky victory grin */}
-            <path
-              d="M15 22L28 26M49 22L36 26"
-              stroke="currentColor"
-              strokeWidth="4.2"
-              strokeLinecap="square"
-            />
-            <rect x="19" y="29" width="6.5" height="6.5" fill="currentColor" />
-            <rect x="38.5" y="29" width="6.5" height="6.5" fill="currentColor" />
-            <path
-              d="M19 42L28 47L46 41"
-              stroke="currentColor"
-              strokeWidth="4.2"
-              strokeLinecap="square"
-              strokeLinejoin="miter"
-            />
-          </svg>
+          <MascotAvatar config={avatarConfig} mood="proud" />
         </div>
 
         <span className="completion-kicker">// STAGE CLEAR</span>
@@ -97,6 +83,16 @@ export function CompletionView({
         <p className="completion-subtitle">
           TOTAL // {displayTotal.toLocaleString()} PTS
         </p>
+
+        {justUnlockedAvatar && (
+          <button
+            type="button"
+            className="victory-unlock-banner"
+            onClick={onOpenAvatar}
+          >
+            ★ 2,000 PTS REACHED — MASCOT STUDIO UNLOCKED! ▸▸
+          </button>
+        )}
 
         {canUndo && (
           <button

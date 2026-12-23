@@ -149,21 +149,57 @@ button:focus-visible {
 }
 
 .start-mark {
-  width: 76px;
-  height: 76px;
+  width: 104px;
+  height: 104px;
   color: var(--accent);
-  filter: drop-shadow(0 0 20px rgba(200, 255, 46, 0.3));
-  margin-bottom: 6px;
+  filter: drop-shadow(0 0 22px rgba(200, 255, 46, 0.28));
+  margin-bottom: 2px;
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .start-mark:hover {
-  transform: rotate(-4deg) scale(1.06);
+  transform: rotate(-4deg) scale(1.07);
 }
 
 .start-mark svg {
   width: 100%;
   height: 100%;
+}
+
+/* Minecraft-style slanted bouncing splash pop-up */
+.start-title-wrap {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 6px;
+}
+
+.mc-splash {
+  position: absolute;
+  right: -14px;
+  bottom: -16px;
+  transform: rotate(-11deg);
+  transform-origin: center;
+  font-family: var(--font-mono);
+  font-size: clamp(0.7rem, 2.5vw, 0.9rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffb800;
+  text-shadow:
+    2px 2px 0 #0b0d12,
+    0 0 14px rgba(255, 184, 0, 0.55);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: mcSplashBounce 1.15s ease-in-out infinite;
+}
+
+@keyframes mcSplashBounce {
+  0%,
+  100% {
+    transform: rotate(-11deg) scale(0.95);
+  }
+  50% {
+    transform: rotate(-11deg) scale(1.09);
+  }
 }
 
 .start-title {
@@ -290,7 +326,7 @@ button:focus-visible {
 }
 
 .start-about-btn {
-  margin-top: 6px;
+  margin-top: 2px;
   padding: 10px 16px;
   font-family: var(--font-mono);
   font-size: 0.78rem;
@@ -303,6 +339,230 @@ button:focus-visible {
 
 .start-about-btn:hover {
   color: var(--accent);
+}
+
+.start-studio-btn {
+  width: 100%;
+  padding: 12px 18px;
+  clip-path: polygon(
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%,
+    0 10px
+  );
+  background: rgba(18, 21, 30, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.14s ease, color 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.start-studio-btn:hover {
+  border-color: rgba(255, 184, 0, 0.45);
+  color: var(--text);
+}
+
+.start-studio-btn.is-unlocked {
+  background: rgba(255, 184, 0, 0.12);
+  border-color: rgba(255, 184, 0, 0.45);
+  color: #ffb800;
+}
+
+.start-studio-btn.is-unlocked:hover {
+  background: rgba(255, 184, 0, 0.22);
+}
+
+.start-studio-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.start-studio-pts {
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+
+.start-studio-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.start-studio-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #ffb800;
+  transform-origin: left center;
+}
+
+/* ================= MASCOT STUDIO SCREEN ================= */
+.avatar-main {
+  flex: 1;
+  width: min(92%, 680px);
+  margin: 0 auto;
+  padding: 18px 0 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.avatar-lock-banner {
+  padding: 10px 14px;
+  background: rgba(255, 184, 0, 0.12);
+  border: 1px solid rgba(255, 184, 0, 0.4);
+  color: #ffb800;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.avatar-stage {
+  position: relative;
+  padding: 28px 20px 20px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(18, 21, 30, 0.92) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.avatar-preview-svg {
+  width: clamp(132px, 34vw, 180px);
+  height: clamp(132px, 34vw, 180px);
+  filter: drop-shadow(0 0 26px rgba(200, 255, 46, 0.2));
+}
+
+.avatar-stage-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.avatar-mini-btn {
+  padding: 6px 12px;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.avatar-mini-btn:hover {
+  background: rgba(200, 255, 46, 0.2);
+  color: var(--accent);
+}
+
+.avatar-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.avatar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.avatar-group-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.avatar-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.avatar-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+  background: rgba(18, 21, 30, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: background-color 0.14s ease, color 0.14s ease,
+    border-color 0.14s ease;
+}
+
+.avatar-chip:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.avatar-chip.active {
+  background: rgba(200, 255, 46, 0.16);
+  border-color: var(--chip-color, var(--accent));
+  color: var(--chip-color, var(--accent));
+}
+
+.avatar-swatch {
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+}
+
+.wizard-go-bar.is-locked-bar {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  border-top-color: rgba(255, 255, 255, 0.15);
+  cursor: not-allowed;
+}
+
+.wizard-go-bar.is-locked-bar:hover {
+  background: rgba(255, 255, 255, 0.1);
+  letter-spacing: 0.1em;
+}
+
+.victory-unlock-banner {
+  margin-top: 10px;
+  padding: 10px 16px;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  background: #ffb800;
+  color: #0b0d12;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  transition: filter 0.14s ease, transform 0.12s ease;
+}
+
+.victory-unlock-banner:hover {
+  filter: brightness(1.08);
+  transform: scale(1.02);
 }
 
 /* ================= ABOUT / BRIEFING SCREEN ================= */
@@ -784,9 +1044,9 @@ button:focus-visible {
 }
 
 .home-logo-btn {
-  width: 34px;
-  height: 34px;
-  padding: 2px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   flex-shrink: 0;
   color: var(--accent);
   display: inline-flex;
@@ -1178,8 +1438,8 @@ button:focus-visible {
 }
 
 .victory-mascot {
-  width: 72px;
-  height: 72px;
+  width: 96px;
+  height: 96px;
   color: var(--accent);
   filter: drop-shadow(0 0 22px rgba(200, 255, 46, 0.35));
   margin-bottom: 4px;

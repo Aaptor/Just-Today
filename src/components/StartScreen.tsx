@@ -1,9 +1,13 @@
+import { useMemo } from 'react';
 import { formatDurationShort, LOCATION_PRESETS } from '../lib/generator';
 import { playStepSelect } from '../lib/sound';
-import type { WorkoutPreferences } from '../types';
+import { AVATAR_UNLOCK_POINTS } from '../lib/storage';
+import type { AvatarConfig, WorkoutPreferences } from '../types';
+import { MascotAvatar } from './MascotAvatar';
 
 interface StartScreenProps {
   totalPoints: number;
+  avatarConfig: AvatarConfig;
   hasActivePlan: boolean;
   remainingCount: number;
   doneForToday: boolean;
@@ -13,8 +17,32 @@ interface StartScreenProps {
   onStartSetup: () => void;
   onResumePlan: () => void;
   onQuickLaunch: () => void;
+  onOpenAvatar: () => void;
   onOpenAbout: () => void;
 }
+
+const SPLASH_TEXTS_LOCKED = [
+  'NO SKIPPING LEGS!',
+  '2000 PTS = DRIP UNLOCK!',
+  'ONE MORE REP!',
+  'WATER CHECK!',
+  'ZERO EXCUSES!',
+  'FASTER THAN SCROLLING!',
+  'GRIT THOSE TEETH!',
+  'CUSTOMIZE ME AT 2K PTS!',
+  'PROGRESSIVE OVERLOAD!',
+  'JUST TODAY!',
+];
+
+const SPLASH_TEXTS_UNLOCKED = [
+  'MASCOT DRIP UNLOCKED!',
+  'LOOKING SHARP!',
+  'NO SKIPPING LEGS!',
+  'ONE MORE REP!',
+  'WATER CHECK!',
+  'CERTIFIED GRINDER!',
+  'JUST TODAY!',
+];
 
 function formatHudDate(): string {
   const now = new Date();
@@ -30,6 +58,7 @@ function formatHudDate(): string {
 
 export function StartScreen({
   totalPoints,
+  avatarConfig,
   hasActivePlan,
   remainingCount,
   doneForToday,
@@ -39,8 +68,17 @@ export function StartScreen({
   onStartSetup,
   onResumePlan,
   onQuickLaunch,
+  onOpenAvatar,
   onOpenAbout,
 }: StartScreenProps) {
+  const avatarUnlocked = totalPoints >= AVATAR_UNLOCK_POINTS;
+  const unlockProgress = Math.min(1, totalPoints / AVATAR_UNLOCK_POINTS);
+
+  const splashText = useMemo(() => {
+    const pool = avatarUnlocked ? SPLASH_TEXTS_UNLOCKED : SPLASH_TEXTS_LOCKED;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }, [avatarUnlocked]);
+
   const handleStart = () => {
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
       navigator.vibrate(12);
@@ -121,33 +159,33 @@ export function StartScreen({
 
       <main className="start-main">
         <div className="start-hero tile-enter">
-          <div className="start-mark" aria-hidden="true">
-            <svg viewBox="0 0 64 64" fill="none">
-              <polygon
-                points="13,4 51,4 60,13 60,51 51,60 13,60 4,51 4,13"
-                stroke="currentColor"
-                strokeWidth="3.2"
-                strokeLinejoin="miter"
-              />
-              <path
-                d="M14 21L29 27.5M50 21L35 27.5"
-                stroke="currentColor"
-                strokeWidth="4.5"
-                strokeLinecap="square"
-              />
-              <rect x="19" y="29.5" width="6.5" height="6.5" fill="currentColor" />
-              <rect x="38.5" y="29.5" width="6.5" height="6.5" fill="currentColor" />
-              <path
-                d="M19 46.5L27 42L35 45L45 41"
-                stroke="currentColor"
-                strokeWidth="4.2"
-                strokeLinecap="square"
-                strokeLinejoin="miter"
-              />
-            </svg>
+          <button
+            type="button"
+            className="start-mark"
+            onClick={() => {
+              playStepSelect(1);
+              onOpenAvatar();
+            }}
+            aria-label="Open Mascot Studio"
+            title={
+              avatarUnlocked
+                ? 'Customize Mascot'
+                : `Mascot Studio (unlocks at ${AVATAR_UNLOCK_POINTS.toLocaleString()} pts)`
+            }
+          >
+            <MascotAvatar
+              config={avatarConfig}
+              mood={doneForToday ? 'proud' : 'angry'}
+            />
+          </button>
+
+          <div className="start-title-wrap">
+            <h1 className="start-title">JUST TODAY</h1>
+            <span className="mc-splash" aria-hidden="true">
+              {splashText}
+            </span>
           </div>
 
-          <h1 className="start-title">JUST TODAY</h1>
           <p className="start-tagline">ONE PLAN. TODAY ONLY.</p>
 
           {doneForToday && (
@@ -195,6 +233,34 @@ export function StartScreen({
               </button>
             </>
           )}
+
+          <button
+            type="button"
+            className={`start-studio-btn ${avatarUnlocked ? 'is-unlocked' : ''}`}
+            onClick={() => {
+              playStepSelect(2);
+              onOpenAvatar();
+            }}
+          >
+            <span className="start-studio-row">
+              <span>
+                {avatarUnlocked ? '★ MASCOT STUDIO' : '🔒 MASCOT STUDIO'}
+              </span>
+              <span className="start-studio-pts">
+                {avatarUnlocked
+                  ? 'CUSTOMIZE'
+                  : `${totalPoints.toLocaleString()} / ${AVATAR_UNLOCK_POINTS.toLocaleString()} PTS`}
+              </span>
+            </span>
+            {!avatarUnlocked && (
+              <span className="start-studio-bar" aria-hidden="true">
+                <span
+                  className="start-studio-fill"
+                  style={{ transform: `scaleX(${unlockProgress})` }}
+                />
+              </span>
+            )}
+          </button>
 
           <button
             type="button"
