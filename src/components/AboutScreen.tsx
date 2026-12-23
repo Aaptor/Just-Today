@@ -1,5 +1,12 @@
-import type { CSSProperties } from 'react';
-import { playBack, playStepSelect } from '../lib/sound';
+import { useEffect, useState } from 'react';
+import {
+  playBack,
+  playEquipToggle,
+  playReluctantLift,
+  playRemove,
+  playStageClear,
+  playStepSelect,
+} from '../lib/sound';
 import type { AvatarConfig } from '../types';
 import { MascotAvatar } from './MascotAvatar';
 
@@ -9,59 +16,300 @@ interface AboutScreenProps {
   onStartSetup: () => void;
 }
 
-const CLIVE_CREDENTIALS = [
-  { label: 'ROLE', value: 'HEAD OF PE (ACTING)' },
-  { label: 'PEAK', value: '1998 COUNTY TRIALS' },
-  { label: 'BLEEP TEST', value: 'LVL 11.2 (UNVERIFIED)' },
-];
+type BriefingTab = 'clive' | 'playbook';
 
-const CLIVE_NOTES = [
-  'Nearly signed semi-pro in 1998 before a suspect hamstring in county trials and still brings it up every Tuesday.',
-  'Wears polyester PE shorts outdoors in November purely to inform everyone they are “just not moving fast enough.”',
-  'Has not demonstrated a single press-up since 2009 (“protecting the rotator cuff”) while lecturing everyone on explosiveness.',
-  'Keeps a crate of unclaimed lost-property plimsolls in the PE office for anyone who forgets their kit.',
-];
+interface DeskArtifact {
+  id: string;
+  code: string;
+  title: string;
+  shortTag: string;
+  claimLabel: string;
+  claim: string;
+  reality: string;
+  cliveReaction: string;
+  lockedUntil?: number;
+}
 
-const TRAINING_RULES = [
+const DESK_ARTIFACTS: DeskArtifact[] = [
   {
+    id: 'trials',
     code: '01',
-    title: 'PUSH CLOSE TO FAILURE',
-    body: 'Effort is the primary driver of results. Choose a weight, angle, or pace where the last 2–3 reps slow down and feel genuinely challenging — finish each set with roughly 1–2 clean reps left in the tank.',
+    title: 'COUNTY TRIALS ’98',
+    shortTag: 'PROGRAMME',
+    claimLabel: 'CLIVE’S VERSION',
+    claim:
+      '“Inches from a semi-pro contract. Took a brutal touchline challenge in the third round.”',
+    reality:
+      'Match-day physiotherapist log: pulled left hamstring during the warm-up jog 9 minutes before kick-off. Never touched the ball.',
+    cliveReaction:
+      'Oi! That pitch was practically a bog, sunshine! Put that programme back!',
   },
   {
+    id: 'bleep',
     code: '02',
-    title: 'PROGRESSIVE OVERLOAD',
-    body: 'Your body adapts only when asked to do slightly more over time. Once a workout feels manageable, nudge the challenge up: add 1–2 reps, slow the lowering phase to 3 seconds, rest slightly less, or increase weight.',
+    title: 'BLEEP TEST BINDER',
+    shortTag: 'LVL 11.2',
+    claimLabel: 'STAFFROOM RECORD',
+    claim:
+      '“Unbeaten Level 11.2. Set it in front of the whole department. Don’t bother checking.”',
+    reality:
+      'Laminated sheet shows “11.2” written in blue Biro over thick Tipp-Ex. Witness signature (“C. Clive”) matches the athlete signature.',
+    cliveReaction:
+      'The ink smudged in the sports-hall humidity! Stop scrutinising my binder!',
   },
   {
+    id: 'shorts',
     code: '03',
-    title: 'CONTROL EVERY REP',
-    body: 'Own the lowering (eccentric) phase for ~2 seconds instead of rushing or bouncing. Exercises are ordered heavy compounds first and core/finishers last so your form stays crisp and your joints stay protected.',
+    title: 'NOVEMBER SHORTS',
+    shortTag: '3°C SLEET',
+    claimLabel: 'WEATHER POLICY',
+    claim:
+      '“Polyester shorts in November. It’s never cold — people are just not moving fast enough.”',
+    reality:
+      'Maintains a 2000W fan heater directly under the PE office desk on setting 3 and wears thermal base-shorts nobody is allowed to mention.',
+    cliveReaction:
+      'That heater is strictly for drying damp rugby bibs, mate! Mind your business!',
   },
   {
+    id: 'crate',
     code: '04',
-    title: 'CONSISTENCY > PERFECTION',
-    body: 'An Easy 20-minute run you actually finish beats a perfect 90-minute program you skip. Aim for 2–4 sessions a week, listen to your energy each morning, and just clear today’s board.',
+    title: 'LOST-PROPERTY CRATE',
+    shortTag: 'KIT BIN',
+    claimLabel: 'DISCIPLINE TOOL',
+    claim:
+      '“Forget your kit, you borrow from the crate. Builds character and personal responsibility.”',
+    reality:
+      'Contains 14 exclusively left-footed plimsolls, one stiff 2007 Umbro top, and a whistle nobody has touched since the Coalition government.',
+    cliveReaction:
+      'Nothing builds grit faster than running cross-country in two left plimsolls, champ.',
+  },
+  {
+    id: 'mug',
+    code: '05',
+    title: 'STAFFROOM MUG',
+    shortTag: '4 SUGARS',
+    claimLabel: 'DAILY FUEL',
+    claim:
+      '“Fuels an elite touchline mindset. Hydration and focus — that’s what separates pros.”',
+    reality:
+      'Chipped mug reading “WORLD’S OKAYEST COACH” — receipt taped inside lid shows he bought it himself at Leigh Delamere services in 2011.',
+    cliveReaction:
+      'It was an ironic purchase! Four sugars is rapid-release glycogen, lad!',
+  },
+  {
+    id: 'incident',
+    code: '06',
+    title: 'THE 2009 INCIDENT',
+    shortTag: 'CLASSIFIED',
+    claimLabel: 'OFFICIAL EXCUSE',
+    claim:
+      '“I don’t demonstrate press-ups anymore purely to protect an old rotator-cuff war wound.”',
+    reality:
+      'Attempted one “explosive clap press-up” in front of Year 11, audibly split his polo shirt down the back, blamed “uneven sports-hall parquet,” and has coached from a folding chair ever since.',
+    cliveReaction:
+      'OI!! WHO GAVE YOU CLEARANCE FOR FILE 06?! SHUT THAT RIGHT NOW — TWO LAPS OF THE ASTROTURF!!',
+    lockedUntil: 3,
   },
 ];
+
+const EFFORT_STAGES = [
+  {
+    level: 1,
+    tag: 'TOO LIGHT · 5+ RIR',
+    bars: 2,
+    tone: 'is-muted',
+    caption: 'Feels breezy. Good for warming up, but muscles get zero reason to adapt.',
+    clive: 'Are we exercising or stretching for assembly, sunshine? Pick it up.',
+  },
+  {
+    level: 2,
+    tag: 'STEADY · 3–4 RIR',
+    bars: 4,
+    tone: 'is-mid',
+    caption: 'Heart rate climbs and reps feel honest — solid base work, not quite peak stimulus.',
+    clive: 'Getting warmer, champ. Still look like you’ve got three in the tank.',
+  },
+  {
+    level: 3,
+    tag: 'SWEET SPOT · 1–2 RIR ★',
+    bars: 6,
+    tone: 'is-sweet',
+    caption:
+      'Last 2–3 reps visibly slow down while form stays crisp. Maximum hypertrophy & strength stimulus.',
+    clive: 'Now THAT’S proper graft. Almost reminds me of my ’98 pre-season.',
+  },
+  {
+    level: 4,
+    tag: 'ABSOLUTE FAILURE ☠',
+    bars: 8,
+    tone: 'is-failure',
+    caption:
+      'Muscles physically cannot complete another clean rep. Save this for Failure Mode or final sets.',
+    clive: 'Empty tank! Whistle’s out — don’t collapse on my newly varnished floor.',
+  },
+];
+
+const OVERLOAD_STEPS = [
+  { week: 'WK 01', rx: '3 × 8 REPS', note: 'Baseline: crisp control, 2 reps left in tank.' },
+  { week: 'WK 02', rx: '3 × 10 REPS', note: 'Nudge +1–2 reps with the exact same setup.' },
+  { week: 'WK 03', rx: '3 × 10 (3s DOWN)', note: 'Slow the lowering phase to raise tension.' },
+  { week: 'WK 04', rx: 'NEXT WEIGHT / ANGLE', note: 'Level up load or leverage, then climb again.' },
+];
+
+const TEMPO_PHASES = [
+  { label: 'LOWER (3s)', pct: 25, cue: 'Resist gravity — own the eccentric.' },
+  { label: 'LOWER (2s)', pct: 55, cue: 'Stay tight, zero bouncing at the bottom.' },
+  { label: 'PAUSE (1s)', pct: 80, cue: 'Dead stop. Kill all momentum.' },
+  { label: 'DRIVE UP (1s)', pct: 100, cue: 'Explode smoothly back to lockout!' },
+];
+
+const HABIT_GRIDS = {
+  perfect: {
+    label: '“PERFECT” 90-MIN SPREADSHEET',
+    stat: '3 / 28 DAYS DONE · BURNT OUT WK 1',
+    cells: [
+      1, 1, 0, 1, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0,
+    ],
+  },
+  today: {
+    label: 'JUST TODAY (20–40 MIN, 3×/WK)',
+    stat: '13 / 28 DAYS DONE · UNSTOPPABLE',
+    cells: [
+      1, 0, 1, 0, 1, 0, 0,
+      1, 0, 1, 0, 0, 1, 0,
+      1, 0, 0, 1, 0, 1, 0,
+      1, 0, 1, 0, 1, 0, 1,
+    ],
+  },
+};
 
 export function AboutScreen({
   avatarConfig,
   onBack,
   onStartSetup,
 }: AboutScreenProps) {
+  const [activeTab, setActiveTab] = useState<BriefingTab>('clive');
+
+  // Clive Desk state
+  const [openedIds, setOpenedIds] = useState<string[]>([]);
+  const [selectedArtifactId, setSelectedArtifactId] = useState<string | null>(
+    null
+  );
+  const [revealedRealityIds, setRevealedRealityIds] = useState<string[]>([]);
+  const [deskShakeKey, setDeskShakeKey] = useState(0);
+
+  // Interactive Playbook state
+  const [drillIndex, setDrillIndex] = useState(0);
+  const [effortIdx, setEffortIdx] = useState(0);
+  const [overloadIdx, setOverloadIdx] = useState(0);
+  const [tempoRunning, setTempoRunning] = useState(false);
+  const [tempoStep, setTempoStep] = useState(0);
+  const [habitMode, setHabitMode] = useState<'today' | 'perfect'>('today');
+
+  useEffect(() => {
+    if (!tempoRunning) return;
+    const id = window.setInterval(() => {
+      setTempoStep((prev) => {
+        const next = (prev + 1) % TEMPO_PHASES.length;
+        playStepSelect(next === 3 ? 3 : 0);
+        return next;
+      });
+    }, 850);
+    return () => window.clearInterval(id);
+  }, [tempoRunning]);
+
+  const unlockedCount = openedIds.length;
+  const totalFiles = DESK_ARTIFACTS.length;
+  const incidentUnlocked = unlockedCount >= 3;
+  const incidentOpened = openedIds.includes('incident');
+
+  const selectedArtifact =
+    DESK_ARTIFACTS.find((a) => a.id === selectedArtifactId) ?? null;
+  const isRealityRevealed =
+    selectedArtifact !== null &&
+    revealedRealityIds.includes(selectedArtifact.id);
+
+  // Dynamic Clive mood escalates as you dig deeper into his life!
+  const cliveMood: 'smug' | 'disappointed' | 'furious' = incidentOpened
+    ? 'furious'
+    : unlockedCount >= 3 || isRealityRevealed
+      ? 'disappointed'
+      : 'smug';
+
+  const cliveLiveQuote = (() => {
+    if (selectedArtifact) {
+      if (isRealityRevealed) return selectedArtifact.cliveReaction;
+      return selectedArtifact.claim.replace(/^“|”$/g, '');
+    }
+    if (unlockedCount === 0) {
+      return 'Quick briefing, sunshine. Tap a file on my desk if you want to admire real 1998 PE pedigree — and don’t go snooping.';
+    }
+    if (incidentOpened) {
+      return 'That file was strictly confidential! Close the binder and start warming up immediately!';
+    }
+    return `You’ve opened ${unlockedCount} of ${totalFiles} files. Enough noseying about — check the Playbook or hit Start.`;
+  })();
+
+  const handleOpenArtifact = (artifact: DeskArtifact) => {
+    if (artifact.lockedUntil && unlockedCount < artifact.lockedUntil) {
+      playRemove();
+      return;
+    }
+
+    const isFirstOpen = !openedIds.includes(artifact.id);
+    if (isFirstOpen) {
+      setOpenedIds((prev) => [...prev, artifact.id]);
+    }
+    setSelectedArtifactId(artifact.id);
+
+    if (artifact.id === 'incident') {
+      if (!revealedRealityIds.includes('incident')) {
+        setRevealedRealityIds((prev) => [...prev, 'incident']);
+      }
+      setDeskShakeKey((k) => k + 1);
+      playReluctantLift();
+      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+        navigator.vibrate([25, 30, 35]);
+      }
+    } else {
+      playStepSelect(isFirstOpen ? 2 : 1);
+    }
+  };
+
+  const handleRevealReality = (id: string) => {
+    if (!revealedRealityIds.includes(id)) {
+      setRevealedRealityIds((prev) => [...prev, id]);
+      playEquipToggle(true);
+      if (id === 'incident') {
+        setDeskShakeKey((k) => k + 1);
+      }
+    } else {
+      playStepSelect(0);
+    }
+  };
+
   const handleBack = () => {
+    setTempoRunning(false);
     playBack();
     onBack();
   };
 
   const handleStart = () => {
+    setTempoRunning(false);
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
       navigator.vibrate(12);
     }
     playStepSelect(0);
     onStartSetup();
   };
+
+  const currentEffort = EFFORT_STAGES[effortIdx];
+  const currentOverload = OVERLOAD_STEPS[overloadIdx];
+  const currentTempo = TEMPO_PHASES[tempoStep];
+  const currentHabit = HABIT_GRIDS[habitMode];
 
   return (
     <div className="about-screen">
@@ -75,76 +323,459 @@ export function AboutScreen({
           >
             ← MENU
           </button>
-          <span className="about-tag">// BRIEFING</span>
+          <span className="about-tag">
+            // BRIEFING · {unlockedCount}/{totalFiles} FILES
+          </span>
         </div>
       </header>
 
       <main className="about-main">
-        <section className="about-card about-hero-card tile-enter">
-          <div className="about-mugshot-stage" aria-hidden="true">
-            <span className="about-mugshot-line is-top">5&apos;8&quot;</span>
-            <span className="about-mugshot-line is-mid">5&apos;7&quot;</span>
-            <span className="about-mugshot-line is-bot">5&apos;6&quot;</span>
-            <div className="about-mascot">
-              <MascotAvatar config={avatarConfig} mood="smug" />
-            </div>
-            <span className="about-mugshot-tag">SELF-SUBMITTED // HEADSHOT</span>
-          </div>
-          <div className="about-hero-heading">
-            <span className="about-kicker">// A WORD FROM CLIVE</span>
-            <h1 className="about-title">ONE PLAN. TODAY ONLY.</h1>
-          </div>
-          <p className="about-copy">
-            <strong>Just Today</strong> strips away 12-week spreadsheets,
-            accounts, and decision fatigue: pick your settings, get one
-            balanced, science-backed daily workout, and clear the board.
-          </p>
-          <p className="about-copy">
-            “Alright, eyes up — Mr. Clive here. Acting Head of PE, natural
-            athlete, nearly went semi-pro in ’98. I’m not here to baby you; I’m
-            here because somebody has to keep standards up in this sports hall.
-            Follow the four rules below properly, or it’s laps of the astroturf.”
-          </p>
-
-          <div className="clive-dossier-stats" aria-label="Clive credentials">
-            {CLIVE_CREDENTIALS.map((stat) => (
-              <div key={stat.label} className="clive-stat-cell">
-                <span className="clive-stat-label">{stat.label}</span>
-                <span className="clive-stat-value">{stat.value}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="clive-offences">
-            <span className="clive-offences-label">
-              // SELF-SUBMITTED BIO
+        {/* Top 2-Mode Pixel Cartridge Switcher */}
+        <div className="briefing-tabs" role="tablist" aria-label="Briefing sections">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'clive'}
+            className={`briefing-tab-btn ${activeTab === 'clive' ? 'is-active' : ''}`}
+            onClick={() => {
+              setTempoRunning(false);
+              playStepSelect(1);
+              setActiveTab('clive');
+            }}
+          >
+            <span>CLIVE’S DESK</span>
+            <span className="briefing-tab-pill">
+              {unlockedCount}/{totalFiles}
             </span>
-            <ul className="clive-offences-list">
-              {CLIVE_NOTES.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </section>
+          </button>
 
-        <section className="about-rules" aria-label="What to focus on">
-          <h2 className="about-section-label">// WHAT TO FOCUS ON</h2>
-          <div className="about-rule-list">
-            {TRAINING_RULES.map((rule, idx) => (
-              <article
-                key={rule.code}
-                className="about-card tile-enter"
-                style={{ '--tile-index': idx + 1 } as CSSProperties}
-              >
-                <div className="about-rule-head">
-                  <span className="about-rule-code">{rule.code}</span>
-                  <h3 className="about-rule-title">{rule.title}</h3>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'playbook'}
+            className={`briefing-tab-btn ${activeTab === 'playbook' ? 'is-active' : ''}`}
+            onClick={() => {
+              playStepSelect(2);
+              setActiveTab('playbook');
+            }}
+          >
+            <span>THE PLAYBOOK</span>
+            <span className="briefing-tab-pill">4 DRILLS</span>
+          </button>
+        </div>
+
+        {activeTab === 'clive' ? (
+          <section
+            key={`desk-${deskShakeKey}`}
+            className={`briefing-desk-panel ${
+              deskShakeKey > 0 && incidentOpened ? 'is-desk-rattled' : ''
+            }`}
+            aria-label="Mr. Clive's PE Office Desk"
+          >
+            {/* Live reacting Mr. Clive Mugshot + Speech Feed */}
+            <div className="briefing-clive-stage">
+              <div className="about-mugshot-stage is-compact" aria-hidden="true">
+                <span className="about-mugshot-line is-top">5&apos;8&quot;</span>
+                <span className="about-mugshot-line is-mid">5&apos;7&quot;</span>
+                <span className="about-mugshot-line is-bot">5&apos;6&quot;</span>
+                <div className="about-mascot is-desk-size">
+                  <MascotAvatar config={avatarConfig} mood={cliveMood} />
                 </div>
-                <p className="about-copy">{rule.body}</p>
+                <span className="about-mugshot-tag">
+                  {incidentOpened
+                    ? 'COMPOSURE: LOST'
+                    : unlockedCount >= 3
+                      ? 'SWEATING'
+                      : 'HEAD OF PE (ACTING)'}
+                </span>
+              </div>
+
+              <div className="briefing-live-feed" role="status" aria-live="polite">
+                <div className="briefing-feed-head">
+                  <span className="about-kicker">// MR. CLIVE</span>
+                  <span className="briefing-progress-dots" aria-hidden="true">
+                    {DESK_ARTIFACTS.map((art) => (
+                      <span
+                        key={art.id}
+                        className={`briefing-dot ${
+                          openedIds.includes(art.id) ? 'is-lit' : ''
+                        } ${art.id === 'incident' ? 'is-secret' : ''}`}
+                      />
+                    ))}
+                  </span>
+                </div>
+                <p className="briefing-live-quote">“{cliveLiveQuote}”</p>
+              </div>
+            </div>
+
+            {/* Interactive 2x3 PE Office Evidence Desk */}
+            <div className="desk-grid-head">
+              <span className="about-section-label">
+                // TAP ITEMS ON CLIVE’S DESK TO DIG DEEPER
+              </span>
+              {!incidentUnlocked && (
+                <span className="desk-unlock-hint">
+                  OPEN {3 - unlockedCount} MORE TO UNLOCK #06
+                </span>
+              )}
+              {incidentUnlocked && !incidentOpened && (
+                <span className="desk-unlock-hint is-ready">
+                  FILE #06 UNLOCKED!
+                </span>
+              )}
+              {incidentOpened && (
+                <span className="desk-unlock-hint is-cleared">
+                  CASE FILE EXPOSED
+                </span>
+              )}
+            </div>
+
+            <div className="desk-grid">
+              {DESK_ARTIFACTS.map((art) => {
+                const isLocked =
+                  art.lockedUntil !== undefined &&
+                  unlockedCount < art.lockedUntil;
+                const isOpened = openedIds.includes(art.id);
+                const isSelected = selectedArtifactId === art.id;
+                const isExposed = revealedRealityIds.includes(art.id);
+                return (
+                  <button
+                    key={art.id}
+                    type="button"
+                    className={`desk-item-btn ${isSelected ? 'is-selected' : ''} ${
+                      isOpened ? 'is-opened' : ''
+                    } ${isLocked ? 'is-locked' : ''} ${
+                      art.id === 'incident' ? 'is-classified' : ''
+                    }`}
+                    onClick={() => handleOpenArtifact(art)}
+                    aria-pressed={isSelected}
+                  >
+                    <span className="desk-item-top">
+                      <span className="desk-item-code">#{art.code}</span>
+                      <span className="desk-item-badge">
+                        {isLocked
+                          ? 'LOCKED'
+                          : isExposed
+                            ? 'EXPOSED'
+                            : isOpened
+                              ? 'READ'
+                              : art.shortTag}
+                      </span>
+                    </span>
+                    <span className="desk-item-title">
+                      {isLocked ? '??? [SEALED FILE]' : art.title}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Evidence Inspector Drawer */}
+            {selectedArtifact ? (
+              <article
+                key={selectedArtifact.id}
+                className={`desk-inspector ${
+                  selectedArtifact.id === 'incident' ? 'is-classified' : ''
+                }`}
+              >
+                <div className="desk-inspector-head">
+                  <span className="desk-inspector-title">
+                    FILE #{selectedArtifact.code} // {selectedArtifact.title}
+                  </span>
+                  <span className="desk-inspector-tag">
+                    {selectedArtifact.claimLabel}
+                  </span>
+                </div>
+
+                <p className="desk-claim-text">{selectedArtifact.claim}</p>
+
+                {isRealityRevealed ? (
+                  <div className="desk-reality-box">
+                    <span className="desk-reality-kicker">
+                      // ACTUAL EVIDENCE
+                    </span>
+                    <p className="desk-reality-text">
+                      {selectedArtifact.reality}
+                    </p>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="desk-factcheck-btn"
+                    onClick={() => handleRevealReality(selectedArtifact.id)}
+                  >
+                    FLIP FILE / FACT-CHECK CLIVE ▸▸
+                  </button>
+                )}
               </article>
-            ))}
-          </div>
-        </section>
+            ) : (
+              <div className="desk-empty-prompt">
+                <span>
+                  SELECT ANY EVIDENCE FOLDER ABOVE TO UNCOVER CLIVE’S REAL PE
+                  HISTORY.
+                </span>
+              </div>
+            )}
+          </section>
+        ) : (
+          /* TAB 2: INTERACTIVE 4-DRILL TRAINING PLAYBOOK */
+          <section className="playbook-panel" aria-label="Interactive training rules">
+            <div className="playbook-intro">
+              <span className="about-kicker">// ONE PLAN. TODAY ONLY.</span>
+              <p className="about-copy">
+                <strong>Just Today</strong> replaces 12-week spreadsheets with
+                one balanced, science-backed daily run. Test each of the 4 core
+                principles below:
+              </p>
+            </div>
+
+            {/* Horizontal 4-Drill Switcher */}
+            <div className="playbook-pills" role="tablist" aria-label="Training principles">
+              {[
+                { code: '01', label: 'EFFORT' },
+                { code: '02', label: 'OVERLOAD' },
+                { code: '03', label: 'TEMPO' },
+                { code: '04', label: 'HABIT' },
+              ].map((pill, idx) => (
+                <button
+                  key={pill.code}
+                  type="button"
+                  role="tab"
+                  aria-selected={drillIndex === idx}
+                  className={`playbook-pill-btn ${
+                    drillIndex === idx ? 'is-active' : ''
+                  }`}
+                  onClick={() => {
+                    if (idx !== 2) setTempoRunning(false);
+                    playStepSelect(idx);
+                    setDrillIndex(idx);
+                  }}
+                >
+                  <span className="playbook-pill-code">{pill.code}</span>
+                  <span>{pill.label}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Active Interactive Drill Card */}
+            <article key={drillIndex} className="playbook-stage-card">
+              {drillIndex === 0 && (
+                <>
+                  <div className="playbook-card-head">
+                    <span className="about-rule-code">01</span>
+                    <h2 className="about-rule-title">PUSH CLOSE TO FAILURE</h2>
+                  </div>
+                  <p className="about-copy">
+                    Effort drives adaptation. Pick a load or angle where the
+                    final 2–3 reps genuinely slow down.
+                  </p>
+                  <div className="interactive-widget">
+                    <div className="widget-row-head">
+                      <span className={`widget-status ${currentEffort.tone}`}>
+                        {currentEffort.tag}
+                      </span>
+                      <button
+                        type="button"
+                        className="widget-action-btn"
+                        onClick={() => {
+                          const next = (effortIdx + 1) % EFFORT_STAGES.length;
+                          setEffortIdx(next);
+                          if (next === 2) playStageClear();
+                          else playStepSelect(next);
+                        }}
+                      >
+                        PUSH HARDER ▸
+                      </button>
+                    </div>
+                    <div className="widget-meter-bars" aria-hidden="true">
+                      {Array.from({ length: 8 }).map((_, i) => (
+                        <span
+                          key={i}
+                          className={`widget-bar ${
+                            i < currentEffort.bars
+                              ? `is-lit ${currentEffort.tone}`
+                              : ''
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <p className="widget-caption">{currentEffort.caption}</p>
+                    <p className="widget-clive-note">
+                      CLIVE: “{currentEffort.clive}”
+                    </p>
+                  </div>
+                </>
+              )}
+
+              {drillIndex === 1 && (
+                <>
+                  <div className="playbook-card-head">
+                    <span className="about-rule-code">02</span>
+                    <h2 className="about-rule-title">PROGRESSIVE OVERLOAD</h2>
+                  </div>
+                  <p className="about-copy">
+                    Your body only levels up when asked to do slightly more over
+                    time. Tap to climb the 4-week overload ladder:
+                  </p>
+                  <div className="interactive-widget">
+                    <div className="widget-row-head">
+                      <span className="widget-status is-sweet">
+                        {currentOverload.week} · {currentOverload.rx}
+                      </span>
+                      <button
+                        type="button"
+                        className="widget-action-btn"
+                        onClick={() => {
+                          const next = (overloadIdx + 1) % OVERLOAD_STEPS.length;
+                          setOverloadIdx(next);
+                          playStepSelect(next);
+                        }}
+                      >
+                        NUDGE UP +
+                      </button>
+                    </div>
+                    <div className="overload-stairs" aria-hidden="true">
+                      {OVERLOAD_STEPS.map((st, idx) => (
+                        <button
+                          key={st.week}
+                          type="button"
+                          className={`overload-step ${
+                            idx <= overloadIdx ? 'is-lit' : ''
+                          } ${idx === overloadIdx ? 'is-current' : ''}`}
+                          style={{ height: `${34 + idx * 18}px` }}
+                          onClick={() => {
+                            setOverloadIdx(idx);
+                            playStepSelect(idx);
+                          }}
+                        >
+                          <span>{st.week}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <p className="widget-caption">{currentOverload.note}</p>
+                  </div>
+                </>
+              )}
+
+              {drillIndex === 2 && (
+                <>
+                  <div className="playbook-card-head">
+                    <span className="about-rule-code">03</span>
+                    <h2 className="about-rule-title">CONTROL EVERY REP</h2>
+                  </div>
+                  <p className="about-copy">
+                    Own the lowering phase instead of bouncing. Heavy compounds
+                    always come first while you’re fresh.
+                  </p>
+                  <div className="interactive-widget">
+                    <div className="widget-row-head">
+                      <span className="widget-status is-sweet">
+                        {currentTempo.label}
+                      </span>
+                      <button
+                        type="button"
+                        className="widget-action-btn"
+                        onClick={() => {
+                          const next = !tempoRunning;
+                          setTempoRunning(next);
+                          playEquipToggle(next);
+                        }}
+                      >
+                        {tempoRunning ? 'STOP TEMPO ■' : 'RUN TEMPO ▸'}
+                      </button>
+                    </div>
+                    <div className="tempo-track" aria-hidden="true">
+                      <div
+                        className="tempo-fill"
+                        style={{ width: `${currentTempo.pct}%` }}
+                      />
+                    </div>
+                    <p className="widget-caption">{currentTempo.cue}</p>
+                  </div>
+                </>
+              )}
+
+              {drillIndex === 3 && (
+                <>
+                  <div className="playbook-card-head">
+                    <span className="about-rule-code">04</span>
+                    <h2 className="about-rule-title">
+                      CONSISTENCY &gt; PERFECTION
+                    </h2>
+                  </div>
+                  <p className="about-copy">
+                    A 20-minute Easy run you actually finish destroys a perfect
+                    90-minute routine you skip.
+                  </p>
+                  <div className="interactive-widget">
+                    <div className="widget-row-head">
+                      <span
+                        className={`widget-status ${
+                          habitMode === 'today' ? 'is-sweet' : 'is-muted'
+                        }`}
+                      >
+                        {currentHabit.label}
+                      </span>
+                      <button
+                        type="button"
+                        className="widget-action-btn"
+                        onClick={() => {
+                          const next =
+                            habitMode === 'today' ? 'perfect' : 'today';
+                          setHabitMode(next);
+                          playEquipToggle(next === 'today');
+                        }}
+                      >
+                        COMPARE ⇄
+                      </button>
+                    </div>
+                    <div className="habit-preview-grid" aria-hidden="true">
+                      {currentHabit.cells.map((lit, idx) => (
+                        <span
+                          key={idx}
+                          className={`habit-preview-cell ${
+                            lit ? 'is-lit' : ''
+                          } ${habitMode === 'perfect' && lit ? 'is-burnout' : ''}`}
+                        />
+                      ))}
+                    </div>
+                    <p className="widget-caption">{currentHabit.stat}</p>
+                  </div>
+                </>
+              )}
+
+              <div className="playbook-nav-row">
+                <button
+                  type="button"
+                  className="playbook-nav-btn"
+                  onClick={() => {
+                    setTempoRunning(false);
+                    const prev = (drillIndex + 3) % 4;
+                    playStepSelect(prev);
+                    setDrillIndex(prev);
+                  }}
+                >
+                  ‹ PREV DRILL
+                </button>
+                <span className="playbook-nav-count">
+                  0{drillIndex + 1} / 04
+                </span>
+                <button
+                  type="button"
+                  className="playbook-nav-btn"
+                  onClick={() => {
+                    setTempoRunning(false);
+                    const next = (drillIndex + 1) % 4;
+                    playStepSelect(next);
+                    setDrillIndex(next);
+                  }}
+                >
+                  NEXT DRILL ›
+                </button>
+              </div>
+            </article>
+          </section>
+        )}
       </main>
 
       <button
