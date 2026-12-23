@@ -86,6 +86,84 @@ function getStaggerOffset(index: number, total: number): string {
   return `${px}px`;
 }
 
+function DifficultyFace({ level }: { level: Difficulty }) {
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      fill="none"
+      className="wizard-diff-icon"
+      aria-hidden="true"
+    >
+      <polygon
+        points="13,4 51,4 60,13 60,51 51,60 13,60 4,51 4,13"
+        stroke="currentColor"
+        strokeWidth="3.2"
+        strokeLinejoin="miter"
+      />
+      {level === 'easy' && (
+        <>
+          {/* Chill flat brows + easygoing smirk */}
+          <path
+            d="M16 23H27M37 23H48"
+            stroke="currentColor"
+            strokeWidth="4"
+            strokeLinecap="square"
+          />
+          <rect x="19" y="29" width="6" height="6" fill="currentColor" />
+          <rect x="39" y="29" width="6" height="6" fill="currentColor" />
+          <path
+            d="M21 43L31 45L44 41"
+            stroke="currentColor"
+            strokeWidth="4"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+        </>
+      )}
+      {level === 'medium' && (
+        <>
+          {/* Signature fierce angry face */}
+          <path
+            d="M14 21L29 27.5M50 21L35 27.5"
+            stroke="currentColor"
+            strokeWidth="4.5"
+            strokeLinecap="square"
+          />
+          <rect x="19" y="29.5" width="6.5" height="6.5" fill="currentColor" />
+          <rect x="38.5" y="29.5" width="6.5" height="6.5" fill="currentColor" />
+          <path
+            d="M19 46.5L27 42L35 45L45 41"
+            stroke="currentColor"
+            strokeWidth="4.2"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+        </>
+      )}
+      {level === 'hard' && (
+        <>
+          {/* Full beast-mode rage: steep collided brows, razor wedge eyes, jagged snarl */}
+          <path
+            d="M13 17L30 27.5M51 17L34 27.5"
+            stroke="currentColor"
+            strokeWidth="5"
+            strokeLinecap="square"
+          />
+          <polygon points="16,27 28,31 20,36" fill="currentColor" />
+          <polygon points="48,27 36,31 44,36" fill="currentColor" />
+          <path
+            d="M16 46L22 40L28 46L34 40L40 46L48 40"
+            stroke="currentColor"
+            strokeWidth="4.2"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+        </>
+      )}
+    </svg>
+  );
+}
+
 export function SetupWizard({
   initialPreferences,
   canCancel,
@@ -262,7 +340,10 @@ export function SetupWizard({
                 } ${getSlashClass(key)}`}
                 onClick={() => handleSelectDifficulty(opt.value)}
               >
-                <span className="wizard-tile-label">{opt.label}</span>
+                <span className="wizard-tile-content">
+                  <DifficultyFace level={opt.value} />
+                  <span className="wizard-tile-label">{opt.label}</span>
+                </span>
               </button>
             );
           })}
