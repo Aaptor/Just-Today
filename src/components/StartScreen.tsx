@@ -187,18 +187,18 @@ export function StartScreen({
             title="Settings"
           >
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path
+                d="M8.4 2.4H11.6L12.1 4.4C12.7 4.6 13.3 4.9 13.8 5.3L15.7 4.7L17.3 7.5L15.8 8.8C15.9 9.2 15.9 9.6 15.9 10C15.9 10.4 15.9 10.8 15.8 11.2L17.3 12.5L15.7 15.3L13.8 14.7C13.3 15.1 12.7 15.4 12.1 15.6L11.6 17.6H8.4L7.9 15.6C7.3 15.4 6.7 15.1 6.2 14.7L4.3 15.3L2.7 12.5L4.2 11.2C4.1 10.8 4.1 10.4 4.1 10C4.1 9.6 4.1 9.2 4.2 8.8L2.7 7.5L4.3 4.7L6.2 5.3C6.7 4.9 7.3 4.6 7.9 4.4L8.4 2.4Z"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinejoin="miter"
+              />
               <circle
                 cx="10"
                 cy="10"
-                r="2.8"
+                r="2.4"
                 stroke="currentColor"
-                strokeWidth="1.8"
-              />
-              <path
-                d="M10 2.5V4.8M10 15.2V17.5M2.5 10H4.8M15.2 10H17.5M4.7 4.7L6.4 6.4M13.6 13.6L15.3 15.3M15.3 4.7L13.6 6.4M6.4 13.6L4.7 15.3"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="square"
+                strokeWidth="1.6"
               />
             </svg>
           </button>
