@@ -108,12 +108,43 @@ const DURATION_OPTIONS: {
 const LOCATION_OPTIONS: {
   value: LocationPreset;
   label: string;
+  sub: string;
+  tag: string;
   tone: string;
+  code: string;
 }[] = [
-  { value: 'home', label: 'Home', tone: 'tone-sand' },
-  { value: 'quiet', label: 'Quiet / Small Space', tone: 'tone-lavender' },
-  { value: 'gym', label: 'Gym', tone: 'tone-sky' },
-  { value: 'outdoors', label: 'Outdoors', tone: 'tone-sage' },
+  {
+    value: 'home',
+    label: 'Home',
+    sub: 'LIVING ROOM',
+    tag: 'INDOOR',
+    tone: 'tone-sand',
+    code: '01',
+  },
+  {
+    value: 'quiet',
+    label: 'Quiet',
+    sub: 'SMALL SPACE',
+    tag: 'NO JUMPING',
+    tone: 'tone-lavender',
+    code: '02',
+  },
+  {
+    value: 'gym',
+    label: 'Gym',
+    sub: 'MACHINES + FREE',
+    tag: 'FULL GEAR',
+    tone: 'tone-sky',
+    code: '03',
+  },
+  {
+    value: 'outdoors',
+    label: 'Outdoors',
+    sub: 'PARK / YARD',
+    tag: 'OPEN AIR',
+    tone: 'tone-sage',
+    code: '04',
+  },
 ];
 
 const EQUIPMENT_OPTIONS: {
@@ -711,27 +742,32 @@ export function SetupWizard({
       )}
 
       {step === 2 && (
-        <div key="step-2" className="wizard-tiles wizard-stack-4">
+        <div key="step-2" className="fighter-banners fighter-banners-4">
           {LOCATION_OPTIONS.map((opt, idx) => {
             const key = `loc-${opt.value}`;
             return (
               <button
                 key={opt.value}
                 type="button"
-                style={
-                  {
-                    '--tile-index': idx,
-                    '--stagger-x': getStaggerOffset(idx, LOCATION_OPTIONS.length),
-                  } as CSSProperties
-                }
-                className={`wizard-tile tile-enter ${opt.tone} ${
+                style={{ '--tile-index': idx } as CSSProperties}
+                className={`fighter-banner ${opt.tone} ${
                   draft.location === opt.value ? 'is-selected' : ''
                 } ${getSlashClass(key)}`}
                 onClick={() => handleSelectLocation(opt.value)}
               >
-                <span className="wizard-tile-content">
+                <span className="fighter-ghost-num" aria-hidden="true">
+                  {opt.code}
+                </span>
+
+                <span className="fighter-top-tag">{opt.tag}</span>
+
+                <span className="fighter-portrait-wrap">
                   <LocationIcon location={opt.value} />
-                  <span className="wizard-tile-label">{opt.label}</span>
+                </span>
+
+                <span className="fighter-bottom">
+                  <span className="fighter-label">{opt.label}</span>
+                  <span className="fighter-sub">{opt.sub}</span>
                 </span>
               </button>
             );

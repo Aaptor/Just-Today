@@ -1349,6 +1349,15 @@ button:focus-visible {
   color: var(--text);
 }
 
+.fighter-sub {
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 5.5cqi, 0.8rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
 .fighter-meter {
   width: min(86%, 120px);
   height: 9px;
