@@ -1,7 +1,20 @@
 const SOUND_KEY = 'daily_workout_sound_enabled_v1';
 
 let audioCtx: AudioContext | null = null;
+let noiseBuffer: AudioBuffer | null = null;
 let soundEnabled = loadSoundEnabled();
+
+// Clean C-major pentatonic frequencies — every combo step sounds musical
+const PENTATONIC = [
+  523.25, // C5
+  587.33, // D5
+  659.25, // E5
+  783.99, // G5
+  880.0,  // A5
+  1046.5, // C6
+  1174.66,// D6
+  1318.51,// E6
+];
 
 export function loadSoundEnabled(): boolean {
   try {
@@ -45,12 +58,28 @@ function getContext(): AudioContext | null {
   return audioCtx;
 }
 
-function playTone(
+function getNoiseBuffer(ctx: AudioContext): AudioBuffer {
+  if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) {
+    return noiseBuffer;
+  }
+  const length = Math.floor(ctx.sampleRate * 0.4);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  noiseBuffer = buffer;
+  return buffer;
+}
+
+/** Clean low-pass filtered synth voice with snappy attack and zero harsh buzz */
+function playVoice(
   freq: number,
   duration: number,
   options: {
     type?: OscillatorType;
     gain?: number;
+    cutoff?: number;
     endFreq?: number;
     delay?: number;
   } = {}
@@ -58,166 +87,227 @@ function playTone(
   const ctx = getContext();
   if (!ctx) return;
 
-  const { type = 'triangle', gain = 0.09, endFreq, delay = 0 } = options;
+  const {
+    type = 'triangle',
+    gain = 0.08,
+    cutoff = 2400,
+    endFreq,
+    delay = 0,
+  } = options;
   const now = ctx.currentTime + delay;
 
   const osc = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
   const amp = ctx.createGain();
 
   osc.type = type;
   osc.frequency.setValueAtTime(freq, now);
   if (endFreq !== undefined) {
-    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+    osc.frequency.exponentialRampToValueAtTime(
+      Math.max(24, endFreq),
+      now + duration
+    );
   }
 
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(cutoff, now);
+  filter.Q.setValueAtTime(0.7, now);
+
   amp.gain.setValueAtTime(0.0001, now);
-  amp.gain.linearRampToValueAtTime(gain, now + 0.008);
+  amp.gain.linearRampToValueAtTime(gain, now + 0.004);
   amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-  osc.connect(amp);
+  osc.connect(filter);
+  filter.connect(amp);
   amp.connect(ctx.destination);
 
   osc.start(now);
   osc.stop(now + duration + 0.02);
 }
 
-/** Crisp climbing cyber-chirp as you progress through setup steps (0..3) */
-export function playStepSelect(stepIndex: number): void {
-  const baseNotes = [392, 466.16, 554.37, 659.25];
-  const base = baseNotes[Math.min(stepIndex, baseNotes.length - 1)];
-  playTone(base, 0.075, { type: 'triangle', gain: 0.09, endFreq: base * 1.18 });
-  playTone(base * 1.5, 0.06, { type: 'sine', gain: 0.045, delay: 0.03 });
-}
-
-/** Equipment lock-in / release click */
-export function playEquipToggle(active: boolean): void {
-  if (active) {
-    playTone(523.25, 0.065, { type: 'triangle', gain: 0.085, endFreq: 783.99 });
-  } else {
-    playTone(349.23, 0.055, { type: 'sine', gain: 0.06, endFreq: 246.94 });
-  }
-}
-
-/** Subtle back button tick */
-export function playBack(): void {
-  playTone(330, 0.06, { type: 'triangle', gain: 0.06, endFreq: 247 });
-}
-
-/** Launch power-up when tapping GO into the launch screen */
-export function playLaunch(): void {
-  playTone(220, 0.22, { type: 'sawtooth', gain: 0.045, endFreq: 660 });
-  playTone(440, 0.14, { type: 'triangle', gain: 0.08, delay: 0.05, endFreq: 880 });
-  playTone(659.25, 0.18, { type: 'sine', gain: 0.07, delay: 0.11, endFreq: 1046.5 });
-}
-
-function makeDistortionCurve(amount: number): Float32Array<ArrayBuffer> {
-  const samples = 256;
-  const curve = new Float32Array(new ArrayBuffer(samples * 4));
-  for (let i = 0; i < samples; i++) {
-    const x = (i * 2) / samples - 1;
-    curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
-  }
-  return curve;
-}
-
-function playNoiseCrack(duration: number, gain: number): void {
+/** Short filtered percussive click / transient snap */
+function playNoiseTransient(
+  duration: number,
+  options: {
+    gain?: number;
+    startFreq?: number;
+    endFreq?: number;
+    q?: number;
+    filterType?: BiquadFilterType;
+    delay?: number;
+  } = {}
+): void {
   const ctx = getContext();
   if (!ctx) return;
 
-  const bufferSize = Math.floor(ctx.sampleRate * duration);
-  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < bufferSize; i++) {
-    data[i] = Math.random() * 2 - 1;
-  }
+  const {
+    gain = 0.09,
+    startFreq = 1800,
+    endFreq = 600,
+    q = 1.2,
+    filterType = 'bandpass',
+    delay = 0,
+  } = options;
+  const now = ctx.currentTime + delay;
 
-  const noise = ctx.createBufferSource();
-  noise.buffer = buffer;
+  const src = ctx.createBufferSource();
+  src.buffer = getNoiseBuffer(ctx);
 
   const filter = ctx.createBiquadFilter();
-  filter.type = 'bandpass';
-  filter.frequency.setValueAtTime(2400, ctx.currentTime);
-  filter.frequency.exponentialRampToValueAtTime(320, ctx.currentTime + duration);
-  filter.Q.setValueAtTime(1.1, ctx.currentTime);
-
-  const shaper = ctx.createWaveShaper();
-  shaper.curve = makeDistortionCurve(65);
+  filter.type = filterType;
+  filter.frequency.setValueAtTime(startFreq, now);
+  filter.frequency.exponentialRampToValueAtTime(
+    Math.max(80, endFreq),
+    now + duration
+  );
+  filter.Q.setValueAtTime(q, now);
 
   const amp = ctx.createGain();
-  amp.gain.setValueAtTime(gain, ctx.currentTime);
-  amp.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+  amp.gain.setValueAtTime(0.0001, now);
+  amp.gain.linearRampToValueAtTime(gain, now + 0.002);
+  amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-  noise.connect(filter);
-  filter.connect(shaper);
-  shaper.connect(amp);
+  src.connect(filter);
+  filter.connect(amp);
   amp.connect(ctx.destination);
 
-  noise.start(ctx.currentTime);
-  noise.stop(ctx.currentTime + duration + 0.02);
+  src.start(now);
+  src.stop(now + duration + 0.015);
 }
 
-/** Arcade race-start countdown beep (3, 2, 1) and harsh cyber-railgun firing shot (0) */
+/** Snappy tactile UI click ascending cleanly on a pentatonic scale */
+export function playStepSelect(stepIndex: number): void {
+  const freq = PENTATONIC[Math.min(stepIndex, 3)];
+  playNoiseTransient(0.022, { gain: 0.055, startFreq: 2800, endFreq: 1100 });
+  playVoice(freq, 0.065, { type: 'triangle', gain: 0.075, cutoff: 1800 });
+}
+
+/** Equipment mechanical switch lock / release */
+export function playEquipToggle(active: boolean): void {
+  playNoiseTransient(0.02, { gain: 0.05, startFreq: active ? 3200 : 1400, endFreq: 800 });
+  playVoice(active ? 659.25 : 392, 0.055, {
+    type: 'triangle',
+    gain: 0.065,
+    cutoff: 1600,
+  });
+}
+
+/** Crisp muted mechanical back-tick */
+export function playBack(): void {
+  playNoiseTransient(0.02, { gain: 0.045, startFreq: 1600, endFreq: 700 });
+  playVoice(329.63, 0.05, { type: 'sine', gain: 0.06, cutoff: 1200 });
+}
+
+/** Clean start-light ticks (3, 2, 1) and heavy dry tactical impact on GO (0) */
 export function playCountdownBeep(count: 3 | 2 | 1 | 0): void {
   if (count === 0) {
-    // 1. Harsh metallic noise crack transient
-    playNoiseCrack(0.18, 0.28);
-    // 2. Aggressive pitch-dropping sawtooth recoil punch
-    playTone(260, 0.22, { type: 'sawtooth', gain: 0.16, endFreq: 36 });
-    playTone(130, 0.24, { type: 'square', gain: 0.12, endFreq: 28 });
-    // 3. Biting detuned cyber-blast chord on top
-    playTone(880, 0.22, { type: 'sawtooth', gain: 0.085, endFreq: 520 });
-    playTone(896, 0.22, { type: 'square', gain: 0.075, endFreq: 532 });
+    // Crisp dry snap + deep cinematic sub-punch + clean bright confirmation hit
+    playNoiseTransient(0.11, {
+      gain: 0.22,
+      startFreq: 2200,
+      endFreq: 280,
+      q: 0.9,
+      filterType: 'bandpass',
+    });
+    playVoice(135, 0.22, {
+      type: 'sine',
+      gain: 0.22,
+      cutoff: 420,
+      endFreq: 38,
+    });
+    playVoice(190, 0.12, {
+      type: 'triangle',
+      gain: 0.1,
+      cutoff: 900,
+      endFreq: 55,
+    });
+    playVoice(783.99, 0.18, { type: 'triangle', gain: 0.07, cutoff: 2600 });
+    playVoice(1046.5, 0.22, {
+      type: 'sine',
+      gain: 0.055,
+      cutoff: 3200,
+      delay: 0.015,
+    });
     return;
   }
-  // 3 -> 2 -> 1 crisp escalating digital countdown beeps
-  const freqs: Record<3 | 2 | 1, number> = {
-    3: 440,
-    2: 493.88,
-    1: 554.37,
-  };
-  const f = freqs[count];
-  playTone(f, 0.14, { type: 'square', gain: 0.042 });
-  playTone(f * 2, 0.12, { type: 'triangle', gain: 0.06, delay: 0.01 });
+
+  // Tight, dry esports start-light tick (3 -> 2 -> 1)
+  const note = count === 3 ? 440 : count === 2 ? 440 : 523.25;
+  playNoiseTransient(0.018, { gain: 0.05, startFreq: 2600, endFreq: 1200 });
+  playVoice(note, 0.085, { type: 'triangle', gain: 0.08, cutoff: 1700 });
 }
 
-/** Satisfying escalating slash/chime when clearing an exercise tile */
+/** Satisfying blade-slice + climbing pentatonic chime when clearing an exercise */
 export function playExerciseClear(progressRatio: number): void {
-  // Pitch rises cleanly as you get closer to clearing the board
-  const semitoneShift = Math.round(progressRatio * 7);
-  const multiplier = Math.pow(2, semitoneShift / 12);
-  const root = 440 * multiplier;
+  const idx = Math.min(
+    PENTATONIC.length - 1,
+    Math.floor(progressRatio * (PENTATONIC.length - 1))
+  );
+  const note = PENTATONIC[idx];
 
-  playTone(root, 0.09, { type: 'triangle', gain: 0.095, endFreq: root * 1.25 });
-  playTone(root * 1.5, 0.13, { type: 'sine', gain: 0.075, delay: 0.045 });
+  // Quick air-slice transient
+  playNoiseTransient(0.05, {
+    gain: 0.065,
+    startFreq: 3400,
+    endFreq: 900,
+    q: 1.4,
+  });
+  // Clean warm pop + fifth shimmer
+  playVoice(note, 0.11, { type: 'triangle', gain: 0.085, cutoff: 2400 });
+  playVoice(note * 1.5, 0.14, {
+    type: 'sine',
+    gain: 0.045,
+    cutoff: 3000,
+    delay: 0.03,
+  });
 }
 
-/** Quick digitized two-note shuffle blip */
+/** Subtle double-click shuffle */
 export function playSwap(): void {
-  playTone(493.88, 0.05, { type: 'square', gain: 0.035 });
-  playTone(659.25, 0.065, { type: 'triangle', gain: 0.07, delay: 0.045 });
+  playNoiseTransient(0.018, { gain: 0.045, startFreq: 2400, endFreq: 1000 });
+  playVoice(523.25, 0.045, { type: 'triangle', gain: 0.055, cutoff: 1600 });
+  playVoice(659.25, 0.055, {
+    type: 'triangle',
+    gain: 0.06,
+    cutoff: 1800,
+    delay: 0.04,
+  });
 }
 
-/** Clean short drop-tick when removing an exercise with X */
+/** Short soft low thud on X remove */
 export function playRemove(): void {
-  playTone(311.13, 0.075, { type: 'triangle', gain: 0.065, endFreq: 185 });
+  playNoiseTransient(0.025, { gain: 0.05, startFreq: 1100, endFreq: 400 });
+  playVoice(220, 0.07, {
+    type: 'sine',
+    gain: 0.075,
+    cutoff: 800,
+    endFreq: 140,
+  });
 }
 
-/** Crisp rewind blip for Undo */
+/** Clean subtle two-tap rewind on Undo */
 export function playUndo(): void {
-  playTone(587.33, 0.05, { type: 'triangle', gain: 0.065 });
-  playTone(440, 0.07, { type: 'triangle', gain: 0.07, delay: 0.045 });
+  playVoice(587.33, 0.045, { type: 'triangle', gain: 0.055, cutoff: 1600 });
+  playVoice(440, 0.06, {
+    type: 'triangle',
+    gain: 0.06,
+    cutoff: 1400,
+    delay: 0.04,
+  });
 }
 
-/** Euphoric 4-note rising cyber-arcade fanfare on Stage Clear */
+/** Warm, crisp modern 3-note victory chord on Stage Clear */
 export function playStageClear(): void {
-  const notes = [523.25, 659.25, 783.99, 1046.5];
-  notes.forEach((freq, i) => {
-    playTone(freq, i === notes.length - 1 ? 0.36 : 0.14, {
-      type: i === notes.length - 1 ? 'triangle' : 'square',
-      gain: i === notes.length - 1 ? 0.1 : 0.042,
-      delay: i * 0.075,
+  // Subtle bass anchor
+  playVoice(130.81, 0.42, { type: 'sine', gain: 0.12, cutoff: 400 });
+  // Rising warm major-9th arpeggio
+  const chord = [523.25, 659.25, 783.99, 1174.66];
+  chord.forEach((freq, i) => {
+    playVoice(freq, 0.34, {
+      type: 'triangle',
+      gain: i === chord.length - 1 ? 0.075 : 0.065,
+      cutoff: 2400,
+      delay: i * 0.065,
     });
   });
-  // Soft shimmer overtone on the final chord
-  playTone(1318.51, 0.34, { type: 'sine', gain: 0.05, delay: 0.23 });
 }
