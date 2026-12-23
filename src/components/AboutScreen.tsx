@@ -113,6 +113,89 @@ const DESK_ARTIFACTS: DeskArtifact[] = [
   },
 ];
 
+interface DrawerNotePage {
+  id: string;
+  dateStamp: string;
+  title: string;
+  lines: string[];
+  crossedOut?: string;
+  footnote: string;
+  cliveShout: string;
+}
+
+const DRAWER_NOTE_PAGES: DrawerNotePage[] = [
+  {
+    id: 'staffroom',
+    dateStamp: 'THU 1:18 PM · PE OFFICE',
+    title: 'THE STATE OF THIS BLOODY STAFFROOM',
+    lines: [
+      'Another staff meeting, another hour of soft liberals banging on about “inclusive non-competitive rounders”. Utter bollocks. Back in ’98 you either caught the ball or took it off your forehead and built character.',
+      'Someone replaced the semi-skimmed with oat milk AGAIN. Looked right at the Art teacher — smug leftist smirk all over his face. If I can’t get proper four-sugar builder’s tea in my own school, what’s the bloody point of civilisation?',
+      'Reminder: keep the PE cupboard locked. Caught Year 9 hiding my Mitre footballs behind the gymnastics mats.',
+    ],
+    crossedOut: 'Ask Sandra from Geography if she fancies a pint at the Red Lion on Friday',
+    footnote: 'NO. STAY FOCUSED ON DEPARTMENT STANDARDS.',
+    cliveShout:
+      'OI!! SHUT THAT BOTTOM DRAWER RIGHT NOW! THOSE ARE CONFIDENTIAL DEPARTMENT NOTES, NOT RANTS!',
+  },
+  {
+    id: 'acting',
+    dateStamp: 'SUN 11:47 PM · FLAT 4B',
+    title: 'WHY I AM STILL “ACTING” HEAD OF PE',
+    lines: [
+      'Twenty-two years. TWENTY-TWO. Still got “Acting” taped onto my laminated door sign like I’m some temporary supply teacher from Slough.',
+      'Clearly the soft leftists on the governing board are intimidated by raw 1998 county-trial presence. Too much spine for them. They’d rather promote somebody who leads “mindful breathing” in dry indoor trainers.',
+      'Radiator in Flat 4B is making that banging noise again. Tapped it with a dumbbell. Still banging. Everything in this country is falling to bits.',
+    ],
+    crossedOut: 'Maybe ask the Headmaster nicely about the permanent title',
+    footnote: 'LEVEL 11.2 IS REAL. DO NOT LET THEM FORGET IT.',
+    cliveShout:
+      'YOU HAVE ZERO RIGHT READING MY LATE-NIGHT THOUGHTS, YOU NOSY LITTLE MELT! CLOSE THE NOTEPAD!',
+  },
+  {
+    id: 'bollocks-list',
+    dateStamp: 'WED 8:09 AM · STAFF CAR PARK',
+    title: 'THINGS THAT ARE ABSOLUTE BOLLOCKS',
+    lines: [
+      '1. Participation ribbons — single-handedly ruined an entire generation’s calves.',
+      '2. That liberal art teacher parking his silver Prius two inches over the white line next to my 2009 Vauxhall Astra.',
+      '3. Parents writing sick notes for “mild drizzle” when I’m standing on the touchline in polyester shorts at 3°C.',
+      '4. Anyone whining that Failure Mode is “too intense” — soft leftists, the lot of them. Two all-out sets or go home.',
+      '5. The 2009 sports-hall parquet floor. STILL UNEVEN. Nothing wrong with my hamstring OR my boxers.',
+    ],
+    footnote: 'PS: CHECK TYRE PRESSURE ON THE ASTRA BEFORE MOT.',
+    cliveShout:
+      'THAT IS A PRIVATE GRIEVANCE LOG!! PUT THE PEN DOWN AND START WARMING UP BEFORE I LOSE MY RAG!',
+  },
+  {
+    id: 'carol',
+    dateStamp: 'FRI 10:55 PM · FLAT 4B',
+    title: 'CAROL & THE STOPWATCH (COMPLETELY OVER IT)',
+    lines: [
+      'Still cannot believe she brought up the Tesco unloading time in the 2016 mediation. Four minutes eighteen seconds WAS sluggish — anyone with basic spatial awareness shaves thirty seconds off by double-bagging the tinned beans.',
+      'Anyway, completely over it. Thriving, frankly. Had a microwave lasagne, did twelve imaginary shadow-presses in the hallway mirror, still got the shoulders of a semi-pro centre-half.',
+      'Saw a bloke at Petrol Station who looked like my old ’98 trials coach. Hid behind the screenwash display just in case. Totally normal tactical manoeuvre.',
+    ],
+    crossedOut: 'Text Carol happy birthday next Tuesday',
+    footnote: 'DO NOT TEXT HER. SHE TOOK THE GOOD TOASTER.',
+    cliveShout:
+      'OH BLOODY HELL — STOP READING PAGE FOUR RIGHT NOW!! THAT’S PERSONAL PROPERTY, YOU CHEEKY LITTLE SHIT!!',
+  },
+  {
+    id: 'manifesto',
+    dateStamp: 'MON 3:14 PM · DESK HEATER ON 3',
+    title: 'DRAFT LETTER TO HEADMASTER (DO NOT SEND YET)',
+    lines: [
+      'Dear Headmaster — Following twenty-two years of unmatched touchline leadership, I formally request: (A) immediate removal of the word “Acting” from my door, and (B) immediate reinstatement of British Bulldog on tarmac.',
+      'The bloody liberals on the PTA have turned PE into a cushioned nap club. One proper Failure Mode session a day would sort half this school out faster than any “wellbeing assembly”.',
+      'Also require a new 2000W under-desk fan heater — STRICTLY FOR DRYING DAMP RUGBY BIBS and not because my knees go purple in November.',
+    ],
+    footnote: 'SIGNED: C. CLIVE (COUNTY TRIALS ’98 · LVL 11.2)',
+    cliveShout:
+      'THAT DRAFT WASN’T EVEN FINISHED! GET OUT OF MY DESK DRAWER BEFORE I SIGN YOU UP FOR CROSS-COUNTRY IN HAIL!',
+  },
+];
+
 const EFFORT_STAGES = [
   {
     level: 1,
@@ -201,6 +284,8 @@ export function AboutScreen({
   );
   const [revealedRealityIds, setRevealedRealityIds] = useState<string[]>([]);
   const [deskShakeKey, setDeskShakeKey] = useState(0);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [notePageIdx, setNotePageIdx] = useState(0);
 
   // Interactive Playbook state
   const [drillIndex, setDrillIndex] = useState(0);
@@ -234,13 +319,18 @@ export function AboutScreen({
     revealedRealityIds.includes(selectedArtifact.id);
 
   // Dynamic Clive mood escalates as you dig deeper into his life!
-  const cliveMood: 'smug' | 'disappointed' | 'furious' = incidentOpened
-    ? 'furious'
-    : unlockedCount >= 3 || isRealityRevealed
-      ? 'disappointed'
-      : 'smug';
+  const activeDrawerPage = DRAWER_NOTE_PAGES[notePageIdx];
+  const cliveMood: 'smug' | 'disappointed' | 'furious' =
+    incidentOpened || (drawerOpen && notePageIdx >= 3)
+      ? 'furious'
+      : drawerOpen || unlockedCount >= 3 || isRealityRevealed
+        ? 'disappointed'
+        : 'smug';
 
   const cliveLiveQuote = (() => {
+    if (drawerOpen) {
+      return activeDrawerPage.cliveShout;
+    }
     if (selectedArtifact) {
       if (isRealityRevealed) return selectedArtifact.cliveReaction;
       return selectedArtifact.claim.replace(/^“|”$/g, '');
@@ -253,6 +343,28 @@ export function AboutScreen({
     }
     return `You’ve opened ${unlockedCount} of ${totalFiles} files. Enough noseying about — check the Playbook or hit Start.`;
   })();
+
+  const handleToggleDrawer = () => {
+    const next = !drawerOpen;
+    setDrawerOpen(next);
+    if (next) {
+      playReluctantLift();
+      setDeskShakeKey((k) => k + 1);
+      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+        navigator.vibrate([16, 22, 16]);
+      }
+    } else {
+      playBack();
+    }
+  };
+
+  const handleFlipNotePage = (nextIdx: number) => {
+    setNotePageIdx(nextIdx);
+    playStepSelect(nextIdx >= 3 ? 3 : 1);
+    if (nextIdx >= 3) {
+      setDeskShakeKey((k) => k + 1);
+    }
+  };
 
   const handleOpenArtifact = (artifact: DeskArtifact) => {
     if (artifact.lockedUntil && unlockedCount < artifact.lockedUntil) {
@@ -547,6 +659,102 @@ export function AboutScreen({
                 </span>
               </div>
             )}
+
+            {/* Pullable Bottom Desk Drawer: Crumpled Lined Paper Notepad with Clive's Ramblings & Vents */}
+            <div className={`desk-drawer-unit ${drawerOpen ? 'is-open' : ''}`}>
+              <button
+                type="button"
+                className="desk-drawer-pull"
+                onClick={handleToggleDrawer}
+                aria-expanded={drawerOpen}
+              >
+                <span className="desk-drawer-meta">
+                  <span className="desk-drawer-kicker">
+                    // BOTTOM DESK DRAWER
+                  </span>
+                  <span className="desk-drawer-title">
+                    {drawerOpen
+                      ? 'SHUT DRAWER (HIDE NOTEPAD) ▲'
+                      : 'PULL OPEN DRAWER · CRUMPLED NOTEPAD [5 PAGES] ▼'}
+                  </span>
+                </span>
+                <span className="desk-drawer-handle" aria-hidden="true" />
+              </button>
+
+              {drawerOpen && (
+                <div className="desk-drawer-cavity">
+                  <article
+                    key={activeDrawerPage.id}
+                    className="clive-paper-page"
+                    aria-label={`Clive's notepad page ${notePageIdx + 1} of ${DRAWER_NOTE_PAGES.length}`}
+                  >
+                    <div className="paper-perf-edge" aria-hidden="true" />
+                    <div className="paper-margin-line" aria-hidden="true" />
+                    <span className="paper-tea-ring" aria-hidden="true" />
+
+                    <div className="paper-page-inner">
+                      <div className="paper-page-header">
+                        <span className="paper-stamp">
+                          PRIVATE // DO NOT READ
+                        </span>
+                        <span className="paper-date">
+                          {activeDrawerPage.dateStamp}
+                        </span>
+                      </div>
+
+                      <h3 className="paper-title">{activeDrawerPage.title}</h3>
+
+                      <div className="paper-lines">
+                        {activeDrawerPage.lines.map((line, i) => (
+                          <p key={i} className="paper-line">
+                            {line}
+                          </p>
+                        ))}
+                      </div>
+
+                      {activeDrawerPage.crossedOut && (
+                        <p className="paper-crossed-out">
+                          <del>{activeDrawerPage.crossedOut}</del>
+                        </p>
+                      )}
+
+                      <p className="paper-footnote">
+                        — {activeDrawerPage.footnote}
+                      </p>
+                    </div>
+                  </article>
+
+                  <div className="paper-nav-bar">
+                    <button
+                      type="button"
+                      className="paper-nav-btn"
+                      onClick={() =>
+                        handleFlipNotePage(
+                          (notePageIdx + DRAWER_NOTE_PAGES.length - 1) %
+                            DRAWER_NOTE_PAGES.length
+                        )
+                      }
+                    >
+                      ‹ PREV PAGE
+                    </button>
+                    <span className="paper-nav-count">
+                      PAGE 0{notePageIdx + 1} / 0{DRAWER_NOTE_PAGES.length}
+                    </span>
+                    <button
+                      type="button"
+                      className="paper-nav-btn"
+                      onClick={() =>
+                        handleFlipNotePage(
+                          (notePageIdx + 1) % DRAWER_NOTE_PAGES.length
+                        )
+                      }
+                    >
+                      NEXT PAGE ›
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </section>
         ) : (
           /* TAB 2: INTERACTIVE 4-DRILL TRAINING PLAYBOOK */

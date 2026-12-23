@@ -8141,3 +8141,273 @@ button:focus-visible {
   align-items: center;
   gap: 3px;
 }
+
+/* ===== CLIVE'S BOTTOM DESK DRAWER & CRUMPLED LINED NOTEPAD ===== */
+.desk-drawer-unit {
+  margin-top: 6px;
+  background: #171514;
+  border: 2px solid rgba(234, 228, 215, 0.28);
+  box-shadow: 4px 4px 0 #0a0908;
+  display: flex;
+  flex-direction: column;
+}
+
+.desk-drawer-unit.is-open {
+  border-color: var(--red-crimson);
+}
+
+.desk-drawer-pull {
+  width: 100%;
+  padding: 12px 14px;
+  background: #1e1b19;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.desk-drawer-unit.is-open .desk-drawer-pull {
+  background: #221617;
+  border-bottom-color: var(--red-crimson);
+}
+
+.desk-drawer-pull:hover {
+  background: #26211f;
+}
+
+.desk-drawer-meta {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.desk-drawer-kicker {
+  font-family: var(--font-pixel);
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  color: var(--red-scarlet);
+}
+
+.desk-drawer-title {
+  font-family: var(--font-pixel);
+  font-size: clamp(0.86rem, 2.8vw, 0.98rem);
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+
+/* Physical retro-pixel metal drawer handle bar */
+.desk-drawer-handle {
+  width: min(52%, 148px);
+  height: 10px;
+  background: #36322f;
+  border: 2px solid var(--text);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.14),
+    3px 3px 0 #0a0908;
+}
+
+.desk-drawer-unit.is-open .desk-drawer-handle {
+  background: var(--red-oxblood);
+  border-color: var(--red-scarlet);
+}
+
+.desk-drawer-cavity {
+  padding: 14px 12px 12px;
+  background: #0f0e0d;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Aged bone-white ruled school-notepad sheet with red margin & tea ring */
+.clive-paper-page {
+  position: relative;
+  background-color: #eae4d7;
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0px,
+    transparent 25px,
+    rgba(17, 16, 15, 0.14) 25px,
+    rgba(17, 16, 15, 0.14) 26px
+  );
+  background-position: 0 18px;
+  color: #141211;
+  border: 2px solid #0a0908;
+  box-shadow:
+    5px 5px 0 #0a0908,
+    inset 0 0 0 2px rgba(17, 16, 15, 0.08);
+  overflow: hidden;
+  animation: paperSlideOut 0.24s ease-out;
+}
+
+/* Torn perforated top notebook edge */
+.paper-perf-edge {
+  width: 100%;
+  height: 8px;
+  background-color: #141211;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #eae4d7 0px,
+    #eae4d7 8px,
+    #0f0e0d 8px,
+    #0f0e0d 12px
+  );
+  border-bottom: 2px dashed rgba(17, 16, 15, 0.35);
+}
+
+/* Classic vertical red exercise-book margin line */
+.paper-margin-line {
+  position: absolute;
+  top: 8px;
+  bottom: 0;
+  left: 26px;
+  width: 2px;
+  background: rgba(207, 38, 46, 0.52);
+  pointer-events: none;
+}
+
+/* Subtle pixel builder's-tea ring stain in top-right corner */
+.paper-tea-ring {
+  position: absolute;
+  top: 22px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border: 3px solid rgba(133, 29, 35, 0.18);
+  box-shadow: inset 0 0 0 2px rgba(94, 21, 24, 0.1);
+  pointer-events: none;
+}
+
+.paper-page-inner {
+  position: relative;
+  z-index: 2;
+  padding: 12px 14px 16px 38px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.paper-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.paper-stamp {
+  padding: 2px 7px;
+  background: var(--red-crimson);
+  color: #ffffff;
+  border: 2px solid #11100f;
+  font-family: var(--font-pixel);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+}
+
+.paper-date {
+  font-family: var(--font-pixel);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: #5e1518;
+}
+
+.paper-title {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: clamp(1.1rem, 3.8vw, 1.32rem);
+  letter-spacing: 0.05em;
+  line-height: 1.08;
+  color: #11100f;
+  text-decoration: underline;
+  text-decoration-color: var(--red-crimson);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.paper-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.paper-line {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(0.96rem, 3vw, 1.06rem);
+  line-height: 1.36;
+  color: #181615;
+}
+
+.paper-crossed-out {
+  margin: 2px 0 0;
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  color: #5a524a;
+}
+
+.paper-crossed-out del {
+  text-decoration-color: var(--red-crimson);
+  text-decoration-thickness: 2px;
+}
+
+.paper-footnote {
+  margin: 4px 0 0;
+  padding-top: 6px;
+  border-top: 2px dashed rgba(17, 16, 15, 0.25);
+  font-family: var(--font-pixel);
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  color: #851d23;
+}
+
+.paper-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.paper-nav-btn {
+  padding: 7px 12px;
+  background: #1c1918;
+  border: 2px solid rgba(234, 228, 215, 0.26);
+  box-shadow: 2px 2px 0 #0a0908;
+  color: var(--text);
+  font-family: var(--font-pixel);
+  font-size: 0.86rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.paper-nav-btn:hover {
+  background: var(--red-crimson);
+  border-color: var(--text);
+  color: #ffffff;
+}
+
+.paper-nav-count {
+  font-family: var(--font-pixel);
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+@keyframes paperSlideOut {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
