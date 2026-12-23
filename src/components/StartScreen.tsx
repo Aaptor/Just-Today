@@ -263,7 +263,9 @@ export function StartScreen({
                 <span className="title-line-top">KIT</span>
                 <span className="title-line-bottom">ON</span>
               </h1>
-              <p className="start-tagline">ONE WORKOUT. NO NOTES FROM MUM.</p>
+              <p className="start-tagline">
+                4 COMPOUNDS. 2 SETS TO FAILURE. MAX TIME EFFICIENCY.
+              </p>
               <span className="mc-splash" aria-hidden="true">
                 {splashText}
               </span>
@@ -308,12 +310,12 @@ export function StartScreen({
               >
                 <span className="start-failure-top">
                   <span className="start-failure-title">
-                    ☠ FAILURE MODE ▸▸
+                    ☠ NEW FAILURE RUN ▸▸
                   </span>
-                  <span className="start-failure-badge">HIGH INTENSITY</span>
+                  <span className="start-failure-badge">DEFAULT</span>
                 </span>
                 <span className="start-failure-meta">
-                  4 COMPOUNDS · 2 SETS · TO ABSOLUTE FAILURE
+                  4 COMPOUNDS · 2 SETS TO FAILURE · MAX TIME EFFICIENCY
                 </span>
               </button>
 
@@ -323,7 +325,7 @@ export function StartScreen({
                   className="start-secondary-btn"
                   onClick={handleStart}
                 >
-                  <span>NEW SETUP</span>
+                  <span>STANDARD MODE</span>
                 </button>
                 <button
                   type="button"
@@ -342,10 +344,20 @@ export function StartScreen({
               <div className="start-primary-wrap">
                 <button
                   type="button"
-                  className="start-primary-btn"
-                  onClick={handleStart}
+                  className="start-primary-btn is-failure-primary"
+                  onClick={handleFailureMode}
                 >
-                  <span>{doneForToday ? 'NEW RUN ▸▸' : 'START TODAY ▸▸'}</span>
+                  <span className="start-primary-top">
+                    <span>
+                      {doneForToday
+                        ? '☠ NEW FAILURE RUN ▸▸'
+                        : '☠ FAILURE MODE ▸▸'}
+                    </span>
+                    <span className="start-primary-badge">DEFAULT</span>
+                  </span>
+                  <span className="start-btn-sub">
+                    4 COMPOUNDS · 2 SETS TO FAILURE · MAX TIME EFFICIENCY
+                  </span>
                 </button>
                 {showMenuPointingHand && (
                   <img
@@ -360,17 +372,12 @@ export function StartScreen({
 
               <button
                 type="button"
-                className="start-failure-btn"
-                onClick={handleFailureMode}
+                className="start-secondary-btn start-standard-alt-btn"
+                onClick={handleStart}
               >
-                <span className="start-failure-top">
-                  <span className="start-failure-title">
-                    ☠ FAILURE MODE ▸▸
-                  </span>
-                  <span className="start-failure-badge">HIGH INTENSITY</span>
-                </span>
-                <span className="start-failure-meta">
-                  4 COMPOUNDS · 2 SETS · TO ABSOLUTE FAILURE
+                <span>STANDARD MODE ▸</span>
+                <span className="start-secondary-meta">
+                  CUSTOM DIFFICULTY · 20M–90M · FULL DECK
                 </span>
               </button>
             </>

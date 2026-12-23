@@ -213,7 +213,7 @@ export function App() {
   const [showSettings, setShowSettings] = useState<boolean>(false);
   const [showSync, setShowSync] = useState<boolean>(false);
   const [showWizard, setShowWizard] = useState<boolean>(false);
-  const [wizardMode, setWizardMode] = useState<WorkoutMode>('standard');
+  const [wizardMode, setWizardMode] = useState<WorkoutMode>('failure');
   const [wizardFromMenu, setWizardFromMenu] = useState<boolean>(true);
   const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(false);
   const [hasSeenGrabCutscene, setHasSeenGrabCutscene] = useState<boolean>(false);
@@ -484,7 +484,7 @@ export function App() {
     setCompletionSnapshot(null);
     setDoneForToday(false);
     setShowMenu(false);
-    setWizardMode(preferences.mode ?? 'standard');
+    setWizardMode(preferences.mode ?? 'failure');
     setShowWizard(true);
   };
 
@@ -783,7 +783,7 @@ export function App() {
           setShowMenu(true);
         }}
         onStartSetup={() => {
-          launchNewSesh('wizard-from-menu');
+          launchNewSesh('wizard-failure');
         }}
       />
     );

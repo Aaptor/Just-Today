@@ -8093,3 +8093,51 @@ button:focus-visible {
     transform: translateX(0);
   }
 }
+
+/* ===== FAILURE MODE AS PRIMARY FLAGSHIP CTA ===== */
+.start-primary-btn.is-failure-primary {
+  background: var(--red-crimson);
+  color: #ffffff;
+  border: 3px solid var(--text);
+  box-shadow: 5px 5px 0 #0a0908;
+  padding: 15px 18px;
+  gap: 5px;
+}
+
+.start-primary-btn.is-failure-primary:hover {
+  background: var(--red-scarlet);
+}
+
+.start-primary-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.start-primary-badge {
+  padding: 2px 7px;
+  background: #11100f;
+  border: 2px solid var(--text);
+  color: var(--text);
+  font-family: var(--font-pixel);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+}
+
+.start-primary-btn.is-failure-primary .start-btn-sub {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: clamp(0.76rem, 2.6vw, 0.88rem);
+  letter-spacing: 0.08em;
+}
+
+.start-secondary-btn.start-standard-alt-btn {
+  width: 100%;
+  padding: 11px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}

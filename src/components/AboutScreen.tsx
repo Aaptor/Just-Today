@@ -552,11 +552,15 @@ export function AboutScreen({
           /* TAB 2: INTERACTIVE 4-DRILL TRAINING PLAYBOOK */
           <section className="playbook-panel" aria-label="Interactive training rules">
             <div className="playbook-intro">
-              <span className="about-kicker">// ONE WORKOUT. NO NOTES FROM MUM.</span>
+              <span className="about-kicker">
+                // 4 COMPOUNDS. 2 SETS TO FAILURE. MAX TIME EFFICIENCY.
+              </span>
               <p className="about-copy">
-                <strong>Kit On</strong> replaces 12-week spreadsheets with
-                one balanced, science-backed daily run. Test each of the 4 core
-                principles below:
+                <strong>Kit On</strong> leads with <strong>Failure Mode</strong>
+                — 4 heavy full-body compounds, 2 sets each, pushing Set 2 to
+                true muscular failure for maximum growth stimulus in minimum
+                time. Standard Mode is always one tap away whenever you want
+                custom duration or difficulty.
               </p>
             </div>
 
@@ -811,10 +815,10 @@ export function AboutScreen({
 
       <button
         type="button"
-        className="wizard-go-bar"
+        className="wizard-go-bar is-failure-bar"
         onClick={handleStart}
       >
-        START TODAY ▸▸
+        ☠ START FAILURE RUN ▸▸
       </button>
     </div>
   );
