@@ -50,7 +50,7 @@ const DIFFICULTY_OPTIONS: {
   {
     value: 'medium',
     label: 'Medium',
-    tone: 'tone-sand',
+    tone: 'tone-lavender',
     multiplier: '2× PTS',
     bars: 2,
     code: '02',
@@ -76,7 +76,7 @@ const DURATION_OPTIONS: {
   {
     value: 20,
     label: '20 min',
-    tone: 'tone-sky',
+    tone: 'tone-sage',
     movesLabel: '5 MOVES',
     bars: 1,
     code: '20',
@@ -84,7 +84,7 @@ const DURATION_OPTIONS: {
   {
     value: 40,
     label: '40 min',
-    tone: 'tone-sage',
+    tone: 'tone-sand',
     movesLabel: '6 MOVES',
     bars: 2,
     code: '40',
@@ -92,7 +92,7 @@ const DURATION_OPTIONS: {
   {
     value: 60,
     label: '1 hour',
-    tone: 'tone-lavender',
+    tone: 'tone-peach',
     movesLabel: '8 MOVES',
     bars: 3,
     code: '60',
@@ -100,7 +100,7 @@ const DURATION_OPTIONS: {
   {
     value: 90,
     label: '1 hr 30',
-    tone: 'tone-peach',
+    tone: 'tone-rose',
     movesLabel: '10 MOVES',
     bars: 4,
     code: '90',
@@ -120,7 +120,7 @@ const LOCATION_OPTIONS: {
     label: 'Home',
     sub: 'LIVING ROOM',
     tag: 'INDOOR',
-    tone: 'tone-sand',
+    tone: 'tone-sage',
     code: '01',
   },
   {
@@ -128,7 +128,7 @@ const LOCATION_OPTIONS: {
     label: 'Quiet',
     sub: 'SMALL SPACE',
     tag: 'NO JUMPING',
-    tone: 'tone-lavender',
+    tone: 'tone-sage',
     code: '02',
   },
   {
@@ -136,7 +136,7 @@ const LOCATION_OPTIONS: {
     label: 'Gym',
     sub: 'MACHINES + FREE',
     tag: 'FULL GEAR',
-    tone: 'tone-sky',
+    tone: 'tone-sage',
     code: '03',
   },
   {
@@ -155,12 +155,12 @@ const EQUIPMENT_OPTIONS: {
   tone: string;
   code: string;
 }[] = [
-  { value: 'bodyweight', label: 'Bodyweight', tone: 'tone-sage', code: '01' },
-  { value: 'dumbbells', label: 'Dumbbells', tone: 'tone-sky', code: '02' },
-  { value: 'bands', label: 'Bands', tone: 'tone-lavender', code: '03' },
-  { value: 'pullup-bar', label: 'Pull-up Bar', tone: 'tone-sand', code: '04' },
+  { value: 'bodyweight', label: 'Bodyweight', tone: 'tone-peach', code: '01' },
+  { value: 'dumbbells', label: 'Dumbbells', tone: 'tone-peach', code: '02' },
+  { value: 'bands', label: 'Bands', tone: 'tone-peach', code: '03' },
+  { value: 'pullup-bar', label: 'Pull-up Bar', tone: 'tone-peach', code: '04' },
   { value: 'kettlebell', label: 'Kettlebell', tone: 'tone-peach', code: '05' },
-  { value: 'full-gym', label: 'Full Gym', tone: 'tone-rose', code: '06' },
+  { value: 'full-gym', label: 'Full Gym', tone: 'tone-peach', code: '06' },
 ];
 
 const SLASH_DELAY_MS = 140;

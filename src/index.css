@@ -88,41 +88,47 @@ button:focus-visible {
   opacity: 0.75;
 }
 
-/* ================= RETRO MONOCHROME + MULTI-SHADE RED TONES ================= */
+/* ================= STRICT SEQUENTIAL MONOCHROME -> RED RAMP (STEPS 1..6) ================= */
+/* Step 1: Crisp neutral silver-grey */
 .tone-sage {
-  --tile-accent: #ebebef;
-  --tile-bg: linear-gradient(120deg, rgba(255, 255, 255, 0.08) 0%, #19191d 55%, #111114 100%);
-  --tile-glow: rgba(255, 255, 255, 0.12);
+  --tile-accent: #dcdce2;
+  --tile-bg: linear-gradient(125deg, rgba(255, 255, 255, 0.07) 0%, #17171a 58%, #111114 100%);
+  --tile-glow: rgba(255, 255, 255, 0.1);
 }
 
+/* Step 2: Subtle warm ash-rose */
 .tone-sky {
-  --tile-accent: #c74a54;
-  --tile-bg: linear-gradient(120deg, rgba(199, 74, 84, 0.16) 0%, #1b1315 55%, #111012 100%);
-  --tile-glow: rgba(199, 74, 84, 0.2);
+  --tile-accent: #d49ca2;
+  --tile-bg: linear-gradient(125deg, rgba(212, 156, 162, 0.1) 0%, #191517 58%, #111012 100%);
+  --tile-glow: rgba(212, 156, 162, 0.14);
 }
 
+/* Step 3: Dusty muted brick-rose */
 .tone-sand {
-  --tile-accent: #b8b8c2;
-  --tile-bg: linear-gradient(120deg, rgba(255, 255, 255, 0.06) 0%, #16161a 55%, #101013 100%);
-  --tile-glow: rgba(255, 255, 255, 0.09);
+  --tile-accent: #cf6d76;
+  --tile-bg: linear-gradient(125deg, rgba(207, 109, 118, 0.14) 0%, #1c1315 58%, #110f11 100%);
+  --tile-glow: rgba(207, 109, 118, 0.18);
 }
 
-.tone-rose {
+/* Step 4: Deep brick-wine red */
+.tone-lavender {
+  --tile-accent: #c7424f;
+  --tile-bg: linear-gradient(125deg, rgba(199, 66, 79, 0.17) 0%, #201215 58%, #120f11 100%);
+  --tile-glow: rgba(199, 66, 79, 0.22);
+}
+
+/* Step 5: Classic arcade crimson */
+.tone-peach {
   --tile-accent: #dc2638;
-  --tile-bg: linear-gradient(120deg, rgba(220, 38, 56, 0.2) 0%, #201013 55%, #120f11 100%);
+  --tile-bg: linear-gradient(125deg, rgba(220, 38, 56, 0.2) 0%, #241014 58%, #120e10 100%);
   --tile-glow: rgba(220, 38, 56, 0.26);
 }
 
-.tone-lavender {
-  --tile-accent: #9c2233;
-  --tile-bg: linear-gradient(120deg, rgba(156, 34, 51, 0.2) 0%, #1a0f12 55%, #100e10 100%);
-  --tile-glow: rgba(156, 34, 51, 0.24);
-}
-
-.tone-peach {
-  --tile-accent: #f24452;
-  --tile-bg: linear-gradient(120deg, rgba(242, 68, 82, 0.18) 0%, #231114 55%, #120f11 100%);
-  --tile-glow: rgba(242, 68, 82, 0.24);
+/* Step 6: Blazing signal scarlet */
+.tone-rose {
+  --tile-accent: #f23f4e;
+  --tile-bg: linear-gradient(125deg, rgba(242, 63, 78, 0.24) 0%, #291015 58%, #130e10 100%);
+  --tile-glow: rgba(242, 63, 78, 0.3);
 }
 
 /* ================= START / TITLE MENU (ASYMMETRIC ZINE POSTER) ================= */

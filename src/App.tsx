@@ -941,20 +941,30 @@ export function App() {
     setActiveCardId(instanceId);
   };
 
+  const activeMode: WorkoutMode = preferences.mode ?? 'standard';
+  const isFailureMode = activeMode === 'failure';
+
   const remainingEntries = workout
-    .map((item, originalIndex) => ({
-      item,
-      originalIndex,
-      tone: BAND_TONES[originalIndex % BAND_TONES.length],
-    }))
+    .map((item, originalIndex) => {
+      const denom = Math.max(1, workout.length - 1);
+      const ratio = originalIndex / denom;
+      // Standard mode ramps smoothly Step 0 -> Step 5 (grey -> blazing crimson).
+      // Failure mode stays strictly in deep crimson -> blazing scarlet (Step 3 -> Step 5).
+      const toneIdx = isFailureMode
+        ? Math.min(5, 3 + Math.round(ratio * 2))
+        : Math.min(BAND_TONES.length - 1, Math.round(ratio * (BAND_TONES.length - 1)));
+      return {
+        item,
+        originalIndex,
+        tone: BAND_TONES[toneIdx],
+      };
+    })
     .filter(({ item }) => !item.completed);
 
   const activeEntry =
     remainingEntries.find((e) => e.item.instanceId === activeCardId) ??
     remainingEntries[0];
 
-  const activeMode: WorkoutMode = preferences.mode ?? 'standard';
-  const isFailureMode = activeMode === 'failure';
   const completedCount = workout.filter((w) => w.completed).length;
   const plannedCount = Math.max(
     workout.length,
