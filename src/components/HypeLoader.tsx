@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { playHypeTick } from '../lib/sound';
 
 interface HypeLoaderProps {
   onDone: () => void;
@@ -25,6 +26,7 @@ export function HypeLoader({ onDone }: HypeLoaderProps) {
 
   useEffect(() => {
     const interval = window.setInterval(() => {
+      playHypeTick();
       setStep((prev) => prev + 1);
     }, CYCLE_INTERVAL_MS);
 

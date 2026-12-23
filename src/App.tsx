@@ -11,6 +11,16 @@ import {
   swapExerciseInWorkout,
 } from './lib/generator';
 import {
+  isSoundEnabled,
+  playExerciseClear,
+  playRemove,
+  playStageClear,
+  playStepSelect,
+  playSwap,
+  playUndo,
+  setSoundEnabled,
+} from './lib/sound';
+import {
   calculateWorkoutPoints,
   getOrCreateSessionSeed,
   getTodayDateKey,
@@ -121,9 +131,19 @@ export function App() {
   );
   const [showWizard, setShowWizard] = useState<boolean>(initial.showWizard);
   const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(false);
+  const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
   const [hasGeneratedPlan, setHasGeneratedPlan] = useState<boolean>(
     initial.hasGeneratedPlan
   );
+
+  const handleToggleSound = () => {
+    const next = !soundOn;
+    setSoundEnabled(next);
+    setSoundOn(next);
+    if (next) {
+      playStepSelect(1);
+    }
+  };
 
   const exitTimerRef = useRef<number | null>(null);
 
@@ -152,6 +172,7 @@ export function App() {
     finishedWorkout: PlannedExercise[]
   ) => {
     haptic([15, 45, 25]);
+    playStageClear();
     const completedIds = finishedWorkout
       .filter((item) => item.completed)
       .map((item) => item.exercise.id);
@@ -196,6 +217,7 @@ export function App() {
 
   const handleShuffle = () => {
     haptic(12);
+    playSwap();
     const nextSeed = createSessionSeed();
     saveSessionSeed(nextSeed);
     setSessionSeed(nextSeed);
@@ -212,6 +234,11 @@ export function App() {
   const handleCompleteExercise = (instanceId: string) => {
     if (exitingId) return;
     haptic(12);
+    const completedSoFar = workout.filter((w) => w.completed).length;
+    const isFinalTile = workout.length - completedSoFar <= 1;
+    if (!isFinalTile) {
+      playExerciseClear((completedSoFar + 1) / Math.max(1, workout.length));
+    }
     setExitingId(instanceId);
 
     const snapshotBefore = workout;
@@ -233,6 +260,7 @@ export function App() {
 
   const handleSwap = (originalIndex: number) => {
     haptic(10);
+    playSwap();
     setWorkout((prev) =>
       swapExerciseInWorkout(
         prev,
@@ -246,6 +274,7 @@ export function App() {
   const handleRemove = (instanceId: string) => {
     if (exitingId) return;
     haptic(10);
+    playRemove();
     setExitingId(instanceId);
 
     const snapshotBefore = workout;
@@ -260,6 +289,7 @@ export function App() {
 
   const handleUndo = () => {
     haptic(10);
+    playUndo();
     setUndoStack((prev) => {
       if (prev.length === 0) return prev;
       const previousWorkout = prev[prev.length - 1];
@@ -271,6 +301,7 @@ export function App() {
   const handleUndoCompletion = () => {
     if (!completionSnapshot) return;
     haptic(10);
+    playUndo();
     saveHistory(completionSnapshot.previousHistory);
     setHistory(completionSnapshot.previousHistory);
     setWorkout(completionSnapshot.workout);
@@ -294,6 +325,8 @@ export function App() {
       <SetupWizard
         initialPreferences={preferences}
         canCancel={hasGeneratedPlan}
+        soundOn={soundOn}
+        onToggleSound={handleToggleSound}
         onCancel={() => setShowWizard(false)}
         onComplete={handleWizardComplete}
       />
@@ -375,6 +408,46 @@ export function App() {
               >
                 {history.totalPoints.toLocaleString()} pts
               </span>
+
+              <button
+                type="button"
+                className={`sound-btn ${soundOn ? '' : 'is-muted'}`}
+                onClick={handleToggleSound}
+                aria-label={soundOn ? 'Mute sound effects' : 'Enable sound effects'}
+                title={soundOn ? 'Sound ON' : 'Sound OFF'}
+              >
+                {soundOn ? (
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path
+                      d="M3 8H6.5L11 4V16L6.5 12H3V8Z"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinejoin="miter"
+                    />
+                    <path
+                      d="M14 7.2C15.2 8.2 15.2 11.8 14 12.8M16.2 5C18.3 7.2 18.3 12.8 16.2 15"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="square"
+                    />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path
+                      d="M3 8H6.5L11 4V16L6.5 12H3V8Z"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinejoin="miter"
+                    />
+                    <path
+                      d="M14 8L18 12M18 8L14 12"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="square"
+                    />
+                  </svg>
+                )}
+              </button>
 
               {!doneForToday && (
                 <button

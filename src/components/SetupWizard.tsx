@@ -1,5 +1,11 @@
 import { type CSSProperties, useState } from 'react';
 import {
+  playBack,
+  playEquipToggle,
+  playLaunch,
+  playStepSelect,
+} from '../lib/sound';
+import {
   loadEquipmentForLocation,
   saveEquipmentForLocation,
 } from '../lib/storage';
@@ -14,6 +20,8 @@ import type {
 interface SetupWizardProps {
   initialPreferences: WorkoutPreferences;
   canCancel: boolean;
+  soundOn: boolean;
+  onToggleSound: () => void;
   onCancel: () => void;
   onComplete: (prefs: WorkoutPreferences) => void;
 }
@@ -72,6 +80,8 @@ function lightTap() {
 export function SetupWizard({
   initialPreferences,
   canCancel,
+  soundOn,
+  onToggleSound,
   onCancel,
   onComplete,
 }: SetupWizardProps) {
@@ -80,18 +90,21 @@ export function SetupWizard({
 
   const handleSelectDifficulty = (difficulty: Difficulty) => {
     lightTap();
+    playStepSelect(0);
     setDraft((prev) => ({ ...prev, difficulty }));
     setStep(1);
   };
 
   const handleSelectDuration = (duration: DurationMinutes) => {
     lightTap();
+    playStepSelect(1);
     setDraft((prev) => ({ ...prev, duration }));
     setStep(2);
   };
 
   const handleSelectLocation = (location: LocationPreset) => {
     lightTap();
+    playStepSelect(2);
     const rememberedEquipment = loadEquipmentForLocation(location);
     setDraft((prev) => ({
       ...prev,
@@ -103,10 +116,12 @@ export function SetupWizard({
 
   const handleToggleEquipment = (eq: Equipment) => {
     lightTap();
+    const exists = draft.equipment.includes(eq);
+    playEquipToggle(!exists);
     setDraft((prev) => {
-      const exists = prev.equipment.includes(eq);
+      const has = prev.equipment.includes(eq);
       let nextEquipment: Equipment[];
-      if (exists) {
+      if (has) {
         nextEquipment = prev.equipment.filter((item) => item !== eq);
         if (nextEquipment.length === 0) {
           nextEquipment = ['bodyweight'];
@@ -120,12 +135,14 @@ export function SetupWizard({
 
   const handleFinish = () => {
     lightTap();
+    playLaunch();
     saveEquipmentForLocation(draft.location, draft.equipment);
     onComplete(draft);
   };
 
   const showBack = step > 0 || canCancel;
   const handleBack = () => {
+    playBack();
     if (step > 0) {
       setStep((s) => s - 1);
     } else if (canCancel) {
@@ -145,6 +162,46 @@ export function SetupWizard({
           ←
         </button>
       )}
+
+      <button
+        type="button"
+        className={`wizard-floating-sound ${soundOn ? '' : 'is-muted'}`}
+        onClick={onToggleSound}
+        aria-label={soundOn ? 'Mute sound effects' : 'Enable sound effects'}
+        title={soundOn ? 'Sound ON' : 'Sound OFF'}
+      >
+        {soundOn ? (
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path
+              d="M3 8H6.5L11 4V16L6.5 12H3V8Z"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinejoin="miter"
+            />
+            <path
+              d="M14 7.2C15.2 8.2 15.2 11.8 14 12.8M16.2 5C18.3 7.2 18.3 12.8 16.2 15"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="square"
+            />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path
+              d="M3 8H6.5L11 4V16L6.5 12H3V8Z"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinejoin="miter"
+            />
+            <path
+              d="M14 8L18 12M18 8L14 12"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="square"
+            />
+          </svg>
+        )}
+      </button>
 
       {step === 0 && (
         <div key="step-0" className="wizard-tiles wizard-stack-3">
