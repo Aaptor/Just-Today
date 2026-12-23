@@ -351,9 +351,7 @@ export function ActivityHeatmap({ dailyPoints }: ActivityHeatmapProps) {
                   ? `${cell.label}, ${cell.points} points`
                   : `${cell.label}, rest day`
               }
-            >
-              <span className="heatmap-day-num">{cell.dayNum}</span>
-            </button>
+            />
           );
         })}
       </div>
