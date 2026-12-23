@@ -88,47 +88,47 @@ button:focus-visible {
   opacity: 0.75;
 }
 
-/* ================= STRICT SEQUENTIAL MONOCHROME -> RED RAMP (STEPS 1..6) ================= */
+/* ================= STRICT SEQUENTIAL MONOCHROME -> RED RAMP (FLAT RETRO FILLS) ================= */
 /* Step 1: Crisp neutral silver-grey */
 .tone-sage {
   --tile-accent: #dcdce2;
-  --tile-bg: linear-gradient(125deg, rgba(255, 255, 255, 0.07) 0%, #17171a 58%, #111114 100%);
-  --tile-glow: rgba(255, 255, 255, 0.1);
+  --tile-bg: #17171a;
+  --tile-glow: transparent;
 }
 
 /* Step 2: Subtle warm ash-rose */
 .tone-sky {
   --tile-accent: #d49ca2;
-  --tile-bg: linear-gradient(125deg, rgba(212, 156, 162, 0.1) 0%, #191517 58%, #111012 100%);
-  --tile-glow: rgba(212, 156, 162, 0.14);
+  --tile-bg: #191517;
+  --tile-glow: transparent;
 }
 
 /* Step 3: Dusty muted brick-rose */
 .tone-sand {
   --tile-accent: #cf6d76;
-  --tile-bg: linear-gradient(125deg, rgba(207, 109, 118, 0.14) 0%, #1c1315 58%, #110f11 100%);
-  --tile-glow: rgba(207, 109, 118, 0.18);
+  --tile-bg: #1c1315;
+  --tile-glow: transparent;
 }
 
 /* Step 4: Deep brick-wine red */
 .tone-lavender {
   --tile-accent: #c7424f;
-  --tile-bg: linear-gradient(125deg, rgba(199, 66, 79, 0.17) 0%, #201215 58%, #120f11 100%);
-  --tile-glow: rgba(199, 66, 79, 0.22);
+  --tile-bg: #201215;
+  --tile-glow: transparent;
 }
 
 /* Step 5: Classic arcade crimson */
 .tone-peach {
   --tile-accent: #dc2638;
-  --tile-bg: linear-gradient(125deg, rgba(220, 38, 56, 0.2) 0%, #241014 58%, #120e10 100%);
-  --tile-glow: rgba(220, 38, 56, 0.26);
+  --tile-bg: #241014;
+  --tile-glow: transparent;
 }
 
 /* Step 6: Blazing signal scarlet */
 .tone-rose {
   --tile-accent: #f23f4e;
-  --tile-bg: linear-gradient(125deg, rgba(242, 63, 78, 0.24) 0%, #291015 58%, #130e10 100%);
-  --tile-glow: rgba(242, 63, 78, 0.3);
+  --tile-bg: #291015;
+  --tile-glow: transparent;
 }
 
 /* ================= START / TITLE MENU (ASYMMETRIC ZINE POSTER) ================= */
@@ -1640,11 +1640,7 @@ button:focus-visible {
 .avatar-stage {
   position: relative;
   padding: 28px 20px 20px;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.04) 0%,
-    rgba(21, 21, 24, 0.92) 100%
-  );
+  background: #151518;
   border: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   flex-direction: column;
@@ -1713,7 +1709,7 @@ button:focus-visible {
 
 .clive-rage-fill {
   height: 100%;
-  background: linear-gradient(90deg, #e62b3f 0%, #d4d4d8 50%, #e62b3f 100%);
+  background: var(--red-crimson);
   box-shadow: 0 0 12px rgba(230, 43, 63, 0.45);
   transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1956,7 +1952,7 @@ button:focus-visible {
   position: relative;
   width: 100%;
   padding: 16px 14px 26px;
-  background: linear-gradient(180deg, rgba(13, 13, 15, 0.96) 0%, rgba(20, 20, 23, 0.96) 100%);
+  background: #111114;
   border: 1px solid rgba(230, 43, 63, 0.24);
   clip-path: polygon(
     0 0,
@@ -3649,12 +3645,7 @@ button:focus-visible {
   position: relative;
   z-index: 2;
   padding: 40px 24px;
-  background: linear-gradient(
-    145deg,
-    rgba(230, 43, 63, 0.13) 0%,
-    rgba(21, 21, 24, 0.94) 55%,
-    rgba(14, 16, 24, 0.96) 100%
-  );
+  background: #151518;
   border: 1px solid rgba(230, 43, 63, 0.26);
   display: flex;
   flex-direction: column;
@@ -3795,11 +3786,7 @@ button:focus-visible {
   position: relative;
   cursor: pointer;
   overflow: hidden;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgba(230, 43, 63, 0.08) 0%,
-    transparent 62%
-  );
+  background: #0c0c0d;
 }
 
 .hype-crosshair {
@@ -5429,12 +5416,7 @@ button:focus-visible {
   position: relative;
   width: min(100%, 440px);
   padding: 26px 22px 22px;
-  background: linear-gradient(
-    145deg,
-    rgba(230, 43, 63, 0.14) 0%,
-    rgba(16, 18, 28, 0.98) 52%,
-    rgba(11, 13, 19, 0.99) 100%
-  );
+  background: #170f11;
   border: 2px solid rgba(230, 43, 63, 0.65);
   clip-path: polygon(
     18px 0,
@@ -6137,7 +6119,7 @@ button:focus-visible {
 
 .desk-inspector.is-classified {
   border-color: #e62b3f;
-  background: linear-gradient(180deg, rgba(46, 12, 24, 0.96) 0%, rgba(14, 14, 22, 0.98) 100%);
+  background: #1d0e12;
 }
 
 .desk-inspector-head {
@@ -6510,14 +6492,9 @@ button:focus-visible {
   filter: drop-shadow(3px 3px 0 #050608);
 }
 
-/* Nuanced multi-shade red hierarchy across accents, badges & Failure Mode */
+/* Nuanced multi-shade red hierarchy across accents, badges & Failure Mode (flat solid fills) */
 .start-failure-btn {
-  background: linear-gradient(
-    130deg,
-    rgba(110, 18, 30, 0.92) 0%,
-    rgba(32, 10, 14, 0.98) 58%,
-    #120c0d 100%
-  );
+  background: #1e0d11;
   border-color: var(--red-brick);
 }
 
@@ -6555,12 +6532,12 @@ button:focus-visible {
 
 .start-studio-btn.is-unlocked {
   border-color: var(--red-brick);
-  background: linear-gradient(125deg, rgba(143, 27, 42, 0.24) 0%, #161416 100%);
+  background: #1c1215;
 }
 
 .desk-item-btn.is-classified {
   border-color: var(--red-wine);
-  background: linear-gradient(135deg, rgba(99, 19, 29, 0.72) 0%, #150d0f 100%);
+  background: #210f13;
 }
 
 .desk-item-btn.is-classified .desk-item-code {
