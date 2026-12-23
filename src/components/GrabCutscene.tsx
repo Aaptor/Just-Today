@@ -8,11 +8,11 @@ import {
 } from 'react';
 import { pickGrabScript } from '../lib/quips';
 import {
-  playDeadpanSigh,
-  playDisappointedNotice,
+  playArcadeClash,
   playHeavyExhale,
   playPutDown,
-  playReluctantLift,
+  playVhsGlitch,
+  playVhsInsert,
 } from '../lib/sound';
 import type { AvatarConfig } from '../types';
 import { AVATAR_COLOR_HEX, MascotAvatar } from './MascotAvatar';
@@ -20,46 +20,28 @@ import { AVATAR_COLOR_HEX, MascotAvatar } from './MascotAvatar';
 interface GrabCutsceneProps {
   avatarConfig: AvatarConfig;
   customTitle?: string;
+  hasSharon?: boolean;
   onDone: () => void;
 }
 
-type CutscenePhase =
-  | 'notice'
-  | 'approach'
-  | 'lift'
-  | 'judge-1'
-  | 'judge-2'
-  | 'sigh'
-  | 'drop';
+type VhsPhase = 'vhs-1998' | 'glitch-cut' | 'vs-screen' | 'verdict' | 'eject';
 
-const DROP_DURATION_MS = 1020;
-
-function GrabHand({ side }: { side: 'left' | 'right' }) {
-  const src = `${import.meta.env.BASE_URL}clive/hand-grab.webp`;
-  return (
-    <img
-      src={src}
-      alt=""
-      aria-hidden="true"
-      draggable={false}
-      className={`grab-hand-photo is-${side}`}
-    />
-  );
-}
+const EJECT_DURATION_MS = 680;
 
 export function GrabCutscene({
   avatarConfig,
   customTitle,
+  hasSharon = false,
   onDone,
 }: GrabCutsceneProps) {
-  const speakerLabel = customTitle?.trim() || 'CLIVE';
   const script = useMemo(() => pickGrabScript(), []);
   const palette = AVATAR_COLOR_HEX[avatarConfig.color] ?? AVATAR_COLOR_HEX.volt;
+  const speakerLabel = customTitle?.trim() || 'MR. CLIVE';
 
-  const [phase, setPhase] = useState<CutscenePhase>('notice');
+  const [phase, setPhase] = useState<VhsPhase>('vhs-1998');
 
   const doneRef = useRef(false);
-  const dropStartedRef = useRef(false);
+  const ejectStartedRef = useRef(false);
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
   const timersRef = useRef<number[]>([]);
@@ -69,91 +51,63 @@ export function GrabCutscene({
     timersRef.current = [];
   };
 
-  const triggerDrop = useCallback(() => {
-    if (dropStartedRef.current || doneRef.current) return;
-    dropStartedRef.current = true;
+  useEffect(() => {
+    const tInsert = window.setTimeout(() => {
+      playVhsInsert();
+    }, 30);
+    timersRef.current = [tInsert];
+    return () => clearTimers();
+  }, []);
+
+  const triggerEject = useCallback(() => {
+    if (ejectStartedRef.current || doneRef.current) return;
+    ejectStartedRef.current = true;
     clearTimers();
-    setPhase('drop');
+    setPhase('eject');
     playPutDown();
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      navigator.vibrate(14);
+      navigator.vibrate([16, 18, 22]);
     }
     const finishId = window.setTimeout(() => {
       if (!doneRef.current) {
         doneRef.current = true;
         onDoneRef.current();
       }
-    }, DROP_DURATION_MS);
+    }, EJECT_DURATION_MS);
     timersRef.current.push(finishId);
   }, []);
 
-  useEffect(() => {
-    // Opening cold double-take sound only — cutscene never auto-advances past beats
-    const tNotice = window.setTimeout(() => {
-      playDisappointedNotice();
-    }, 10);
-
-    timersRef.current = [tNotice];
-
-    return () => {
-      clearTimers();
-    };
-  }, []);
-
   const advanceCutscene = useCallback(() => {
-    if (dropStartedRef.current || doneRef.current) return;
+    if (ejectStartedRef.current || doneRef.current) return;
 
-    if (phase === 'notice') {
-      // Smoothly animate Clive stepping in and lifting you up, then pause on Beat 1
-      clearTimers();
-      setPhase('approach');
-
-      const tLift = window.setTimeout(() => {
-        setPhase('lift');
-        playReluctantLift();
-        if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-          navigator.vibrate(20);
-        }
-      }, 420);
-
-      const tJudge1 = window.setTimeout(() => {
-        setPhase('judge-1');
-        playDeadpanSigh();
-      }, 940);
-
-      timersRef.current = [tLift, tJudge1];
-      return;
-    }
-
-    if (phase === 'approach' || phase === 'lift') {
-      // Rapid tap skips straight to Beat 1 and pauses there
-      clearTimers();
-      if (phase === 'approach') {
-        playReluctantLift();
+    if (phase === 'vhs-1998') {
+      playVhsGlitch();
+      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+        navigator.vibrate([22, 16, 26]);
       }
-      setPhase('judge-1');
-      playDeadpanSigh();
+      setPhase('glitch-cut');
       return;
     }
 
-    if (phase === 'judge-1') {
-      clearTimers();
-      setPhase('judge-2');
+    if (phase === 'glitch-cut') {
+      playArcadeClash();
+      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+        navigator.vibrate(18);
+      }
+      setPhase('vs-screen');
+      return;
+    }
+
+    if (phase === 'vs-screen') {
       playHeavyExhale();
+      setPhase('verdict');
       return;
     }
 
-    if (phase === 'judge-2') {
-      clearTimers();
-      setPhase('sigh');
-      playDeadpanSigh();
-      return;
+    if (phase === 'verdict') {
+      triggerEject();
     }
-
-    if (phase === 'sigh') {
-      triggerDrop();
-    }
-  }, [phase, triggerDrop]);
+  }, [phase, triggerEject]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -166,20 +120,27 @@ export function GrabCutscene({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [advanceCutscene]);
 
-  const mascotMood =
-    phase === 'judge-2' || phase === 'sigh' || phase === 'drop'
-      ? 'disappointed'
-      : 'smug';
+  const cliveMood =
+    phase === 'vs-screen'
+      ? 'furious'
+      : phase === 'verdict' || phase === 'eject'
+        ? 'disappointed'
+        : 'smug';
 
-  const showGloomLines =
-    phase === 'lift' ||
-    phase === 'judge-1' ||
-    phase === 'judge-2' ||
-    phase === 'sigh';
+  const vhsTimecode =
+    phase === 'vhs-1998'
+      ? 'NOV 14 1998 // 00:00:08'
+      : phase === 'glitch-cut'
+        ? 'ERR: +28 YRS // TRACKING'
+        : phase === 'vs-screen'
+          ? 'CH-03 // BOSS INTRO'
+          : phase === 'verdict'
+            ? 'LIVE // PE SPORTS HALL'
+            : 'EJECT ■ // KIT ON';
 
   return (
     <div
-      className={`grab-cutscene is-disappointed-cut phase-${phase}`}
+      className={`vhs-cutscene phase-${phase}`}
       style={
         {
           '--mascot-main': palette.hex,
@@ -189,133 +150,167 @@ export function GrabCutscene({
       onClick={advanceCutscene}
       role="dialog"
       aria-modal="true"
-      aria-label="Clive disappointed inspection cutscene"
+      aria-label="Kit On 1998 VHS Boss Intro cutscene"
     >
-      {/* Moody overcast interrogation spotlight + halftone grain */}
-      <div className="grab-halftone" aria-hidden="true" />
-      <div className="grab-spotlight" aria-hidden="true" />
-      <div className="grab-vignette" aria-hidden="true" />
+      {/* CRT scanlines + animated VHS tracking tear bands */}
+      <div className="vhs-scanlines" aria-hidden="true" />
+      <div className="vhs-tracking-bar" aria-hidden="true" />
+      <div className="vhs-vignette" aria-hidden="true" />
 
-      {/* Widescreen 2.35:1 cinema letterbox bars */}
-      <div className="grab-letterbox is-top" aria-hidden="true">
-        <span className="grab-cinema-rec">
-          <span className="grab-rec-dot is-cool" />
-          SCENE 01 // CHECK-IN
+      {/* Top VHS Camcorder OSD bar */}
+      <div className="vhs-osd is-top" aria-hidden="true">
+        <span className="vhs-osd-play">
+          <span className="vhs-rec-dot" />
+          {phase === 'vhs-1998'
+            ? 'PLAY ► SP'
+            : phase === 'glitch-cut'
+              ? 'FFW ►► CORRUPT'
+              : phase === 'eject'
+                ? 'STOP ■'
+                : 'LIVE ● REC'}
         </span>
-        <span className="grab-cinema-code">CLIVE.MP4</span>
+        <span className="vhs-osd-time">{vhsTimecode}</span>
       </div>
 
-      {/* Act I: Quiet cold double-take */}
-      {phase === 'notice' && (
-        <div className="grab-sting-wrap">
-          <p className="grab-sting-text is-quiet">{script.sting}</p>
+      {/* ACT 1: 1998 County Trials Archive VHS Tape */}
+      {phase === 'vhs-1998' && (
+        <div key="vhs-1998" className="vhs-stage vhs-archive-card">
+          <span className="vhs-archive-badge">
+            // ARCHIVE TAPE #98 · COUNTY TRIALS
+          </span>
+          <h1 className="vhs-archive-title">WITNESS GREATNESS.</h1>
+          <p className="vhs-archive-sub">
+            “Inches from a semi-pro contract. Level 11.2 on the bleep test.
+            Unmatched 1998 touchline pedigree.”
+          </p>
+          <span className="vhs-archive-stamp">
+            PE DEPARTMENT ARCHIVE · DO NOT TAPE OVER
+          </span>
         </div>
       )}
 
-      {/* POV camera stage: slowly lifted into the spotlight, scanned, sighed at, gently lowered */}
-      <div className="grab-pov-stage">
-        {(phase === 'lift' || phase === 'judge-1') && (
-          <span className="grab-impact-stamp is-gloom" aria-hidden="true">
-            // {customTitle?.trim() || script.stamp}
+      {/* ACT 2: Tape Snaps Crimson -> Present-Day Balding Clive Gripping the CRT Frame */}
+      {phase === 'glitch-cut' && (
+        <div key="glitch-cut" className="vhs-stage vhs-glitch-stage">
+          <span className="vhs-error-banner">
+            ▲ TRACKING ERROR // FAST-FORWARD TO PRESENT DAY ▲
           </span>
-        )}
 
-        <div className="grab-mascot-wrap">
-          <div className="grab-mascot-actor">
+          <div className="vhs-clive-hero">
             <MascotAvatar
               config={avatarConfig}
-              mood={mascotMood}
-              className="grab-mascot-svg"
+              mood={cliveMood}
+              className="vhs-clive-svg"
             />
-
-            {/* Classic anime vertical dread/disappointment gloom lines (|||) */}
-            {showGloomLines && (
-              <svg
-                viewBox="0 0 56 64"
-                fill="none"
-                className={`grab-gloom-lines ${
-                  phase === 'judge-2' || phase === 'sigh' ? 'is-heavy' : ''
-                }`}
-                aria-hidden="true"
-              >
-                <path
-                  d="M10 6V48M22 2V58M34 10V52M46 6V42"
-                  stroke="#A1A1AA"
-                  strokeWidth="3.2"
-                  strokeLinecap="square"
-                  opacity="0.78"
-                />
-              </svg>
-            )}
-
-            {/* Animated weary geometric exhale puff on the verdict */}
-            {(phase === 'judge-2' || phase === 'sigh') && (
-              <svg
-                viewBox="0 0 64 40"
-                fill="none"
-                className="grab-sigh-cloud"
-                aria-hidden="true"
-              >
-                <polygon
-                  points="8,24 22,12 42,10 56,18 50,30 26,32"
-                  fill="rgba(180, 198, 224, 0.22)"
-                  stroke="rgba(180, 198, 224, 0.72)"
-                  strokeWidth="2.4"
-                  strokeLinejoin="miter"
-                />
-                <path
-                  d="M2 24H12M18 20H34"
-                  stroke="rgba(180, 198, 224, 0.55)"
-                  strokeWidth="2"
-                  strokeLinecap="square"
-                />
-              </svg>
-            )}
           </div>
+
+          <div className="vhs-dialogue-box">
+            <span className="vhs-dialogue-tag">// {speakerLabel}</span>
+            <p className="vhs-dialogue-text">{script.setup}</p>
+          </div>
+
+          {/* Overly realistic photographic hands gripping the edges of the CRT screen */}
+          <img
+            src={`${import.meta.env.BASE_URL}clive/hand-grab.webp`}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="vhs-edge-hand is-left"
+          />
+          <img
+            src={`${import.meta.env.BASE_URL}clive/hand-grab.webp`}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="vhs-edge-hand is-right"
+          />
         </div>
+      )}
 
-        {/* Dry deadpan two-beat dialogue */}
-        {phase === 'judge-1' && (
-          <div key="judge-1" className="grab-speech-box is-gloom-box">
-            <span className="grab-speech-tag is-cool">// {speakerLabel}</span>
-            <p className="grab-speech-text is-dry">{script.setup}</p>
-          </div>
-        )}
-
-        {phase === 'judge-2' && (
-          <div key="judge-2" className="grab-speech-box is-verdict-box">
-            <span className="grab-speech-tag is-muted-amber">
-              // {speakerLabel}
+      {/* ACT 3: Retro Arcade VS. Boss Showdown */}
+      {phase === 'vs-screen' && (
+        <div key="vs-screen" className="vhs-stage vhs-vs-stage">
+          <div className="vhs-vs-fighter is-player">
+            <span className="vhs-vs-role">CHALLENGER // 01</span>
+            <span className="vhs-vs-name">YOU</span>
+            <span className="vhs-vs-stats">
+              NO NOTES FROM MUM · ZERO EXCUSES
             </span>
-            <p className="grab-speech-text is-dry">{script.punchline}</p>
           </div>
-        )}
 
-        {(phase === 'sigh' || phase === 'drop') && (
-          <div key="beat-sigh" className="grab-deadpan-line">
-            {script.dropOff}
+          <div className="vhs-vs-divider" aria-hidden="true">
+            <span className="vhs-vs-line" />
+            <span className="vhs-vs-badge">VS.</span>
+            <span className="vhs-vs-line" />
           </div>
-        )}
-      </div>
 
-      {/* Overly realistic photographic hands gingerly picking you up, then setting you back down */}
-      <div className="grab-hands-layer" aria-hidden="true">
-        <div className="grab-hand-wrap is-left">
-          <GrabHand side="left" />
-        </div>
-        <div className="grab-hand-wrap is-right">
-          <GrabHand side="right" />
-        </div>
-      </div>
+          <div className="vhs-vs-fighter is-boss">
+            <div className="vhs-vs-boss-head">
+              <MascotAvatar
+                config={avatarConfig}
+                mood="furious"
+                className="vhs-vs-clive-svg"
+              />
+            </div>
+            <div className="vhs-vs-boss-copy">
+              <span className="vhs-vs-role">PE BOSS // LVL 11.2 (UNVERIFIED)</span>
+              <span className="vhs-vs-name">{speakerLabel}</span>
+              <span className="vhs-vs-stats">
+                {hasSharon
+                  ? '♥ TAKEN (SHARON) · 2009 ASTRA · SHORTS IN NOV'
+                  : '2009 ASTRA · 2000W HEATER · SHORTS IN NOV'}
+              </span>
+            </div>
+          </div>
 
-      {/* Subtle quiet bottom letterbox */}
-      <div className="grab-letterbox is-bottom" aria-hidden="true">
-        <span className="grab-cinema-hint">
-          {phase === 'sigh'
-            ? 'TAP TO CONTINUE ▸▸'
-            : phase === 'drop'
-              ? 'KIT ON'
-              : 'TAP TO CONTINUE ▸'}
+          <img
+            src={`${import.meta.env.BASE_URL}clive/hand-point.webp`}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="vhs-vs-point-hand"
+          />
+        </div>
+      )}
+
+      {/* ACT 4: Deadpan Roast Verdict */}
+      {phase === 'verdict' && (
+        <div key="verdict" className="vhs-stage vhs-verdict-stage">
+          <span className="vhs-verdict-stamp">
+            // {customTitle?.trim() || script.stamp}
+          </span>
+          <div className="vhs-clive-hero is-verdict">
+            <MascotAvatar
+              config={avatarConfig}
+              mood="disappointed"
+              className="vhs-clive-svg"
+            />
+          </div>
+          <div className="vhs-dialogue-box is-crimson">
+            <span className="vhs-dialogue-tag">// {speakerLabel}</span>
+            <p className="vhs-dialogue-text">{script.punchline}</p>
+          </div>
+          <p className="vhs-dropoff-whisper">{script.dropOff}</p>
+        </div>
+      )}
+
+      {/* ACT 5: Retro CRT Eject / Power-Off Flash -> Straight Into Workout */}
+      {phase === 'eject' && (
+        <div key="eject" className="vhs-stage vhs-eject-stage">
+          <div className="vhs-crt-collapse" aria-hidden="true" />
+          <span className="vhs-eject-title">KIT ON</span>
+          <span className="vhs-eject-sub">// ROUND 1 · NO EXCUSES</span>
+        </div>
+      )}
+
+      {/* Bottom Tap-to-Advance OSD bar */}
+      <div className="vhs-osd is-bottom" aria-hidden="true">
+        <span className="vhs-osd-hint">
+          {phase === 'verdict'
+            ? 'TAP TO START · KIT ON ▸▸'
+            : phase === 'eject'
+              ? 'LOADING DECK...'
+              : 'TAP ANYWHERE TO CONTINUE ▸'}
         </span>
       </div>
     </div>

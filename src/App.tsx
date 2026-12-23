@@ -744,6 +744,7 @@ export function App() {
             ? supporterPerks.customTitle
             : undefined
         }
+        hasSharon={supporterPerks.hasGirlfriend}
         onDone={handleGrabCutsceneDone}
       />
     );

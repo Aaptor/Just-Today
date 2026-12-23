@@ -687,3 +687,68 @@ export function playClivePoke(tier: 1 | 2 | 3): void {
     wOsc.stop(now + 0.19);
   }
 }
+
+/** Mechanical VHS cassette clunk + warm analog tape motor whir */
+export function playVhsInsert(): void {
+  playLeatherThud({ startFreq: 130, endFreq: 48, duration: 0.12, gain: 0.24 });
+  playSteelClick(520, { gain: 0.14, decay: 0.04, delay: 0.07, thump: false });
+  playTransient(0.28, { freq: 1400, q: 0.8, gain: 0.06, delay: 0.11 });
+}
+
+/** Violent VHS tape-snap glitch: static burst + pitch-diving analog groan */
+export function playVhsGlitch(): void {
+  const audio = getAudio();
+  if (!audio) return;
+  const { ctx, out } = audio;
+  const now = ctx.currentTime;
+
+  playTransient(0.22, { freq: 2400, q: 1.1, gain: 0.22, delay: 0 });
+  playTransient(0.16, { freq: 920, q: 1.8, gain: 0.18, delay: 0.09 });
+  playLeatherThud({
+    startFreq: 165,
+    endFreq: 38,
+    duration: 0.24,
+    gain: 0.3,
+    delay: 0.06,
+  });
+
+  const osc = ctx.createOscillator();
+  const amp = ctx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(420, now);
+  osc.frequency.exponentialRampToValueAtTime(72, now + 0.24);
+  amp.gain.setValueAtTime(0.0001, now);
+  amp.gain.linearRampToValueAtTime(0.11, now + 0.02);
+  amp.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+  osc.connect(amp);
+  amp.connect(out);
+  osc.start(now);
+  osc.stop(now + 0.28);
+}
+
+/** Retro arcade VS. showdown steel-blade clash + PE whistle blast */
+export function playArcadeClash(): void {
+  const audio = getAudio();
+  if (!audio) return;
+  const { ctx, out } = audio;
+  const now = ctx.currentTime;
+
+  playLeatherThud({ startFreq: 195, endFreq: 42, duration: 0.22, gain: 0.34 });
+  playSteelClick(980, { gain: 0.2, decay: 0.08, delay: 0.01, thump: false });
+  playSteelClick(1460, { gain: 0.14, decay: 0.11, delay: 0.04, thump: false });
+
+  // Crisp short PE whistle accent
+  const wOsc = ctx.createOscillator();
+  const wAmp = ctx.createGain();
+  wOsc.type = 'sine';
+  wOsc.frequency.setValueAtTime(2720, now + 0.04);
+  wOsc.frequency.setValueAtTime(2860, now + 0.09);
+  wOsc.frequency.setValueAtTime(2680, now + 0.14);
+  wAmp.gain.setValueAtTime(0.0001, now + 0.035);
+  wAmp.gain.linearRampToValueAtTime(0.085, now + 0.055);
+  wAmp.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+  wOsc.connect(wAmp);
+  wAmp.connect(out);
+  wOsc.start(now + 0.035);
+  wOsc.stop(now + 0.24);
+}
