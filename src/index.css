@@ -8411,3 +8411,53 @@ button:focus-visible {
     transform: translateY(0);
   }
 }
+
+/* ===== 1-TAP SHARE CARD BUTTONS ===== */
+.share-card-btn {
+  width: 100%;
+  max-width: 320px;
+  margin-top: 8px;
+  padding: 11px 16px;
+  background: var(--text);
+  color: #11100f;
+  border: 2px solid #0a0908;
+  box-shadow: 4px 4px 0 #0a0908;
+  font-family: var(--font-pixel);
+  font-size: 1.04rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+
+.share-card-btn:hover {
+  background: var(--red-crimson);
+  color: #ffffff;
+}
+
+.share-card-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #0a0908;
+}
+
+.share-card-btn.is-done {
+  background: var(--red-crimson);
+  color: #ffffff;
+}
+
+.avatar-stage-controls {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.avatar-mini-btn.is-share-btn {
+  background: var(--text);
+  color: #11100f;
+  border: 2px solid #0a0908;
+  box-shadow: 3px 3px 0 #0a0908;
+}
+
+.avatar-mini-btn.is-share-btn:hover,
+.avatar-mini-btn.is-share-btn.is-done {
+  background: var(--red-crimson);
+  color: #ffffff;
+}

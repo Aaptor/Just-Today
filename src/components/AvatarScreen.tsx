@@ -23,6 +23,7 @@ import {
   playStepSelect,
   playSwap,
 } from '../lib/sound';
+import { shareOrDownloadCard } from '../lib/shareCard';
 import type { AvatarConfig, OwnedAvatarItems } from '../types';
 import { BackgroundDoodles } from './BackgroundDoodles';
 import { AVATAR_COLOR_HEX, MascotAvatar } from './MascotAvatar';
@@ -111,9 +112,13 @@ export function AvatarScreen({
   const [bursts, setBursts] = useState<PokeBurst[]>([]);
   const [handSwatKey, setHandSwatKey] = useState<number>(0);
   const [showHandSwat, setShowHandSwat] = useState<boolean>(false);
+  const [shareState, setShareState] = useState<
+    'idle' | 'busy' | 'shared' | 'downloaded'
+  >('idle');
 
   const coolTimerRef = useRef<number | null>(null);
   const swatTimerRef = useRef<number | null>(null);
+  const cliveStageRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -304,6 +309,48 @@ export function AvatarScreen({
     COLOR_SHOP.find((i) => i.value === draft.color && i.value !== 'volt')?.label,
   ].filter(Boolean) as string[];
 
+  const handleShareClive = async () => {
+    if (shareState === 'busy') return;
+    playStepSelect(2);
+    setShareState('busy');
+    try {
+      const svgEl =
+        cliveStageRef.current?.querySelector<SVGSVGElement>('svg') ?? null;
+      const result = await shareOrDownloadCard(
+        {
+          variant: 'wardrobe',
+          kicker: 'KIT ON // CLIVE’S WARDROBE',
+          badge: `COMPOSURE ${composureScore}%`,
+          headline:
+            composureScore <= 22
+              ? 'CLIVE UNRAVELLED'
+              : equippedLabels.length > 0
+                ? 'MY MR. CLIVE'
+                : 'ACTING HEAD OF PE',
+          quote: reaction,
+          composure: { percent: composureScore, label: annoyanceLabel },
+          tags:
+            equippedLabels.length > 0
+              ? equippedLabels
+              : ['ORIGINAL GRIME', 'COUNTY TRIALS ’98'],
+          footerUrl: 'KITON.ARKODAY.COM',
+          footerSub: 'DRESS MR. CLIVE WITH WORKOUT POINTS',
+          filename: 'kit-on-clive.png',
+          shareText: `Look what I did to Mr. Clive on Kit On (Composure: ${composureScore}%) — https://kiton.arkoday.com`,
+        },
+        svgEl
+      );
+      if (result === 'shared' || result === 'downloaded') {
+        setShareState(result);
+        window.setTimeout(() => setShareState('idle'), 2600);
+      } else {
+        setShareState('idle');
+      }
+    } catch {
+      setShareState('idle');
+    }
+  };
+
   const tabCounts = {
     head: `${ownedItems.headgear.length}/${HEADGEAR_SHOP.length}`,
     face: `${ownedItems.eyewear.length}/${EYEWEAR_SHOP.length}`,
@@ -372,6 +419,7 @@ export function AvatarScreen({
 
             {/* Interactive giant clickable Clive */}
             <button
+              ref={cliveStageRef}
               type="button"
               className="avatar-poke-target"
               onClick={handlePokeClive}
@@ -485,6 +533,24 @@ export function AvatarScreen({
               onClick={handleRandomize}
             >
               ↻ RANDOMIZE
+            </button>
+            <button
+              type="button"
+              className={`avatar-mini-btn is-share-btn ${
+                shareState === 'shared' || shareState === 'downloaded'
+                  ? 'is-done'
+                  : ''
+              }`}
+              disabled={shareState === 'busy'}
+              onClick={handleShareClive}
+            >
+              {shareState === 'busy'
+                ? 'SAVING...'
+                : shareState === 'shared'
+                  ? '✓ SHARED!'
+                  : shareState === 'downloaded'
+                    ? '✓ PNG SAVED!'
+                    : '↗ SHARE CARD'}
             </button>
           </div>
         </section>

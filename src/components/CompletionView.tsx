@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { pickQuip } from '../lib/quips';
+import { shareOrDownloadCard } from '../lib/shareCard';
 import { countAffordableNewItems } from '../lib/shop';
+import { playStepSelect } from '../lib/sound';
 import type { AvatarConfig, OwnedAvatarItems, WorkoutMode } from '../types';
 import { BackgroundDoodles } from './BackgroundDoodles';
 import { MascotAvatar } from './MascotAvatar';
@@ -58,6 +60,56 @@ export function CompletionView({
 
   const [displayEarned, setDisplayEarned] = useState(0);
   const [displayTotal, setDisplayTotal] = useState(previousTotal);
+  const [shareState, setShareState] = useState<
+    'idle' | 'busy' | 'shared' | 'downloaded'
+  >('idle');
+  const mascotWrapRef = useRef<HTMLDivElement | null>(null);
+
+  const handleShareVerdict = async () => {
+    if (shareState === 'busy') return;
+    playStepSelect(2);
+    setShareState('busy');
+    try {
+      const svgEl =
+        mascotWrapRef.current?.querySelector<SVGSVGElement>('svg') ?? null;
+      const result = await shareOrDownloadCard(
+        {
+          variant: 'verdict',
+          kicker: 'KIT ON // OFFICIAL PE VERDICT',
+          badge: isFailure ? '☠ FAILURE MODE' : 'STANDARD RUN',
+          headline: isZero
+            ? 'EARLY EXIT'
+            : isPartial
+              ? 'SESSION LOGGED'
+              : isFailure
+                ? 'FAILURE SURVIVED'
+                : 'STAGE CLEAR',
+          quote: subtitleLine,
+          stats: [
+            { label: 'EARNED', value: `+${earnedPoints} PTS` },
+            {
+              label: 'EXERCISES',
+              value: `${completedCount} / ${plannedCount}`,
+            },
+            { label: 'TOTAL PTS', value: totalPoints.toLocaleString() },
+          ],
+          footerUrl: 'KITON.ARKODAY.COM',
+          footerSub: '4 COMPOUNDS · 2 SETS TO FAILURE',
+          filename: 'kit-on-verdict.png',
+          shareText: `Cleared ${completedCount}/${plannedCount} on Kit On (+${earnedPoints} pts). Mr. Clive’s verdict: "${subtitleLine}" — https://kiton.arkoday.com`,
+        },
+        svgEl
+      );
+      if (result === 'shared' || result === 'downloaded') {
+        setShareState(result);
+        window.setTimeout(() => setShareState('idle'), 2600);
+      } else {
+        setShareState('idle');
+      }
+    } catch {
+      setShareState('idle');
+    }
+  };
 
   useEffect(() => {
     const startTotal = Math.max(0, totalPoints - earnedPoints);
@@ -89,7 +141,11 @@ export function CompletionView({
         <span className="hype-corner bl" aria-hidden="true" />
         <span className="hype-corner br" aria-hidden="true" />
 
-        <div className="victory-mascot" aria-hidden="true">
+        <div
+          ref={mascotWrapRef}
+          className="victory-mascot"
+          aria-hidden="true"
+        >
           <MascotAvatar
             config={avatarConfig}
             mood={isZero ? 'disappointed' : 'smug'}
@@ -120,6 +176,25 @@ export function CompletionView({
         <p className="completion-subtitle">
           BALANCE // {displayTotal.toLocaleString()} PTS
         </p>
+
+        <button
+          type="button"
+          className={`share-card-btn ${
+            shareState === 'shared' || shareState === 'downloaded'
+              ? 'is-done'
+              : ''
+          }`}
+          disabled={shareState === 'busy'}
+          onClick={handleShareVerdict}
+        >
+          {shareState === 'busy'
+            ? 'RENDERING CARD...'
+            : shareState === 'shared'
+              ? '✓ VERDICT SHARED!'
+              : shareState === 'downloaded'
+                ? '✓ VERDICT PNG SAVED!'
+                : '↗ SHARE VERDICT CARD'}
+        </button>
 
         {affordableCount > 0 && (
           <button
