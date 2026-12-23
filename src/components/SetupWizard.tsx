@@ -803,15 +803,16 @@ export function SetupWizard({
                     {eq.code}
                   </span>
 
-                  <span className="armory-status">
-                    {active ? 'ACTIVE ◆' : 'OFF'}
-                  </span>
-
-                  <span className="fighter-portrait-wrap">
+                  <span className="armory-icon-box">
                     <EquipmentIcon equipment={eq.value} />
                   </span>
 
-                  <span className="armory-label">{eq.label}</span>
+                  <span className="armory-copy">
+                    <span className="armory-label">{eq.label}</span>
+                    <span className="armory-status">
+                      {active ? 'ACTIVE ◆' : 'OFF'}
+                    </span>
+                  </span>
                 </button>
               );
             })}
