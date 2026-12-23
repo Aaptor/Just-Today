@@ -39,7 +39,7 @@ export function ExerciseCard({
             onComplete();
           }}
         >
-          <span className="check-circle" aria-hidden="true" />
+          <span className="check-diamond" aria-hidden="true" />
 
           <span className="exercise-info">
             <span className="exercise-name">{item.exercise.name}</span>
@@ -72,11 +72,11 @@ export function ExerciseCard({
           >
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path
-                d="M15.5 10A5.5 5.5 0 1 1 13.9 6.1M15.5 3.5V6.5H12.5"
+                d="M16 10A6 6 0 1 1 14 5.5M16 3V6.5H12.5"
                 stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                strokeWidth="2"
+                strokeLinecap="square"
+                strokeLinejoin="miter"
               />
             </svg>
           </button>
@@ -90,10 +90,10 @@ export function ExerciseCard({
           >
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path
-                d="M6 6L14 14M14 6L6 14"
+                d="M5.5 5.5L14.5 14.5M14.5 5.5L5.5 14.5"
                 stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
+                strokeWidth="2"
+                strokeLinecap="square"
               />
             </svg>
           </button>

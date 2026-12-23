@@ -219,7 +219,7 @@ export function SetupWizard({
                   <span className="wizard-tile-label">{eq.label}</span>
                   {active && (
                     <span className="wizard-tile-check" aria-hidden="true">
-                      ✓
+                      ◆
                     </span>
                   )}
                 </button>
@@ -232,7 +232,7 @@ export function SetupWizard({
             className="wizard-go-bar tile-enter"
             onClick={handleFinish}
           >
-            Go →
+            GO ▸▸
           </button>
         </div>
       )}

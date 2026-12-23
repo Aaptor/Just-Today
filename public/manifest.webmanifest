@@ -1,11 +1,11 @@
 {
   "name": "Just Today",
   "short_name": "Just Today",
-  "description": "Simple daily full-body workout generator for today.",
+  "description": "Sharp daily full-body workout generator for today.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#FAF9F6",
-  "theme_color": "#0D9488",
+  "background_color": "#0B0D12",
+  "theme_color": "#0B0D12",
   "icons": [
     {
       "src": "./icon.svg",

@@ -29,7 +29,6 @@ export function CompletionView({
     const tick = (now: number) => {
       const elapsed = now - startTime;
       const t = Math.min(1, elapsed / duration);
-      // Cubic ease-out
       const eased = 1 - Math.pow(1 - t, 3);
       setDisplayEarned(Math.round(earnedPoints * eased));
       setDisplayTotal(Math.round(startTotal + earnedPoints * eased));
@@ -44,22 +43,23 @@ export function CompletionView({
 
   return (
     <div className="completion-full">
-      <div className="completion-band tone-sage tile-enter" aria-live="polite">
-        <div className="completion-badge" aria-hidden="true">
+      <div className="completion-band tile-enter" aria-live="polite">
+        <div className="completion-emblem" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
             <path
-              d="M5 12.5L9.5 17L19 7.5"
+              d="M4.5 12.5L9.5 17.5L19.5 6.5"
               stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+              strokeWidth="2.8"
+              strokeLinecap="square"
+              strokeLinejoin="miter"
             />
           </svg>
         </div>
-        <h2 className="completion-title">Done for today</h2>
-        <p className="completion-points">+{displayEarned} pts</p>
+        <span className="completion-kicker">// STAGE CLEAR</span>
+        <h2 className="completion-title">DONE FOR TODAY</h2>
+        <p className="completion-points">+{displayEarned} PTS</p>
         <p className="completion-subtitle">
-          {displayTotal.toLocaleString()} total points
+          TOTAL // {displayTotal.toLocaleString()} PTS
         </p>
         {canUndo && (
           <button
@@ -67,7 +67,7 @@ export function CompletionView({
             className="completion-undo-btn"
             onClick={onUndo}
           >
-            ↶ Undo finish
+            ↶ UNDO FINISH
           </button>
         )}
       </div>
@@ -76,7 +76,7 @@ export function CompletionView({
         className="wizard-go-bar"
         onClick={onStartFresh}
       >
-        New workout →
+        NEW RUN ▸▸
       </button>
     </div>
   );

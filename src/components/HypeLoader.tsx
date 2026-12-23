@@ -5,12 +5,12 @@ interface HypeLoaderProps {
 }
 
 const HYPE_MESSAGES = [
-  'Just today. Let’s move.',
-  'Showing up is the hardest part — you’re already here.',
-  'A few solid moves. All yours.',
-  'Future you is going to thank you for this.',
-  'No overthinking. Just finish what’s in front of you.',
-  'Deep breath. Time to knock these out.',
+  'JUST TODAY. LOCK IN.',
+  'SHOWING UP IS HALF THE BATTLE — YOU’RE IN.',
+  'SHARP MOVES. CLEAN FINISH.',
+  'NO OVERTHINKING. CLEAR THE BOARD.',
+  'FUTURE YOU RESPECTS THIS RUN.',
+  'DEEP BREATH. LAUNCHING SESSION.',
 ];
 
 const TOTAL_DURATION_MS = 3000;
@@ -42,17 +42,27 @@ export function HypeLoader({ onDone }: HypeLoaderProps) {
 
   return (
     <div
-      className="hype-screen tone-sage"
+      className="hype-screen"
       role="status"
       aria-live="polite"
       onClick={onDone}
     >
-      <div className="hype-content">
-        <span className="hype-pulse" aria-hidden="true" />
-        <p key={step} className="hype-message">
-          {message}
-        </p>
+      <div className="hype-frame">
+        <span className="hype-corner tl" aria-hidden="true" />
+        <span className="hype-corner tr" aria-hidden="true" />
+        <span className="hype-corner bl" aria-hidden="true" />
+        <span className="hype-corner br" aria-hidden="true" />
+
+        <div className="hype-content">
+          <div className="hype-beacon" aria-hidden="true">
+            <span className="hype-diamond" />
+          </div>
+          <p key={step} className="hype-message">
+            {message}
+          </p>
+        </div>
       </div>
+
       <div className="hype-progress-track" aria-hidden="true">
         <div className="hype-progress-fill" />
       </div>

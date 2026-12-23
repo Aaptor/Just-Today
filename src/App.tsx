@@ -359,11 +359,11 @@ export function App() {
                 aria-label="Edit workout settings"
               >
                 <span>{capitalize(preferences.difficulty)}</span>
-                <span className="dot">·</span>
-                <span>{preferences.duration} min</span>
-                <span className="dot">·</span>
+                <span className="slash">/</span>
+                <span>{preferences.duration}m</span>
+                <span className="slash">/</span>
                 <span>{activeLocation.label}</span>
-                <span className="dot">·</span>
+                <span className="slash">/</span>
                 <span>{eqSummary}</span>
               </button>
             </div>
@@ -450,7 +450,7 @@ export function App() {
             className="wizard-go-bar"
             onClick={() => finishWorkout(workout, workout)}
           >
-            Done for today (+{workoutPoints} pts)
+            DONE FOR TODAY // +{workoutPoints} PTS
           </button>
         </>
       )}
