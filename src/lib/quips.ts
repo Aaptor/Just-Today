@@ -181,3 +181,149 @@ const INTERRUPT_LINES: string[] = [
 export function pickInterruptLine(): string {
   return INTERRUPT_LINES[Math.floor(Math.random() * INTERRUPT_LINES.length)];
 }
+
+export interface CliveReportCard {
+  grade: 'U' | 'D-' | 'C+' | 'B-';
+  gradeLabel: string;
+  gradeNote: string;
+  pacingNote: string | null;
+  benchmark1998: string;
+}
+
+const CLIVE_1998_BENCHMARKS: string[] = [
+  '412 PUSH-UPS IN A WOOL JUMPER',
+  'LEVEL 11.2 BLEEP TEST (HUNGOVER)',
+  '87 PULL-UPS ON A RUSTY CROSSBAR',
+  '3-HOUR PLANK DURING OFSTED',
+  'BENCHED THE SCHOOL MINIBUS',
+  '600M SPRINT IN CRUSTY PLIMSOLLS',
+  '1998 COUNTY TRIALS UNBEATEN',
+];
+
+const FAST_PACE_NOTES: string[] = [
+  'Rushing off back to your oat-milk podcast, are we? Suspiciously quick.',
+  'Finished that suspiciously fast, sunshine. Definitely skipped the eccentric.',
+  'Trying to beat the dinner bell? Speed-running PE doesn’t fool the clipboard.',
+];
+
+const SLOW_PACE_NOTES: string[] = [
+  'Took your sweet time — Year 9 netball’s waiting for the sports hall and carvery stops at three.',
+  'Half an hour for that? My nan moves faster up the stairs at Aldi.',
+  'Nearly had to lock you in the sports hall overnight. Pick up the pace next time.',
+];
+
+export function buildCliveReportCard(opts: {
+  completedCount: number;
+  plannedCount: number;
+  isFailure: boolean;
+  sessionSeconds?: number;
+}): CliveReportCard {
+  const { completedCount, plannedCount, isFailure, sessionSeconds } = opts;
+  const benchmark1998 =
+    CLIVE_1998_BENCHMARKS[
+      Math.floor(Math.random() * CLIVE_1998_BENCHMARKS.length)
+    ];
+
+  if (completedCount <= 0) {
+    return {
+      grade: 'U',
+      gradeLabel: 'UNGRADED',
+      gradeNote: 'Zero effort. Lost-property plimsolls tomorrow.',
+      pacingNote: null,
+      benchmark1998,
+    };
+  }
+
+  let pacingNote: string | null = null;
+  if (typeof sessionSeconds === 'number' && sessionSeconds >= 0) {
+    if (sessionSeconds < 120) {
+      pacingNote =
+        FAST_PACE_NOTES[Math.floor(Math.random() * FAST_PACE_NOTES.length)];
+    } else if (sessionSeconds > 2100) {
+      pacingNote =
+        SLOW_PACE_NOTES[Math.floor(Math.random() * SLOW_PACE_NOTES.length)];
+    }
+  }
+
+  if (completedCount < plannedCount) {
+    return {
+      grade: 'D-',
+      gradeLabel: 'HALF-ARSED',
+      gradeNote: 'Bottled it early. My coaching deserved better.',
+      pacingNote,
+      benchmark1998,
+    };
+  }
+
+  if (isFailure) {
+    return {
+      grade: 'B-',
+      gradeLabel: 'PASSABLE',
+      gradeNote:
+        'A* is strictly reserved for the 1998 County Trials squad. My coaching carried 90% of that.',
+      pacingNote,
+      benchmark1998,
+    };
+  }
+
+  return {
+    grade: 'C+',
+    gradeLabel: 'ADEQUATE',
+    gradeNote:
+      'Not bad — clearly my touchline presence is rubbing off on you. Still miles off an A.',
+    pacingNote,
+    benchmark1998,
+  };
+}
+
+const FAST_TAP_SUSPICION_LINES: string[] = [
+  'Tapped Complete in {s}s? Aye, right. Eyes like a hawk, sunshine — I’m watching you.',
+  '{s} seconds?! What did you do, blink at the floor? Logging this as unverified on the clipboard.',
+  'Finished in {s}s? Pull the other one, champ. Classic bottom-set shortcut merchant.',
+  '{s} seconds flat? Either you’re Olympic-grade or you’re bullshitting the Acting Head of PE.',
+];
+
+export function pickFastTapSuspicionLine(seconds: number): string {
+  const clamped = Math.max(1, Math.round(seconds));
+  const template =
+    FAST_TAP_SUSPICION_LINES[
+      Math.floor(Math.random() * FAST_TAP_SUSPICION_LINES.length)
+    ];
+  return template.replace('{s}', String(clamped));
+}
+
+const MUTE_OFFENDED_SOUND_LINES: string[] = [
+  'Oh, sorry — is my whistle triggering your little sensory sensitivities?',
+  'Muting the Acting Head of PE? Classic soft liberal move. Can’t handle constructive shouting.',
+  'Turning me off?! You’d never have survived five minutes in my 1998 sports hall.',
+  'Silencing authority now, are we? Fine. I’ll glare at you in total silence instead.',
+];
+
+const MUTE_OFFENDED_MUSIC_LINES: string[] = [
+  'Turning off my motivational cassette? Bet you’re putting on some lo-fi oat-milk playlist instead.',
+  'Muting the gym anthem?! That tape got me through the ’98 trials, you ungrateful melt.',
+  'Fine, lift in dead silence like a bloody library. Soft.',
+];
+
+export function pickMuteOffendedLine(kind: 'sound' | 'music'): string {
+  const pool =
+    kind === 'music' ? MUTE_OFFENDED_MUSIC_LINES : MUTE_OFFENDED_SOUND_LINES;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+const WARDROBE_BACKHANDED_LINES: string[] = [
+  'Bit cheap, isn’t it? Still, with my ’98 bone structure I make it look alright.',
+  'Spent {pts} pts on that? Dreadful taste, sunshine — lucky I’ve got the jawline to carry it.',
+  'Tacky as hell, mate. Still, better than anything the Geography department wears.',
+  'Hardly Savile Row, is it? Suppose a natural alpha can pull off any old tat.',
+  'You actually paid {pts} pts for this? Fair play, even charity-shop clobber looks sharp on me.',
+];
+
+export function pickWardrobeBackhandedLine(cost: number): string {
+  const filtered =
+    cost > 0
+      ? WARDROBE_BACKHANDED_LINES
+      : WARDROBE_BACKHANDED_LINES.filter((l) => !l.includes('{pts}'));
+  const line = filtered[Math.floor(Math.random() * filtered.length)];
+  return line.replace('{pts}', cost.toLocaleString());
+}

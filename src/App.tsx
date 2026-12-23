@@ -33,7 +33,14 @@ import {
   stopWorkoutMusic,
   syncWorkoutMusic,
 } from './lib/music';
-import { pickInterruptLine, pickQuip, type QuipTrigger } from './lib/quips';
+import {
+  pickFastTapSuspicionLine,
+  pickInterruptLine,
+  pickMuteOffendedLine,
+  pickQuip,
+  pickWardrobeBackhandedLine,
+  type QuipTrigger,
+} from './lib/quips';
 import {
   isSoundEnabled,
   playBack,
@@ -197,6 +204,12 @@ export function App() {
     text: string;
     mood: 'smug' | 'disappointed' | 'furious';
     speaker?: 'clive' | 'sharon';
+    stamp?: string;
+  } | null>(null);
+  const [menuToast, setMenuToast] = useState<{
+    id: number;
+    text: string;
+    mood: 'smug' | 'disappointed' | 'furious';
   } | null>(null);
   const [undoStack, setUndoStack] = useState<PlannedExercise[][]>([]);
   const [completionSnapshot, setCompletionSnapshot] =
@@ -213,6 +226,7 @@ export function App() {
   const [lastCompletedStats, setLastCompletedStats] = useState<{
     completed: number;
     planned: number;
+    sessionSeconds?: number;
   }>(() => ({
     completed: initial.workout.filter((w) => w.completed).length,
     planned: Math.max(
@@ -253,6 +267,16 @@ export function App() {
     setSoundOn(next);
     if (!next) {
       stopWorkoutMusic();
+      const line = pickMuteOffendedLine('sound');
+      if (showMenu) {
+        showMenuToast(line, 'furious');
+      } else {
+        showBoardToast(line, {
+          mood: 'furious',
+          stamp: 'MUTED THE GAFFER',
+          durationMs: 3800,
+        });
+      }
     } else {
       playStepSelect(1);
     }
@@ -268,6 +292,12 @@ export function App() {
     }
     if (next) {
       playStepSelect(2);
+    } else {
+      showBoardToast(pickMuteOffendedLine('music'), {
+        mood: 'disappointed',
+        stamp: 'CASSETTE EJECTED',
+        durationMs: 3600,
+      });
     }
   };
 
@@ -304,6 +334,49 @@ export function App() {
 
   const exitTimerRef = useRef<number | null>(null);
   const quipTimerRef = useRef<number | null>(null);
+  const menuToastTimerRef = useRef<number | null>(null);
+  const workoutStartedAtRef = useRef<number>(Date.now());
+  const lastCompleteAtRef = useRef<number>(Date.now());
+
+  const showMenuToast = useCallback(
+    (text: string, mood: 'smug' | 'disappointed' | 'furious' = 'furious') => {
+      if (menuToastTimerRef.current !== null) {
+        window.clearTimeout(menuToastTimerRef.current);
+      }
+      setMenuToast({ id: Date.now(), text, mood });
+      menuToastTimerRef.current = window.setTimeout(() => {
+        setMenuToast(null);
+      }, 3800);
+    },
+    []
+  );
+
+  const showBoardToast = useCallback(
+    (
+      text: string,
+      opts: {
+        mood?: 'smug' | 'disappointed' | 'furious';
+        speaker?: 'clive' | 'sharon';
+        stamp?: string;
+        durationMs?: number;
+      } = {}
+    ) => {
+      if (quipTimerRef.current !== null) {
+        window.clearTimeout(quipTimerRef.current);
+      }
+      setBoardQuip({
+        id: Date.now(),
+        text,
+        mood: opts.mood ?? 'smug',
+        speaker: opts.speaker ?? 'clive',
+        stamp: opts.stamp,
+      });
+      quipTimerRef.current = window.setTimeout(() => {
+        setBoardQuip(null);
+      }, opts.durationMs ?? 3600);
+    },
+    []
+  );
 
   const triggerHaptic = useCallback(
     (pattern: number | number[]) => {
@@ -420,6 +493,9 @@ export function App() {
       }
       if (quipTimerRef.current !== null) {
         window.clearTimeout(quipTimerRef.current);
+      }
+      if (menuToastTimerRef.current !== null) {
+        window.clearTimeout(menuToastTimerRef.current);
       }
     };
   }, []);
@@ -547,10 +623,15 @@ export function App() {
       workout: workoutBeforeFinish,
       previousHistory,
     });
+    const elapsedSeconds = Math.max(
+      1,
+      Math.round((Date.now() - workoutStartedAtRef.current) / 1000)
+    );
     setLastEarnedPoints(earned);
     setLastCompletedStats({
       completed: completedItems.length,
       planned: plannedTotal,
+      sessionSeconds: elapsedSeconds,
     });
     setHistory(updatedHistory);
     setDoneForToday(true);
@@ -562,6 +643,9 @@ export function App() {
       sessionSeed,
       history.recentExerciseIds
     );
+    const now = Date.now();
+    workoutStartedAtRef.current = now;
+    lastCompleteAtRef.current = now;
     setPreferences(nextPrefs);
     setWorkout(nextPlan);
     setUndoStack([]);
@@ -634,6 +718,9 @@ export function App() {
   }, [pendingSeshTarget, preferences.mode]);
 
   const handleLoaderDone = useCallback(() => {
+    const now = Date.now();
+    workoutStartedAtRef.current = now;
+    lastCompleteAtRef.current = now;
     setIsLoadingPlan(false);
   }, []);
 
@@ -678,6 +765,11 @@ export function App() {
       }
     }
 
+    const now = Date.now();
+    const secondsSinceLast = (now - lastCompleteAtRef.current) / 1000;
+    lastCompleteAtRef.current = now;
+    const isSuspiciouslyFast = secondsSinceLast < 15;
+
     triggerHaptic(12);
     const completedSoFar = workout.filter((w) => w.completed).length;
     const isFinalTile = workout.length - completedSoFar <= 1;
@@ -700,7 +792,15 @@ export function App() {
       }
       setUndoStack((prev) => [...prev, snapshotBefore]);
       setWorkout(nextWorkout);
-      maybeShowQuip('clear');
+      if (isSuspiciouslyFast) {
+        showBoardToast(pickFastTapSuspicionLine(secondsSinceLast), {
+          mood: 'furious',
+          stamp: 'FORM UNVERIFIED — WATCHING YOU',
+          durationMs: 4200,
+        });
+      } else {
+        maybeShowQuip('clear');
+      }
     }, EXIT_DURATION_MS);
   };
 
@@ -836,6 +936,9 @@ export function App() {
             setAvatarConfig(nextConfig);
             setShowAvatar(false);
             setShowMenu(true);
+            if (cost > 0) {
+              showMenuToast(pickWardrobeBackhandedLine(cost), 'smug');
+            }
           }}
         />
         {showTipJar && (
@@ -970,6 +1073,7 @@ export function App() {
           soundOn={soundOn}
           showCliveQuip={appSettings.cliveQuips}
           supporterPerks={supporterPerks}
+          menuToast={menuToast}
           onToggleSound={handleToggleSound}
           onStartSetup={() => {
             launchNewSesh('wizard-from-menu');
@@ -1062,6 +1166,7 @@ export function App() {
           totalPoints={history.totalPoints}
           completedCount={lastCompletedStats.completed}
           plannedCount={lastCompletedStats.planned}
+          sessionSeconds={lastCompletedStats.sessionSeconds}
           mode={preferences.mode ?? 'standard'}
           avatarConfig={avatarConfig}
           ownedItems={ownedItems}
@@ -1360,7 +1465,7 @@ export function App() {
           key={boardQuip.id}
           className={`board-quip-toast ${
             boardQuip.speaker === 'sharon' ? 'is-sharon-toast' : ''
-          }`}
+          } ${boardQuip.stamp ? 'has-clive-stamp' : ''}`}
           role="status"
           aria-live="polite"
         >
@@ -1376,6 +1481,9 @@ export function App() {
             )}
           </span>
           <span className="board-quip-text">
+            {boardQuip.stamp && (
+              <span className="clive-suspicion-stamp">{boardQuip.stamp}</span>
+            )}
             <span className="mascot-speaker-name">
               {boardQuip.speaker === 'sharon' ? 'SHARON:' : 'CLIVE:'}
             </span>{' '}

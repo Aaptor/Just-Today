@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { pickGrabScript, pickQuip } from '../src/lib/quips';
+import {
+  buildCliveReportCard,
+  pickFastTapSuspicionLine,
+  pickGrabScript,
+  pickMuteOffendedLine,
+  pickQuip,
+  pickWardrobeBackhandedLine,
+} from '../src/lib/quips';
 import type { QuipTrigger } from '../src/lib/quips';
 
 const ALL_TRIGGERS: QuipTrigger[] = [
@@ -82,6 +89,55 @@ describe('mascot quips & grab cutscene scripts', () => {
       }
 
       expect(seenStamps.size).toBeGreaterThan(1);
+    });
+  });
+
+  describe('Clive petty report card, suspicion, mute rage & backhanded quips', () => {
+    it('never awards an A grade and applies pacing notes when too fast or too slow', () => {
+      const zero = buildCliveReportCard({
+        completedCount: 0,
+        plannedCount: 4,
+        isFailure: true,
+        sessionSeconds: 10,
+      });
+      expect(zero.grade).toBe('U');
+      expect(zero.pacingNote).toBeNull();
+
+      const partial = buildCliveReportCard({
+        completedCount: 2,
+        plannedCount: 4,
+        isFailure: true,
+        sessionSeconds: 300,
+      });
+      expect(partial.grade).toBe('D-');
+
+      const standard = buildCliveReportCard({
+        completedCount: 5,
+        plannedCount: 5,
+        isFailure: false,
+        sessionSeconds: 60,
+      });
+      expect(standard.grade).toBe('C+');
+      expect(standard.pacingNote).toBeTruthy();
+
+      const failure = buildCliveReportCard({
+        completedCount: 4,
+        plannedCount: 4,
+        isFailure: true,
+        sessionSeconds: 2500,
+      });
+      expect(failure.grade).toBe('B-');
+      expect(failure.pacingNote).toBeTruthy();
+      expect(failure.benchmark1998.length).toBeGreaterThan(5);
+    });
+
+    it('returns non-empty lines for fast-tap suspicion, mute offense, and backhanded wardrobe comments', () => {
+      const fast = pickFastTapSuspicionLine(4);
+      expect(fast).toContain('4');
+      expect(pickMuteOffendedLine('sound').length).toBeGreaterThan(10);
+      expect(pickMuteOffendedLine('music').length).toBeGreaterThan(10);
+      expect(pickWardrobeBackhandedLine(400).length).toBeGreaterThan(10);
+      expect(pickWardrobeBackhandedLine(0)).not.toContain('{pts}');
     });
   });
 });

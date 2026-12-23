@@ -9649,3 +9649,110 @@ button:focus-visible {
   font-size: 0.72rem;
   color: #ffffff;
 }
+
+/* ===== CLIVE REPORT CARD, SUSPICION STAMP & MUTE RAGE ===== */
+.clive-report-card {
+  width: 100%;
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  background: #141211;
+  border: 2px solid rgba(234, 228, 215, 0.32);
+  border-left: 4px solid var(--red-crimson);
+  box-shadow: 4px 4px 0 #0a0908;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.clive-report-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.clive-report-kicker {
+  font-family: var(--font-pixel);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.clive-grade-stamp {
+  padding: 2px 8px;
+  background: var(--red-crimson);
+  border: 2px solid var(--text);
+  box-shadow: 2px 2px 0 #0a0908;
+  font-family: var(--font-pixel);
+  font-size: 0.96rem;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  transform: rotate(-2deg);
+}
+
+.clive-grade-stamp.is-fail {
+  background: #0d0c0b;
+  border-color: var(--red-scarlet);
+  color: var(--red-scarlet);
+}
+
+.clive-report-note,
+.clive-report-pace {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.96rem;
+  line-height: 1.28;
+  color: var(--text);
+}
+
+.clive-report-note strong,
+.clive-report-pace strong {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.06em;
+  color: var(--red-scarlet);
+}
+
+.clive-benchmark-row {
+  margin-top: 2px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(234, 228, 215, 0.24);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 10px;
+  font-family: var(--font-pixel);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+}
+
+.clive-benchmark-you {
+  color: var(--text-muted);
+}
+
+.clive-benchmark-clive {
+  color: var(--text);
+}
+
+.board-quip-toast.has-clive-stamp {
+  border-color: var(--red-scarlet);
+  border-left: 4px solid var(--red-scarlet);
+}
+
+.clive-suspicion-stamp {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--font-pixel);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: var(--red-scarlet);
+}
+
+.board-quip-toast.is-menu-toast {
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 460px);
+  z-index: 40;
+}

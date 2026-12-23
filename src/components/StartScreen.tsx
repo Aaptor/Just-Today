@@ -29,6 +29,11 @@ interface StartScreenProps {
   soundOn: boolean;
   showCliveQuip?: boolean;
   supporterPerks?: SupporterPerks;
+  menuToast?: {
+    id: number;
+    text: string;
+    mood: 'smug' | 'disappointed' | 'furious';
+  } | null;
   onToggleSound: () => void;
   onStartSetup: () => void;
   onStartFailureMode: () => void;
@@ -79,6 +84,7 @@ export function StartScreen({
   soundOn,
   showCliveQuip = true,
   supporterPerks,
+  menuToast,
   onToggleSound,
   onStartSetup,
   onStartFailureMode,
@@ -259,6 +265,22 @@ export function StartScreen({
           </button>
         </div>
       </header>
+
+      {menuToast && (
+        <div
+          key={menuToast.id}
+          className="board-quip-toast is-menu-toast"
+          role="status"
+          aria-live="polite"
+        >
+          <span className="board-quip-avatar" aria-hidden="true">
+            <MascotAvatar config={avatarConfig} mood={menuToast.mood} />
+          </span>
+          <span className="board-quip-text">
+            <span className="mascot-speaker-name">CLIVE:</span> “{menuToast.text}”
+          </span>
+        </div>
+      )}
 
       <main className="start-main">
         {/* Retro game cover hero: Mr. Clive IS the face of Just Today */}

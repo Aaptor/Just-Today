@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getCliveDisplayTitle, hasEntitlement } from '../lib/entitlements';
-import { pickQuip } from '../lib/quips';
+import { buildCliveReportCard, pickQuip } from '../lib/quips';
 import { shareOrDownloadCard } from '../lib/shareCard';
 import { countAffordableNewItems } from '../lib/shop';
 import { playStepSelect } from '../lib/sound';
@@ -19,6 +19,7 @@ interface CompletionViewProps {
   totalPoints: number;
   completedCount: number;
   plannedCount: number;
+  sessionSeconds?: number;
   mode?: WorkoutMode;
   avatarConfig: AvatarConfig;
   ownedItems: OwnedAvatarItems;
@@ -36,6 +37,7 @@ export function CompletionView({
   totalPoints,
   completedCount,
   plannedCount,
+  sessionSeconds,
   mode = 'standard',
   avatarConfig,
   ownedItems,
@@ -97,6 +99,17 @@ export function CompletionView({
   const displayTitle = getCliveDisplayTitle(supporterPerks);
   const sharonSpriteUrl = `${import.meta.env.BASE_URL}clive/sharon.png`;
 
+  const reportCard = useMemo(
+    () =>
+      buildCliveReportCard({
+        completedCount,
+        plannedCount,
+        isFailure,
+        sessionSeconds,
+      }),
+    [completedCount, plannedCount, isFailure, sessionSeconds]
+  );
+
   const sharonVictoryLine = useMemo(() => {
     if (!hasSharon || isZero) return null;
     return SHARON_VICTORY_QUIPS[
@@ -121,6 +134,8 @@ export function CompletionView({
           nameplate: displayTitle,
           isOverlord,
           sharonPortraitUrl: hasSharon ? sharonSpriteUrl : undefined,
+          coachStamp: `GRADE: ${reportCard.grade}`,
+          coachWatermark: `TRAINED BY ${displayTitle} · ${reportCard.gradeLabel}`,
           headline: isZero
             ? 'EARLY EXIT'
             : isPartial
@@ -215,6 +230,37 @@ export function CompletionView({
                 : 'WELL DONE'}
         </h1>
         <p className="victory-line">CLIVE: “{subtitleLine}”</p>
+
+        <div className="clive-report-card" aria-label="Clive's official PE report card">
+          <div className="clive-report-head">
+            <span className="clive-report-kicker">
+              // PE DEPT REPORT CARD
+            </span>
+            <span
+              className={`clive-grade-stamp ${
+                isZero || isPartial ? 'is-fail' : ''
+              }`}
+            >
+              GRADE: {reportCard.grade}
+            </span>
+          </div>
+          <p className="clive-report-note">
+            <strong>{reportCard.gradeLabel}:</strong> {reportCard.gradeNote}
+          </p>
+          {reportCard.pacingNote && (
+            <p className="clive-report-pace">
+              <strong>STOPWATCH:</strong> {reportCard.pacingNote}
+            </p>
+          )}
+          <div className="clive-benchmark-row">
+            <span className="clive-benchmark-you">
+              YOU: {completedCount}/{plannedCount} DONE
+            </span>
+            <span className="clive-benchmark-clive">
+              CLIVE (’98): {reportCard.benchmark1998}
+            </span>
+          </div>
+        </div>
 
         {sharonVictoryLine && (
           <div className="sharon-reaction-strip is-victory">

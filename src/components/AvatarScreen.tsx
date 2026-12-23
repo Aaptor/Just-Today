@@ -20,6 +20,7 @@ import {
   HEADGEAR_SHOP,
   OUTFIT_SHOP,
 } from '../lib/shop';
+import { pickWardrobeBackhandedLine } from '../lib/quips';
 import {
   playBack,
   playClivePoke,
@@ -374,6 +375,17 @@ export function AvatarScreen({
     );
   };
 
+  const pickItemReaction = (
+    category: 'color' | 'headgear' | 'eyewear' | 'outfit',
+    value: string,
+    price: number
+  ): string => {
+    if (value !== 'none' && value !== 'volt' && Math.random() < 0.3) {
+      return pickWardrobeBackhandedLine(price);
+    }
+    return getHindranceReaction(category, value);
+  };
+
   const handleShareClive = async () => {
     if (shareState === 'busy') return;
     playStepSelect(2);
@@ -724,7 +736,9 @@ export function AvatarScreen({
                         }
                         playEquipToggle(item.value !== 'none');
                         setDraft((prev) => ({ ...prev, headgear: item.value }));
-                        setReaction(getHindranceReaction('headgear', item.value));
+                        setReaction(
+                          pickItemReaction('headgear', item.value, item.price)
+                        );
                         triggerSharonWardrobeQuip(item.value);
                         setPokeJoltKey((k) => k + 1);
                       }}
@@ -763,7 +777,9 @@ export function AvatarScreen({
                       onClick={() => {
                         playEquipToggle(item.value !== 'none');
                         setDraft((prev) => ({ ...prev, eyewear: item.value }));
-                        setReaction(getHindranceReaction('eyewear', item.value));
+                        setReaction(
+                          pickItemReaction('eyewear', item.value, item.price)
+                        );
                         triggerSharonWardrobeQuip(item.value);
                         setPokeJoltKey((k) => k + 1);
                       }}
@@ -804,7 +820,9 @@ export function AvatarScreen({
                         }
                         playEquipToggle(item.value !== 'none');
                         setDraft((prev) => ({ ...prev, outfit: item.value }));
-                        setReaction(getHindranceReaction('outfit', item.value));
+                        setReaction(
+                          pickItemReaction('outfit', item.value, item.price)
+                        );
                         triggerSharonWardrobeQuip(item.value);
                         setPokeJoltKey((k) => k + 1);
                       }}
@@ -853,7 +871,9 @@ export function AvatarScreen({
                         }
                         playEquipToggle(true);
                         setDraft((prev) => ({ ...prev, color: item.value }));
-                        setReaction(getHindranceReaction('color', item.value));
+                        setReaction(
+                          pickItemReaction('color', item.value, item.price)
+                        );
                         triggerSharonWardrobeQuip(item.value);
                         setPokeJoltKey((k) => k + 1);
                       }}

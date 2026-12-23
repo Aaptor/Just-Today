@@ -13,6 +13,8 @@ export interface ShareCardPayload {
   nameplate?: string;
   isOverlord?: boolean;
   sharonPortraitUrl?: string;
+  coachStamp?: string;
+  coachWatermark?: string;
   stats?: Array<{ label: string; value: string }>;
   tags?: string[];
   composure?: { percent: number; label: string };
@@ -274,6 +276,28 @@ export async function renderShareCardBlob(
     ctx.drawImage(cliveImg, cx, cy, drawSize, drawSize);
   }
 
+  // Optional Clive petty report-card rubber stamp in top-left of spotlight arena
+  if (payload.coachStamp) {
+    ctx.save();
+    ctx.translate(arenaX + 124, arenaY + 86);
+    ctx.rotate(-0.11);
+    ctx.font = `400 32px ${displayFont}`;
+    const stampText = payload.coachStamp.toUpperCase();
+    const stampW = Math.max(168, Math.ceil(ctx.measureText(stampText).width) + 34);
+    const stampH = 54;
+    drawPixelBox(ctx, -stampW / 2, -stampH / 2, stampW, stampH, {
+      fill: '#130D0D',
+      border: COLOR_SCARLET,
+      borderWidth: 4,
+      shadowOffset: 5,
+    });
+    ctx.fillStyle = COLOR_SCARLET;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(stampText, 0, 2);
+    ctx.restore();
+  }
+
   // Optional Sharon from Accounts pixel Polaroid sticker
   if (payload.sharonPortraitUrl) {
     try {
@@ -467,7 +491,11 @@ export async function renderShareCardBlob(
   ctx.font = `400 30px ${displayFont}`;
   ctx.textAlign = 'right';
   ctx.fillText(
-    (payload.footerSub ?? '4 COMPOUNDS · 2 SETS TO FAILURE').toUpperCase(),
+    (
+      payload.coachWatermark ??
+      payload.footerSub ??
+      '4 COMPOUNDS · 2 SETS TO FAILURE'
+    ).toUpperCase(),
     CARD_W - 72,
     footerY + 42
   );
