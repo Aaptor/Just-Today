@@ -5,10 +5,16 @@
   --border: rgba(255, 255, 255, 0.16);
   --text: #f2f2f2;
   --text-muted: #909096;
-  --accent: #e62b3f;
-  --accent-hover: #ff3e52;
+  --accent: #dc2638;
+  --accent-hover: #f23f4e;
   --accent-ink: #ffffff;
-  --danger: #ff2a40;
+  --danger: #f23f4e;
+  --red-oxblood: #63131d;
+  --red-wine: #8f1b2a;
+  --red-brick: #b52434;
+  --red-crimson: #dc2638;
+  --red-scarlet: #f23f4e;
+  --red-rose: #df6d76;
   --font-display: 'Pixelify Sans', ui-monospace, SFMono-Regular, monospace;
   --font-pixel: 'Silkscreen', 'Pixelify Sans', ui-monospace, monospace;
   --font-mono: 'Pixelify Sans', ui-monospace, SFMono-Regular, monospace;
@@ -82,41 +88,41 @@ button:focus-visible {
   opacity: 0.75;
 }
 
-/* ================= RETRO MONOCHROME + RED TONES ================= */
+/* ================= RETRO MONOCHROME + MULTI-SHADE RED TONES ================= */
 .tone-sage {
-  --tile-accent: #e8e8ec;
-  --tile-bg: linear-gradient(120deg, rgba(255, 255, 255, 0.08) 0%, #19191d 55%, #121215 100%);
+  --tile-accent: #ebebef;
+  --tile-bg: linear-gradient(120deg, rgba(255, 255, 255, 0.08) 0%, #19191d 55%, #111114 100%);
   --tile-glow: rgba(255, 255, 255, 0.12);
 }
 
 .tone-sky {
-  --tile-accent: #c4c4cc;
-  --tile-bg: linear-gradient(120deg, rgba(255, 255, 255, 0.06) 0%, #161619 55%, #101012 100%);
-  --tile-glow: rgba(255, 255, 255, 0.1);
+  --tile-accent: #c74a54;
+  --tile-bg: linear-gradient(120deg, rgba(199, 74, 84, 0.16) 0%, #1b1315 55%, #111012 100%);
+  --tile-glow: rgba(199, 74, 84, 0.2);
 }
 
 .tone-sand {
-  --tile-accent: #d8d8de;
-  --tile-bg: linear-gradient(120deg, rgba(255, 255, 255, 0.07) 0%, #1b1b1f 55%, #131316 100%);
-  --tile-glow: rgba(255, 255, 255, 0.1);
-}
-
-.tone-rose {
-  --tile-accent: #e62b3f;
-  --tile-bg: linear-gradient(120deg, rgba(230, 43, 63, 0.18) 0%, #1d1114 55%, #121012 100%);
-  --tile-glow: rgba(230, 43, 63, 0.24);
-}
-
-.tone-lavender {
-  --tile-accent: #b2b2ba;
-  --tile-bg: linear-gradient(120deg, rgba(255, 255, 255, 0.05) 0%, #17171b 55%, #111114 100%);
+  --tile-accent: #b8b8c2;
+  --tile-bg: linear-gradient(120deg, rgba(255, 255, 255, 0.06) 0%, #16161a 55%, #101013 100%);
   --tile-glow: rgba(255, 255, 255, 0.09);
 }
 
+.tone-rose {
+  --tile-accent: #dc2638;
+  --tile-bg: linear-gradient(120deg, rgba(220, 38, 56, 0.2) 0%, #201013 55%, #120f11 100%);
+  --tile-glow: rgba(220, 38, 56, 0.26);
+}
+
+.tone-lavender {
+  --tile-accent: #9c2233;
+  --tile-bg: linear-gradient(120deg, rgba(156, 34, 51, 0.2) 0%, #1a0f12 55%, #100e10 100%);
+  --tile-glow: rgba(156, 34, 51, 0.24);
+}
+
 .tone-peach {
-  --tile-accent: #ff3e52;
-  --tile-bg: linear-gradient(120deg, rgba(230, 43, 63, 0.14) 0%, #1b1214 55%, #121113 100%);
-  --tile-glow: rgba(230, 43, 63, 0.2);
+  --tile-accent: #f24452;
+  --tile-bg: linear-gradient(120deg, rgba(242, 68, 82, 0.18) 0%, #231114 55%, #120f11 100%);
+  --tile-glow: rgba(242, 68, 82, 0.24);
 }
 
 /* ================= START / TITLE MENU (ASYMMETRIC ZINE POSTER) ================= */
@@ -1413,20 +1419,20 @@ button:focus-visible {
 }
 
 .heatmap-mini-cell.lvl-1 {
-  background: rgba(230, 43, 63, 0.28);
+  background: #5c141d;
 }
 
 .heatmap-mini-cell.lvl-2 {
-  background: rgba(230, 43, 63, 0.58);
+  background: #8f1b2a;
 }
 
 .heatmap-mini-cell.lvl-3 {
-  background: #e62b3f;
+  background: #cc2436;
 }
 
 .heatmap-mini-cell.lvl-4 {
-  background: #e6ff85;
-  box-shadow: 0 0 4px rgba(230, 43, 63, 0.7);
+  background: #f54251;
+  box-shadow: 0 0 4px rgba(245, 66, 81, 0.65);
 }
 
 .heatmap-mini-cell.is-today {
@@ -1529,31 +1535,31 @@ button:focus-visible {
 
 .heatmap-cell.lvl-1,
 .heatmap-legend-box.lvl-1 {
-  background: rgba(230, 43, 63, 0.24);
-  border-color: rgba(230, 43, 63, 0.38);
-  color: #e6ffb0;
+  background: #5c141d;
+  border-color: #7d1b27;
+  color: #f2f2f2;
 }
 
 .heatmap-cell.lvl-2,
 .heatmap-legend-box.lvl-2 {
-  background: rgba(230, 43, 63, 0.52);
-  border-color: rgba(230, 43, 63, 0.68);
-  color: #0c0c0d;
+  background: #8f1b2a;
+  border-color: #b52434;
+  color: #f2f2f2;
 }
 
 .heatmap-cell.lvl-3,
 .heatmap-legend-box.lvl-3 {
-  background: #e62b3f;
-  border-color: #d9ff6b;
-  color: #0c0c0d;
+  background: #cc2436;
+  border-color: #ef3f4e;
+  color: #ffffff;
 }
 
 .heatmap-cell.lvl-4,
 .heatmap-legend-box.lvl-4 {
-  background: #dfff70;
-  border-color: #ffffff;
+  background: #f54251;
+  border-color: #ff99a2;
   color: #0c0c0d;
-  box-shadow: 0 0 10px rgba(230, 43, 63, 0.62);
+  box-shadow: 0 0 8px rgba(245, 66, 81, 0.55);
 }
 
 .heatmap-cell.is-today {
@@ -6483,4 +6489,85 @@ button:focus-visible {
 
 .wizard-diff-clive {
   filter: drop-shadow(3px 3px 0 #050608);
+}
+
+/* Nuanced multi-shade red hierarchy across accents, badges & Failure Mode */
+.start-failure-btn {
+  background: linear-gradient(
+    130deg,
+    rgba(110, 18, 30, 0.92) 0%,
+    rgba(32, 10, 14, 0.98) 58%,
+    #120c0d 100%
+  );
+  border-color: var(--red-brick);
+}
+
+.start-failure-btn::before {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--red-wine),
+    var(--red-wine) 6px,
+    #0c0c0d 6px,
+    #0c0c0d 10px
+  );
+}
+
+.start-failure-title {
+  color: var(--red-scarlet);
+}
+
+.start-failure-badge {
+  background: var(--red-oxblood);
+  border: 1px solid var(--red-crimson);
+  color: #ffd6da;
+}
+
+.mascot-speaker-name,
+.about-kicker,
+.settings-kicker,
+.heatmap-kicker,
+.completion-kicker {
+  color: var(--red-rose);
+}
+
+.mc-splash {
+  color: var(--red-scarlet) !important;
+}
+
+.start-studio-btn.is-unlocked {
+  border-color: var(--red-brick);
+  background: linear-gradient(125deg, rgba(143, 27, 42, 0.24) 0%, #161416 100%);
+}
+
+.desk-item-btn.is-classified {
+  border-color: var(--red-wine);
+  background: linear-gradient(135deg, rgba(99, 19, 29, 0.72) 0%, #150d0f 100%);
+}
+
+.desk-item-btn.is-classified .desk-item-code {
+  color: var(--red-scarlet);
+}
+
+.desk-reality-box {
+  border-left-color: var(--red-brick);
+  background: rgba(99, 19, 29, 0.2);
+}
+
+.desk-reality-kicker {
+  color: var(--red-rose);
+}
+
+.widget-bar.is-lit.is-mid {
+  background: var(--red-wine);
+  border-color: var(--red-brick);
+}
+
+.widget-bar.is-lit.is-sweet {
+  background: var(--red-crimson);
+  border-color: var(--red-scarlet);
+}
+
+.widget-bar.is-lit.is-failure {
+  background: var(--red-scarlet);
+  border-color: #ff9ca4;
 }
