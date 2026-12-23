@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getCliveDisplayTitle, hasEntitlement } from '../lib/entitlements';
-import { pickCustomTitleQuip } from '../lib/tipJar';
+import { pickCustomTitleQuip, SHARON_DESK_ASIDES } from '../lib/tipJar';
 import {
   playBack,
   playEquipToggle,
@@ -592,6 +592,19 @@ export function AboutScreen({
                 <div className="about-mascot is-desk-size">
                   <MascotAvatar config={avatarConfig} mood={cliveMood} />
                 </div>
+                {hasSharon && (
+                  <span
+                    className="desk-sharon-sticker"
+                    title="Sharon from Accounts"
+                  >
+                    <img
+                      src={`${import.meta.env.BASE_URL}clive/sharon.png`}
+                      alt=""
+                      className="clive-sharon-mini-img"
+                    />
+                    <span>♥</span>
+                  </span>
+                )}
                 <span className="about-mugshot-tag">
                   {incidentOpened
                     ? 'COMPOSURE: LOST'
@@ -720,6 +733,20 @@ export function AboutScreen({
                     <p className="desk-reality-text">
                       {selectedArtifact.reality}
                     </p>
+                    {hasSharon && SHARON_DESK_ASIDES[selectedArtifact.id] && (
+                      <div className="sharon-desk-aside">
+                        <img
+                          src={`${import.meta.env.BASE_URL}clive/sharon.png`}
+                          alt=""
+                          aria-hidden="true"
+                          className="sharon-mini-head"
+                        />
+                        <span>
+                          <strong className="sharon-speaker-name">SHARON:</strong>{' '}
+                          “{SHARON_DESK_ASIDES[selectedArtifact.id]}”
+                        </span>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <button

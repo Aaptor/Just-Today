@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { playCountdownBeep } from '../lib/sound';
+import { SHARON_LOADER_MESSAGES } from '../lib/tipJar';
 import type { AvatarConfig, WorkoutMode } from '../types';
 import { MascotAvatar } from './MascotAvatar';
 
 interface HypeLoaderProps {
   avatarConfig: AvatarConfig;
   mode?: WorkoutMode;
+  hasSharon?: boolean;
   onDone: () => void;
 }
 
@@ -31,10 +33,18 @@ const COUNTDOWN_STEPS: (3 | 2 | 1 | 0)[] = [3, 2, 1, 0];
 export function HypeLoader({
   avatarConfig,
   mode = 'standard',
+  hasSharon = false,
   onDone,
 }: HypeLoaderProps) {
   const isFailure = mode === 'failure';
-  const messages = isFailure ? FAILURE_HYPE_MESSAGES : HYPE_MESSAGES;
+  const showSharonCameo = useMemo(
+    () => hasSharon && Math.random() < 0.45,
+    [hasSharon]
+  );
+  const messages = useMemo(() => {
+    const base = isFailure ? FAILURE_HYPE_MESSAGES : HYPE_MESSAGES;
+    return showSharonCameo ? [...base, ...SHARON_LOADER_MESSAGES] : base;
+  }, [isFailure, showSharonCameo]);
   const startIndex = useMemo(
     () => Math.floor(Math.random() * messages.length),
     [messages]
@@ -157,6 +167,16 @@ export function HypeLoader({
           <p key={`msg-${phase}`} className="hype-message">
             {message}
           </p>
+          {showSharonCameo && (
+            <div className="hype-sharon-peek" aria-hidden="true">
+              <img
+                src={`${import.meta.env.BASE_URL}clive/sharon.png`}
+                alt=""
+                className="sharon-mini-head"
+              />
+              <span>♥ SHARON IS CHEERING YOU ON</span>
+            </div>
+          )}
         </div>
       </div>
 

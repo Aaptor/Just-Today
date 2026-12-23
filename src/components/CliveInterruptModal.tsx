@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+import { SHARON_INTERRUPT_ASIDES } from '../lib/tipJar';
 import type { AvatarConfig } from '../types';
 import { MascotAvatar } from './MascotAvatar';
 
@@ -7,6 +9,7 @@ interface CliveInterruptModalProps {
   previousSets: number;
   newSets: number;
   line: string;
+  hasSharon?: boolean;
   onAccept: () => void;
 }
 
@@ -16,8 +19,15 @@ export function CliveInterruptModal({
   previousSets,
   newSets,
   line,
+  hasSharon = false,
   onAccept,
 }: CliveInterruptModalProps) {
+  const sharonAside = useMemo(() => {
+    if (!hasSharon) return null;
+    return SHARON_INTERRUPT_ASIDES[
+      Math.floor(Math.random() * SHARON_INTERRUPT_ASIDES.length)
+    ];
+  }, [hasSharon]);
   return (
     <div
       className="interrupt-backdrop"
@@ -49,6 +59,21 @@ export function CliveInterruptModal({
         />
 
         <p className="interrupt-quote">“{line}”</p>
+
+        {sharonAside && (
+          <div className="sharon-interrupt-cameo">
+            <img
+              src={`${import.meta.env.BASE_URL}clive/sharon.png`}
+              alt=""
+              aria-hidden="true"
+              className="sharon-mini-head"
+            />
+            <span>
+              <strong className="sharon-speaker-name">SHARON:</strong> “
+              {sharonAside}”
+            </span>
+          </div>
+        )}
 
         <div className="interrupt-penalty-box">
           <span className="interrupt-ex-name">{exerciseName}</span>

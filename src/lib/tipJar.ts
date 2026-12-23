@@ -61,6 +61,56 @@ export const SHARON_VICTORY_QUIPS = [
   'Proper shift, that. If Clive gives you any cheek, remind him I still beat his Tesco unloading time.',
 ];
 
+export const SHARON_BOARD_QUIPS: Record<
+  'clear' | 'swap' | 'remove' | 'undo',
+  string[]
+> = {
+  clear: [
+    'Lovely form, love — Clive couldn’t manage two of those without his knee clicking.',
+    'Smashing set! Ignore Clive glaring at his stopwatch, he’s just waiting for his tea.',
+    'Proper work, that. Don’t tell Clive, you look ten times fitter than his ’98 trials photo.',
+  ],
+  swap: [
+    'Swapping that one? Sensible — Clive’s back went out just looking at the kettlebell.',
+    'Good call, love. Clive pretends he loves that move, then hides in the PE cupboard.',
+  ],
+  remove: [
+    'Taking that one off? Fair enough love, I won’t tell him if you don’t.',
+    'Go on, skip it — Clive’s busy moaning about the staffroom fridge anyway.',
+  ],
+  undo: [
+    'Don’t worry love, Clive’s not even looking — he’s checking his hairline in his phone.',
+    'Caught yourself before Clive did. Safe with me, sunshine.',
+  ],
+};
+
+export const SHARON_INTERRUPT_ASIDES = [
+  'Clive, leave them alone — they’re already giving it everything!',
+  'Don’t be such a jobsworth, Clive, they’re doing brilliantly.',
+  'Sorry love — he gets bossy when he hasn’t had his four-sugar tea.',
+];
+
+export const SHARON_DESK_ASIDES: Record<string, string> = {
+  trials: 'He told me he scored a hat-trick at those trials. Wait till he gets home.',
+  bleep: 'I’ve seen him use Tipp-Ex on his own timesheets in Accounts. Classic Clive.',
+  shorts: 'He wears two pairs of thermal pants under those shorts. I do the washing.',
+  crate: 'Half the school avoids that bin like a biohazard — I’ve told him to bin it.',
+  mug: 'He actually washes that mug once a month. I bought him a coaster and he binned it.',
+  incident: 'Oh Clive… you swore to me that polo shirt ripped on a filing cabinet!',
+};
+
+export const SHARON_LOADER_MESSAGES = [
+  'SHARON: GOOD LUCK LOVE — IGNORE HIS WHISTLE!',
+  'SHARON: YOU’VE GOT THIS! HE’S JUST BEING DRAMATIC.',
+];
+
+export function pickSharonBoardQuip(
+  trigger: 'clear' | 'swap' | 'remove' | 'undo'
+): string {
+  const pool = SHARON_BOARD_QUIPS[trigger];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
 const GRAND_TITLE_RE =
   /\b(HEAD|SIR|KING|LORD|BOSS|EMPEROR|OVERLORD|LEGEND|COACH|GOD|MASTER|CAPTAIN|PRO|CHAMP)\b/i;
 const CHEEKY_TITLE_RE =

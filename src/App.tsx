@@ -75,7 +75,11 @@ import {
   saveSupporterPerks,
   saveTodayState,
 } from './lib/storage';
-import { pickCustomTitleQuip, redeemSupporterCode } from './lib/tipJar';
+import {
+  pickCustomTitleQuip,
+  pickSharonBoardQuip,
+  redeemSupporterCode,
+} from './lib/tipJar';
 import type {
   AppSettings,
   AvatarConfig,
@@ -192,6 +196,7 @@ export function App() {
     id: number;
     text: string;
     mood: 'smug' | 'disappointed' | 'furious';
+    speaker?: 'clive' | 'sharon';
   } | null>(null);
   const [undoStack, setUndoStack] = useState<PlannedExercise[][]>([]);
   const [completionSnapshot, setCompletionSnapshot] =
@@ -373,7 +378,19 @@ export function App() {
   const maybeShowQuip = (trigger: QuipTrigger) => {
     if (!appSettings.cliveQuips) return;
     let line = pickQuip(trigger);
+    let speaker: 'clive' | 'sharon' = 'clive';
+
     if (
+      supporterPerks.hasGirlfriend &&
+      (trigger === 'clear' ||
+        trigger === 'swap' ||
+        trigger === 'remove' ||
+        trigger === 'undo') &&
+      Math.random() < 0.3
+    ) {
+      line = pickSharonBoardQuip(trigger);
+      speaker = 'sharon';
+    } else if (
       trigger === 'clear' &&
       supporterPerks.hasCustomTitle &&
       supporterPerks.customTitle.trim() &&
@@ -389,10 +406,11 @@ export function App() {
       id: Date.now(),
       text: line,
       mood: trigger === 'undo' ? 'disappointed' : 'smug',
+      speaker,
     });
     quipTimerRef.current = window.setTimeout(() => {
       setBoardQuip(null);
-    }, 3200);
+    }, 3400);
   };
 
   useEffect(() => {
@@ -1030,6 +1048,7 @@ export function App() {
       <HypeLoader
         avatarConfig={avatarConfig}
         mode={preferences.mode ?? 'standard'}
+        hasSharon={supporterPerks.hasGirlfriend}
         onDone={handleLoaderDone}
       />
     );
@@ -1339,17 +1358,30 @@ export function App() {
       {boardQuip && (
         <div
           key={boardQuip.id}
-          className="board-quip-toast"
+          className={`board-quip-toast ${
+            boardQuip.speaker === 'sharon' ? 'is-sharon-toast' : ''
+          }`}
           role="status"
           aria-live="polite"
         >
           <span className="board-quip-avatar" aria-hidden="true">
-            <MascotAvatar config={avatarConfig} mood={boardQuip.mood} />
+            {boardQuip.speaker === 'sharon' ? (
+              <img
+                src={`${import.meta.env.BASE_URL}clive/sharon.png`}
+                alt=""
+                className="sharon-toast-img"
+              />
+            ) : (
+              <MascotAvatar config={avatarConfig} mood={boardQuip.mood} />
+            )}
           </span>
           <span className="board-quip-text">
-            <span className="mascot-speaker-name">CLIVE:</span> {boardQuip.text}
+            <span className="mascot-speaker-name">
+              {boardQuip.speaker === 'sharon' ? 'SHARON:' : 'CLIVE:'}
+            </span>{' '}
+            {boardQuip.text}
           </span>
-          {boardQuip.id % 3 === 0 && (
+          {boardQuip.speaker !== 'sharon' && boardQuip.id % 3 === 0 && (
             <img
               src={`${import.meta.env.BASE_URL}clive/hand-point.webp`}
               alt=""
@@ -1413,6 +1445,7 @@ export function App() {
           previousSets={pendingInterrupt.previousSets}
           newSets={pendingInterrupt.newSets}
           line={pendingInterrupt.line}
+          hasSharon={supporterPerks.hasGirlfriend}
           onAccept={handleAcceptInterrupt}
         />
       )}

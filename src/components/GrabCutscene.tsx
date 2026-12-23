@@ -291,6 +291,20 @@ export function GrabCutscene({
             <p className="vhs-dialogue-text">{script.punchline}</p>
           </div>
           <p className="vhs-dropoff-whisper">{script.dropOff}</p>
+          {hasSharon && (
+            <div className="vhs-sharon-offcam">
+              <img
+                src={`${import.meta.env.BASE_URL}clive/sharon.png`}
+                alt=""
+                aria-hidden="true"
+                className="sharon-mini-head"
+              />
+              <span>
+                <strong>SHARON (OFF-CAMERA):</strong> “Clive, hurry up love,
+                your shepherd’s pie’s going cold!”
+              </span>
+            </div>
+          )}
         </div>
       )}
 
