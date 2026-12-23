@@ -295,6 +295,113 @@ function LocationIcon({ location }: { location: LocationPreset }) {
   );
 }
 
+function EquipmentIcon({ equipment }: { equipment: Equipment }) {
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      fill="none"
+      className="wizard-diff-icon"
+      aria-hidden="true"
+    >
+      <polygon
+        points="15,4 49,4 60,15 60,49 49,60 15,60 4,49 4,15"
+        stroke="currentColor"
+        strokeWidth="3.2"
+        strokeLinejoin="miter"
+      />
+      {equipment === 'bodyweight' && (
+        <>
+          {/* Geometric athletic figure */}
+          <polygon points="32,12 37,17 32,22 27,17" fill="currentColor" />
+          <path
+            d="M17 26H47M32 24V38M22 50L32 37L42 50"
+            stroke="currentColor"
+            strokeWidth="4"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+        </>
+      )}
+      {equipment === 'dumbbells' && (
+        <>
+          {/* Compact geometric dumbbell */}
+          <path
+            d="M21 32H43"
+            stroke="currentColor"
+            strokeWidth="4.4"
+            strokeLinecap="square"
+          />
+          <rect x="14" y="22" width="7" height="20" fill="currentColor" />
+          <rect x="43" y="22" width="7" height="20" fill="currentColor" />
+        </>
+      )}
+      {equipment === 'bands' && (
+        <>
+          {/* Sharp tension loop band */}
+          <polygon
+            points="21,18 43,18 49,24 49,40 43,46 21,46 15,40 15,24"
+            stroke="currentColor"
+            strokeWidth="4"
+            strokeLinejoin="miter"
+          />
+          <path
+            d="M24 32H40"
+            stroke="currentColor"
+            strokeWidth="3.2"
+            strokeDasharray="4 4"
+          />
+        </>
+      )}
+      {equipment === 'pullup-bar' && (
+        <>
+          {/* Pull-up bar frame + upward arrow */}
+          <path
+            d="M14 21H50M18 21V46M46 21V46"
+            stroke="currentColor"
+            strokeWidth="4"
+            strokeLinecap="square"
+          />
+          <path
+            d="M26 37L32 30L38 37"
+            stroke="currentColor"
+            strokeWidth="3.8"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+        </>
+      )}
+      {equipment === 'kettlebell' && (
+        <>
+          {/* Angular kettlebell handle + bell */}
+          <path
+            d="M24 27V19L28 15H36L40 19V27"
+            stroke="currentColor"
+            strokeWidth="4"
+            strokeLinejoin="miter"
+          />
+          <polygon
+            points="21,27 43,27 48,34 45,49 19,49 16,34"
+            fill="currentColor"
+          />
+        </>
+      )}
+      {equipment === 'full-gym' && (
+        <>
+          {/* Squat rack uprights + loaded barbell */}
+          <path
+            d="M17 17V49M47 17V49M13 28H51"
+            stroke="currentColor"
+            strokeWidth="3.8"
+            strokeLinecap="square"
+          />
+          <rect x="11" y="21" width="5" height="14" fill="currentColor" />
+          <rect x="48" y="21" width="5" height="14" fill="currentColor" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 export function SetupWizard({
   initialPreferences,
   canCancel,
@@ -563,7 +670,10 @@ export function SetupWizard({
                   aria-pressed={active}
                   onClick={() => handleToggleEquipment(eq.value)}
                 >
-                  <span className="wizard-tile-label">{eq.label}</span>
+                  <span className="wizard-tile-content">
+                    <EquipmentIcon equipment={eq.value} />
+                    <span className="wizard-tile-label">{eq.label}</span>
+                  </span>
                   {active && (
                     <span className="wizard-tile-check" aria-hidden="true">
                       ◆
