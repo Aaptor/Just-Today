@@ -9,6 +9,19 @@ interface AboutScreenProps {
   onStartSetup: () => void;
 }
 
+const CLIVE_DOSSIER_STATS = [
+  { label: 'PEAK ACHIEVEMENT', value: '34-MIN 5K (2014)' },
+  { label: 'THREAT LEVEL', value: 'INSUFFERABLY SMUG' },
+  { label: 'WEAKNESS', value: 'TRAFFIC CONES' },
+];
+
+const CLIVE_OFFENCES = [
+  'Ran one charity 5K in 2014 and has acted like a retired Olympian ever since.',
+  'Politely asked to leave his local leisure centre for timing strangers’ rest periods with a clip-on stopwatch.',
+  'Owns three pairs of £180 running trainers exclusively for walking to Pret.',
+  'Claims he “could’ve gone pro” if not for a mild shin splint in Year 10.',
+];
+
 const TRAINING_RULES = [
   {
     code: '01',
@@ -73,19 +86,42 @@ export function AboutScreen({
               <MascotAvatar config={avatarConfig} mood="disappointed" />
             </div>
             <div>
-              <span className="about-kicker">// MEET CLIVE</span>
+              <span className="about-kicker">// PERSONNEL DOSSIER · CLIVE</span>
               <h1 className="about-title">PROVE HIM WRONG. EVERY DAY.</h1>
             </div>
           </div>
           <p className="about-copy">
             <strong>Just Today</strong> strips away 12-week spreadsheets,
-            accounts, and decision fatigue. Pick your difficulty, time, space,
-            and gear for one balanced, science-backed daily workout — paired
-            with <strong>Clive</strong>, your insufferable arch-nemesis who
-            genuinely bets you’ll quit before set two. Clear every blade off
-            today’s board to ruin his day and spend your points humiliating him
-            in the <strong>Annoy Clive</strong> Spite Shop.
+            accounts, and decision fatigue: pick your settings, get one
+            balanced, science-backed daily workout, and clear the board.
           </p>
+          <p className="about-copy">
+            Unfortunately, <strong>Clive</strong> came with the app. Refuses to
+            give a surname (“one name is enough if you’ve got presence”). He’s
+            not actually evil — he’s just a self-appointed fitness authority who
+            is 100% convinced you’ll quit before set two and has already
+            rehearsed his smug <em>“told you so”</em> face. Finish today’s plan
+            to rattle his fragile ego and spend your points sticking humiliating
+            rubbish on his head in the <strong>Annoy Clive</strong> shop.
+          </p>
+
+          <div className="clive-dossier-stats" aria-label="Clive profile stats">
+            {CLIVE_DOSSIER_STATS.map((stat) => (
+              <div key={stat.label} className="clive-stat-cell">
+                <span className="clive-stat-label">{stat.label}</span>
+                <span className="clive-stat-value">{stat.value}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="clive-offences">
+            <span className="clive-offences-label">// KNOWN OFFENCES</span>
+            <ul className="clive-offences-list">
+              {CLIVE_OFFENCES.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         <section className="about-rules" aria-label="What to focus on">
