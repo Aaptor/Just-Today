@@ -1,6 +1,6 @@
 {
   "packageId": "com.aaptor.justtoday",
-  "host": "aaptor.github.io",
+  "host": "kiton.arkoday.com",
   "name": "Kit On",
   "launcherName": "Kit On",
   "display": "standalone",
@@ -13,9 +13,9 @@
   "navigationDividerColorDark": "#0B0D12",
   "backgroundColor": "#0B0D12",
   "enableNotifications": false,
-  "startUrl": "/Just-Today/",
-  "iconUrl": "https://aaptor.github.io/Just-Today/icons/icon-512.png",
-  "maskableIconUrl": "https://aaptor.github.io/Just-Today/icons/icon-512-maskable.png",
+  "startUrl": "/",
+  "iconUrl": "https://kiton.arkoday.com/icons/icon-512.png",
+  "maskableIconUrl": "https://kiton.arkoday.com/icons/icon-512-maskable.png",
   "monochromeIconUrl": "",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
@@ -26,7 +26,7 @@
   "appVersionCode": 1,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://aaptor.github.io/Just-Today/manifest.webmanifest",
+  "webManifestUrl": "https://kiton.arkoday.com/manifest.webmanifest",
   "fallbackType": "customtabs",
   "features": {},
   "alphaDependencies": {
@@ -35,7 +35,7 @@
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://aaptor.github.io/Just-Today/",
+  "fullScopeUrl": "https://kiton.arkoday.com/",
   "minSdkVersion": 21,
   "orientation": "portrait",
   "fingerprints": [],
