@@ -4,7 +4,7 @@ import { pickQuip } from '../lib/quips';
 import { shareOrDownloadCard } from '../lib/shareCard';
 import { countAffordableNewItems } from '../lib/shop';
 import { playStepSelect } from '../lib/sound';
-import { SHARON_VICTORY_QUIPS } from '../lib/tipJar';
+import { pickCustomTitleQuip, SHARON_VICTORY_QUIPS } from '../lib/tipJar';
 import type {
   AvatarConfig,
   OwnedAvatarItems,
@@ -51,12 +51,20 @@ export function CompletionView({
   const isZero = completedCount <= 0;
   const isPartial = !isZero && completedCount < plannedCount;
 
+  const hasCustomTitle =
+    hasEntitlement(supporterPerks, 'custom-title') &&
+    Boolean(supporterPerks?.customTitle?.trim());
+  const customTitleText = supporterPerks?.customTitle?.trim() ?? '';
+
   const subtitleLine = useMemo(() => {
     if (isZero) {
       return 'Zero exercises completed and you tapped Done? What a load of absolute bollocks. Straight into the crusty lost-property plimsolls tomorrow.';
     }
     if (isPartial) {
       return `Bottling it at ${completedCount} of ${plannedCount}? Got a sick note from your mum too, champ? Half-arsed, frankly.`;
+    }
+    if (hasCustomTitle && Math.random() < 0.55) {
+      return pickCustomTitleQuip(customTitleText, 'victory');
     }
     if (isFailure) {
       return 'Survived Failure Mode without spewing? Fair play, lad. Still piss-easy next to my ’98 county-trial pre-season, obviously.';
@@ -65,7 +73,15 @@ export function CompletionView({
       pickQuip('victory', true) ??
       'Full time. Obviously you’ve got my god-tier PE coaching to thank.'
     );
-  }, [isZero, isPartial, isFailure, completedCount, plannedCount]);
+  }, [
+    isZero,
+    isPartial,
+    isFailure,
+    completedCount,
+    plannedCount,
+    hasCustomTitle,
+    customTitleText,
+  ]);
   const previousTotal = Math.max(0, totalPoints - earnedPoints);
   const affordableCount = countAffordableNewItems(totalPoints, ownedItems);
 

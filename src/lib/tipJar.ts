@@ -57,6 +57,100 @@ export const SHARON_VICTORY_QUIPS = [
   'Proper shift, that. If Clive gives you any cheek, remind him I still beat his Tesco unloading time.',
 ];
 
+const GRAND_TITLE_RE =
+  /\b(HEAD|SIR|KING|LORD|BOSS|EMPEROR|OVERLORD|LEGEND|COACH|GOD|MASTER|CAPTAIN|PRO|CHAMP)\b/i;
+const CHEEKY_TITLE_RE =
+  /\b(BOTTLE|MELT|BALD|CONE|LOSER|DIVORCED|CLOWN|FRAUD|RAT|BIN|ASTRA|DONKEY|MUG|FOOL|BELL|TOSS|PRAT)\b/i;
+
+export type CustomTitleQuipContext =
+  | 'menu'
+  | 'clear'
+  | 'victory'
+  | 'wardrobe'
+  | 'desk'
+  | 'set';
+
+/**
+ * Generates reactive Mr. Clive voicelines remarking directly on his new custom title.
+ */
+export function pickCustomTitleQuip(
+  rawTitle: string,
+  context: CustomTitleQuipContext
+): string {
+  const title = rawTitle.trim().toUpperCase();
+  if (!title) {
+    return 'Back to plain Mr. Clive, is it? Suits me fine — proper department standards.';
+  }
+
+  const isGrand = GRAND_TITLE_RE.test(title);
+  const isCheeky = CHEEKY_TITLE_RE.test(title);
+
+  if (context === 'set') {
+    if (isCheeky) {
+      return `“${title}”?! Very bloody funny, sunshine. You’re doing Set 2 till your arms drop off for that.`;
+    }
+    if (isGrand) {
+      return `“${title}” — about bloody time someone showed proper respect for 1998 county-trial authority!`;
+    }
+    return `“${title}”?! Right, I’ve laminated it onto the PE cupboard door. Address me properly from now on, champ.`;
+  }
+
+  if (context === 'wardrobe') {
+    const pool = [
+      `Oi! Get your grubby mitts off “${title}” before I make you run laps till you spew.`,
+      `Show a bit of respect — you’re poking “${title}” right now, not some supply teacher.`,
+      `Already had the staffroom laughing at “${title}” all morning. Now you’re sticking hats on me too?`,
+    ];
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  if (context === 'desk') {
+    if (isCheeky) {
+      return `Welcome to “${title}”’s office — hilarious prank with the door plaque, lad. Now stop snooping in my files.`;
+    }
+    return `Welcome to “${title}”’s PE office. Finally peeled “Acting” off the door — admire the files and don’t touch my bottom drawer.`;
+  }
+
+  if (context === 'clear') {
+    const pool = [
+      `Ticked off “${title}”’s clipboard. Keep shifting your arse, champ.`,
+      `Not bad — “${title}” is mildly impressed, though I’d have done it twice as fast in ’98.`,
+      `Proper graft, sunshine. Almost worthy of training under “${title}”.`,
+    ];
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  if (context === 'victory') {
+    const pool = [
+      `Whistle’s blown — full time. Obviously you’ve got “${title}”’s god-tier PE coaching to thank for dragging your arse across the line.`,
+      `Tidy shift, champ. “${title}” approves — don’t tell the staffroom I said anything nice.`,
+      isCheeky
+        ? `Fair play, you survived. Still not forgiving you for naming me “${title}”, mind.`
+        : `Look at those results under “${title}”. Half the schools in the county would kill for my touchline presence.`,
+    ];
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // 'menu'
+  const menuPool = [
+    `Address me as “${title}” from now on, sunshine. Already laminated it onto the PE office door.`,
+    `If you think slapping “${title}” on my nameplate gets you out of Failure Mode, you’re having a bloody laugh.`,
+    `Half the staffroom won’t stop calling me “${title}” now. Kit on and stop pissing about.`,
+    `“${title}” on the door, shorts in November, Level 11.2 on the binder. Pure pedigree, champ.`,
+    ...(isGrand
+      ? [
+          `“${title}” — finally a title worthy of my 1998 county-trial aura. Hit Start, lad.`,
+        ]
+      : []),
+    ...(isCheeky
+      ? [
+          `Calling the Acting Head of PE “${title}”? Cheeky little weapon — press Start and pay for it on Set 2.`,
+        ]
+      : []),
+  ];
+  return menuPool[Math.floor(Math.random() * menuPool.length)];
+}
+
 export const CLIVE_TIP_TIERS: CliveTipTier[] = [
   {
     id: 'title',

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getCliveDisplayTitle, hasEntitlement } from '../lib/entitlements';
+import { pickCustomTitleQuip } from '../lib/tipJar';
 import {
   playBack,
   playEquipToggle,
@@ -406,6 +407,12 @@ export function AboutScreen({
       return selectedArtifact.claim.replace(/^“|”$/g, '');
     }
     if (unlockedCount === 0) {
+      if (
+        hasEntitlement(supporterPerks, 'custom-title') &&
+        supporterPerks?.customTitle?.trim()
+      ) {
+        return pickCustomTitleQuip(supporterPerks.customTitle, 'desk');
+      }
       return 'Quick briefing, sunshine. Tap a file on my desk if you want to admire real 1998 PE pedigree — and don’t go snooping.';
     }
     if (incidentOpened) {

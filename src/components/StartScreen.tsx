@@ -6,7 +6,7 @@ import {
 import { pickQuip } from '../lib/quips';
 import { countAffordableNewItems } from '../lib/shop';
 import { playStepSelect } from '../lib/sound';
-import { SHARON_BOYFRIEND_QUIPS } from '../lib/tipJar';
+import { pickCustomTitleQuip, SHARON_BOYFRIEND_QUIPS } from '../lib/tipJar';
 import type {
   AvatarConfig,
   OwnedAvatarItems,
@@ -100,14 +100,22 @@ export function StartScreen({
 
   const hasSharon = hasEntitlement(supporterPerks, 'girlfriend-sharon');
   const isOverlord = hasEntitlement(supporterPerks, 'pe-overlord');
+  const hasCustomTitle =
+    hasEntitlement(supporterPerks, 'custom-title') &&
+    Boolean(supporterPerks?.customTitle?.trim());
+  const customTitleText = supporterPerks?.customTitle?.trim() ?? '';
   const menuQuip = useMemo(() => {
-    if (hasSharon && Math.random() < 0.45) {
+    const roll = Math.random();
+    if (hasCustomTitle && roll < 0.42) {
+      return pickCustomTitleQuip(customTitleText, 'menu');
+    }
+    if (hasSharon && roll < 0.72) {
       return SHARON_BOYFRIEND_QUIPS[
         Math.floor(Math.random() * SHARON_BOYFRIEND_QUIPS.length)
       ];
     }
     return pickQuip('menu');
-  }, [hasSharon]);
+  }, [hasCustomTitle, customTitleText, hasSharon]);
   const coverPlateLabel = getCliveDisplayTitle(supporterPerks);
   // Comical occasional realistic pointing hand nagging you toward START TODAY (~42% of menu visits)
   const showMenuPointingHand = useMemo(() => Math.random() < 0.42, []);

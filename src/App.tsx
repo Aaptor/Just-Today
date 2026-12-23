@@ -75,7 +75,7 @@ import {
   saveSupporterPerks,
   saveTodayState,
 } from './lib/storage';
-import { redeemSupporterCode } from './lib/tipJar';
+import { pickCustomTitleQuip, redeemSupporterCode } from './lib/tipJar';
 import type {
   AppSettings,
   AvatarConfig,
@@ -372,7 +372,15 @@ export function App() {
 
   const maybeShowQuip = (trigger: QuipTrigger) => {
     if (!appSettings.cliveQuips) return;
-    const line = pickQuip(trigger);
+    let line = pickQuip(trigger);
+    if (
+      trigger === 'clear' &&
+      supporterPerks.hasCustomTitle &&
+      supporterPerks.customTitle.trim() &&
+      Math.random() < 0.35
+    ) {
+      line = pickCustomTitleQuip(supporterPerks.customTitle, 'clear');
+    }
     if (!line) return;
     if (quipTimerRef.current !== null) {
       window.clearTimeout(quipTimerRef.current);

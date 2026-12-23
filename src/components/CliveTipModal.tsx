@@ -5,6 +5,7 @@ import {
   type CliveTipTier,
   CUSTOM_TITLE_PRESETS,
   getTipCheckoutUrl,
+  pickCustomTitleQuip,
   purchasePerkWithPoints,
   redeemSupporterCode,
 } from '../lib/tipJar';
@@ -35,6 +36,7 @@ export function CliveTipModal({
   const [titleDraft, setTitleDraft] = useState(
     supporterPerks.customTitle || 'HEAD OF PE (REAL)'
   );
+  const [liveCliveLine, setLiveCliveLine] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(initialNotice);
 
   const selectedTier =
@@ -111,6 +113,7 @@ export function CliveTipModal({
       customTitle: cleaned,
     });
     playStepSelect(2);
+    setLiveCliveLine(pickCustomTitleQuip(cleaned, 'set'));
     setNotice(
       cleaned
         ? `Clive’s nameplate updated to “${cleaned}” across the app!`
@@ -170,7 +173,7 @@ export function CliveTipModal({
           </div>
           <p className="tip-clive-quote">
             <span className="mascot-speaker-name">CLIVE:</span> “
-            {selectedTier.cliveLine}”
+            {liveCliveLine ?? selectedTier.cliveLine}”
           </p>
         </div>
 
@@ -190,6 +193,7 @@ export function CliveTipModal({
                 onClick={() => {
                   playStepSelect(tier.id === 'overlord' ? 2 : 1);
                   setSelectedId(tier.id);
+                  setLiveCliveLine(null);
                   setNotice(null);
                 }}
               >

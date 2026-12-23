@@ -30,6 +30,7 @@ import {
 } from '../lib/sound';
 import { shareOrDownloadCard } from '../lib/shareCard';
 import {
+  pickCustomTitleQuip,
   SHARON_POKE_INTERVENTIONS,
   SHARON_WARDROBE_REACTIONS,
 } from '../lib/tipJar';
@@ -114,7 +115,15 @@ export function AvatarScreen({
 }: AvatarScreenProps) {
   const [draft, setDraft] = useState<AvatarConfig>(currentConfig);
   const [moodOverride, setMoodOverride] = useState<CliveShopMood | null>(null);
-  const [reaction, setReaction] = useState<string>(INITIAL_REACTION);
+  const [reaction, setReaction] = useState<string>(() => {
+    if (
+      hasEntitlement(supporterPerks, 'custom-title') &&
+      supporterPerks?.customTitle?.trim()
+    ) {
+      return pickCustomTitleQuip(supporterPerks.customTitle, 'wardrobe');
+    }
+    return INITIAL_REACTION;
+  });
   const [sharonComment, setSharonComment] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<WardrobeTab>('head');
 
@@ -220,7 +229,16 @@ export function AvatarScreen({
           : tier === 1
             ? POKE_LINES_MILD
             : POKE_LINES_UNFAZED;
-    setReaction(pool[(nextCount - 1) % pool.length]);
+    const hasCustomName =
+      hasEntitlement(supporterPerks, 'custom-title') &&
+      Boolean(supporterPerks?.customTitle?.trim());
+    if (hasCustomName && nextCount % 5 === 0) {
+      setReaction(
+        pickCustomTitleQuip(supporterPerks!.customTitle, 'wardrobe')
+      );
+    } else {
+      setReaction(pool[(nextCount - 1) % pool.length]);
+    }
 
     if (hasSharon && nextCount >= 8) {
       setSharonComment(

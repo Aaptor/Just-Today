@@ -26,6 +26,7 @@ import {
   saveSupporterPerks,
 } from '../src/lib/storage';
 import {
+  pickCustomTitleQuip,
   purchasePerkWithPoints,
   redeemSupporterCode,
 } from '../src/lib/tipJar';
@@ -226,6 +227,16 @@ describe('Future-proof Entitlements registry & Supporter Perks', () => {
       expect(loadHistory().totalPoints).toBe(0);
       const afterReset = loadSupporterPerks();
       expect(hasEntitlement(afterReset, 'girlfriend-sharon')).toBe(true);
+    });
+
+    it('generates contextual custom-title voicelines referencing Clive’s new name', () => {
+      for (const ctx of ['menu', 'clear', 'victory', 'wardrobe', 'desk', 'set'] as const) {
+        const line = pickCustomTitleQuip('CHIEF BOTTLEJOB', ctx);
+        expect(line).toContain('CHIEF BOTTLEJOB');
+      }
+      const grand = pickCustomTitleQuip('SIR CLIVE ’98', 'set');
+      expect(grand).toContain('SIR CLIVE ’98');
+      expect(grand.toLowerCase()).toContain('respect');
     });
   });
 });
