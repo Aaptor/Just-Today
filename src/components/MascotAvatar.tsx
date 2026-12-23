@@ -5,12 +5,12 @@ export const AVATAR_COLOR_HEX: Record<
   AvatarColor,
   { hex: string; label: string; secondary: string }
 > = {
-  volt: { hex: '#C8FF2E', label: 'Volt', secondary: '#22E5FF' },
-  cyan: { hex: '#22E5FF', label: 'Cyan', secondary: '#C8FF2E' },
-  magenta: { hex: '#FF2E63', label: 'Magenta', secondary: '#FFB800' },
-  solar: { hex: '#FFB800', label: 'Solar', secondary: '#FF2E63' },
-  violet: { hex: '#C084FC', label: 'Violet', secondary: '#22E5FF' },
-  orange: { hex: '#FF6B2B', label: 'Orange', secondary: '#C8FF2E' },
+  volt: { hex: '#C8FF2E', label: 'Original Grime', secondary: '#22E5FF' },
+  magenta: { hex: '#FF2E63', label: 'Hot Pink', secondary: '#FFB800' },
+  solar: { hex: '#FFB800', label: 'Hi-Vis Yellow', secondary: '#FF2E63' },
+  violet: { hex: '#C084FC', label: 'Soft Pastel', secondary: '#22E5FF' },
+  cyan: { hex: '#22E5FF', label: 'Mint Fresh', secondary: '#C8FF2E' },
+  orange: { hex: '#FF6B2B', label: 'Hazard Orange', secondary: '#C8FF2E' },
 };
 
 interface MascotAvatarProps {
@@ -68,7 +68,6 @@ export function MascotAvatar({
   const effectiveMood = isSolemnMoment ? 'solemn' : mood;
   const palette = AVATAR_COLOR_HEX[config.color] ?? AVATAR_COLOR_HEX.volt;
   const main = palette.hex;
-  const accent = palette.secondary;
 
   return (
     <svg
@@ -77,60 +76,83 @@ export function MascotAvatar({
       className={className}
       aria-hidden="true"
     >
-      {/* ===== BACK OUTFIT LAYER (CAPE) ===== */}
-      {config.outfit === 'cape' && (
+      {/* ===== BACK BODY HINDRANCE LAYER (BIN BAG SHOULDERS) ===== */}
+      {config.outfit === 'trash' && (
         <polygon
-          points="16,58 80,58 92,90 4,90"
-          fill={accent}
-          fillOpacity="0.28"
-          stroke={accent}
-          strokeWidth="3"
+          points="20,69 76,69 86,78 82,86 87,94 74,95 62,92 48,95 34,92 22,95 9,94 14,86 10,78"
+          fill="#151922"
+          stroke="#0B0D12"
+          strokeWidth="2.4"
           strokeLinejoin="miter"
         />
       )}
 
-      {/* ===== BACK HEADGEAR LAYER (HORNS / HALO / CROWN) ===== */}
-      {config.headgear === 'horns' && (
+      {/* ===== BACK HEADGEAR LAYER (CLOWN WIG SIDE BURSTS) ===== */}
+      {config.headgear === 'clown' && (
         <>
+          {/* Left giant multi-color jagged clown hair puffs */}
           <polygon
-            points="24,22 12,4 36,16"
-            fill={accent}
-            stroke={accent}
+            points="24,36 7,35 3,45 10,54 23,51"
+            fill="#22E5FF"
+            stroke="#0B0D12"
             strokeWidth="2"
             strokeLinejoin="miter"
           />
           <polygon
-            points="72,22 84,4 60,16"
-            fill={accent}
-            stroke={accent}
+            points="27,20 12,10 4,20 5,32 15,38 25,31"
+            fill="#FF2E63"
+            stroke="#0B0D12"
             strokeWidth="2"
+            strokeLinejoin="miter"
+          />
+          <polygon
+            points="35,20 28,9 19,12 21,22"
+            fill="#22E5FF"
+            stroke="#0B0D12"
+            strokeWidth="2"
+            strokeLinejoin="miter"
+          />
+          <polygon
+            points="24,25 11,23 9,33 17,40 25,36"
+            fill="#FFB800"
+            stroke="#0B0D12"
+            strokeWidth="1.8"
+            strokeLinejoin="miter"
+          />
+
+          {/* Right giant multi-color jagged clown hair puffs */}
+          <polygon
+            points="72,36 89,35 93,45 86,54 73,51"
+            fill="#FFB800"
+            stroke="#0B0D12"
+            strokeWidth="2"
+            strokeLinejoin="miter"
+          />
+          <polygon
+            points="69,20 84,10 92,20 91,32 81,38 71,31"
+            fill="#22E5FF"
+            stroke="#0B0D12"
+            strokeWidth="2"
+            strokeLinejoin="miter"
+          />
+          <polygon
+            points="61,20 68,9 77,12 75,22"
+            fill="#FFB800"
+            stroke="#0B0D12"
+            strokeWidth="2"
+            strokeLinejoin="miter"
+          />
+          <polygon
+            points="72,25 85,23 87,33 79,40 71,36"
+            fill="#FF2E63"
+            stroke="#0B0D12"
+            strokeWidth="1.8"
             strokeLinejoin="miter"
           />
         </>
       )}
 
-      {config.headgear === 'halo' && (
-        <polygon
-          points="26,8 70,8 76,13 20,13"
-          stroke={accent}
-          strokeWidth="3.2"
-          fill={accent}
-          fillOpacity="0.2"
-          strokeLinejoin="miter"
-        />
-      )}
-
-      {config.headgear === 'crown' && (
-        <polygon
-          points="26,18 28,4 40,12 48,2 56,12 68,4 70,18"
-          fill={accent}
-          stroke="#0B0D12"
-          strokeWidth="2"
-          strokeLinejoin="miter"
-        />
-      )}
-
-      {/* ===== CORE CHAMFERED HEAD ===== */}
+      {/* ===== CORE CHAMFERED OCTAGON HEAD ===== */}
       <polygon
         points="29,20 67,20 76,29 76,67 67,76 29,76 20,67 20,29"
         fill="#0B0D12"
@@ -138,29 +160,6 @@ export function MascotAvatar({
         strokeWidth="3.5"
         strokeLinejoin="miter"
       />
-
-      {/* ===== FRONT HEADGEAR (HEADBAND / CAP) ===== */}
-      {config.headgear === 'headband' && (
-        <>
-          <rect x="20" y="27" width="56" height="8" fill={accent} />
-          {/* Flying headband tails */}
-          <polygon points="76,28 92,22 89,30 76,33" fill={accent} />
-          <polygon points="76,32 90,37 86,42 76,35" fill={accent} fillOpacity="0.75" />
-        </>
-      )}
-
-      {config.headgear === 'cap' && (
-        <>
-          <polygon
-            points="22,26 28,12 68,12 74,26"
-            fill={accent}
-            stroke="#0B0D12"
-            strokeWidth="2"
-          />
-          {/* Sharp flat brim jutting right */}
-          <polygon points="20,23 90,23 86,29 20,29" fill={accent} />
-        </>
-      )}
 
       {/* ===== FACE (BROWS, EYES, MOUTH) ===== */}
       {effectiveMood === 'solemn' ? (
@@ -274,131 +273,584 @@ export function MascotAvatar({
         </>
       )}
 
-      {/* ===== EYEWEAR ===== */}
-      {config.eyewear === 'shades' && (
-        <>
-          <path d="M20 45H76" stroke="#0B0D12" strokeWidth="4" />
-          <polygon points="27,42 46,42 44,53 29,53" fill="#0B0D12" stroke={accent} strokeWidth="2.5" />
-          <polygon points="50,42 69,42 67,53 52,53" fill="#0B0D12" stroke={accent} strokeWidth="2.5" />
-          {/* Classic pixel glare slash */}
-          <path d="M31 45L35 45M54 45L58 45" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="square" />
-        </>
-      )}
-
-      {config.eyewear === 'visor' && (
-        <>
+      {/* ===== FRONT HEADGEAR HINDRANCES ===== */}
+      {config.headgear === 'cone' && (
+        <g transform="rotate(10 48 21)">
+          {/* Dark jammed rim shadow */}
+          <polygon points="21,24 75,24 73,26.5 23,26.5" fill="#0B0D12" />
+          {/* Wide bright orange base flange */}
           <polygon
-            points="21,42 75,42 72,53 24,53"
-            fill={accent}
-            fillOpacity="0.82"
+            points="20,24 76,24 73,19 23,19"
+            fill="#FF6B2B"
             stroke="#0B0D12"
             strokeWidth="2"
+            strokeLinejoin="miter"
           />
-          <path
-            d="M28 46H44M52 46H68"
-            stroke="#FFFFFF"
-            strokeWidth="2.2"
-            strokeLinecap="square"
-            opacity="0.8"
-          />
-        </>
-      )}
-
-      {config.eyewear === 'eyepatch' && (
-        <>
-          <path
-            d="M24 28L72 56"
+          {/* Cone body */}
+          <polygon
+            points="30,19 43,2 53,2 66,19"
+            fill="#FF6B2B"
             stroke="#0B0D12"
-            strokeWidth="4.5"
+            strokeWidth="2"
+            strokeLinejoin="miter"
           />
-          <path
-            d="M24 28L72 56"
-            stroke={accent}
+          {/* Right-side shadow bevel */}
+          <polygon
+            points="50,2 53,2 66,19 57,19"
+            fill="#D94B14"
+            opacity="0.45"
+          />
+          {/* Crisp white reflective stripes */}
+          <polygon points="39.8,6 56.2,6 58.8,9.5 37.2,9.5" fill="#F4F6FA" />
+          <polygon points="34.9,12.5 61.1,12.5 63.8,16 32.2,16" fill="#F4F6FA" />
+          {/* Re-stroke cone edges cleanly over stripes */}
+          <polygon
+            points="30,19 43,2 53,2 66,19"
+            fill="none"
+            stroke="#0B0D12"
+            strokeWidth="2"
+            strokeLinejoin="miter"
+          />
+        </g>
+      )}
+
+      {config.headgear === 'dunce' && (
+        <g transform="rotate(-5 48 22)">
+          {/* Tall pale paper dunce cone */}
+          <polygon
+            points="27,23 48,1 69,23 58,25 38,25"
+            fill="#F3EFE0"
+            stroke="#0B0D12"
             strokeWidth="2.2"
+            strokeLinejoin="miter"
           />
+          {/* Paper fold shadow on right facet */}
           <polygon
-            points="51,42 66,42 64,54 53,54"
-            fill="#0B0D12"
-            stroke={accent}
-            strokeWidth="2.5"
+            points="48,1 69,23 58,25 52,24.5"
+            fill="#DCD4BC"
           />
-        </>
+          {/* Crisp outer contour re-stroke */}
+          <polygon
+            points="27,23 48,1 69,23 58,25 38,25"
+            fill="none"
+            stroke="#0B0D12"
+            strokeWidth="2.2"
+            strokeLinejoin="miter"
+          />
+          {/* Bold geometric "D" drawn cleanly on the front */}
+          <path
+            d="M43.5 12.5H49.5L53 15V19L49.5 21.5H43.5Z"
+            fill="none"
+            stroke="#181B24"
+            strokeWidth="2.6"
+            strokeLinejoin="miter"
+          />
+        </g>
       )}
 
-      {config.eyewear === 'scouter' && (
+      {config.headgear === 'sock' && (
         <>
-          <polygon
-            points="49,40 73,40 70,54 49,54"
-            fill={accent}
-            fillOpacity="0.45"
-            stroke={accent}
-            strokeWidth="2.8"
-          />
-          <rect x="72" y="42" width="7" height="10" fill={accent} />
-          <path d="M53 47H65" stroke="#FFFFFF" strokeWidth="1.8" />
-        </>
-      )}
-
-      {/* ===== FRONT OUTFIT / CLOTHING LAYER ===== */}
-      {config.outfit === 'hoodie' && (
-        <>
-          <polygon
-            points="16,74 34,74 48,82 62,74 80,74 86,92 10,92"
-            fill={accent}
-            fillOpacity="0.32"
-            stroke={accent}
-            strokeWidth="3"
+          {/* 2 wavy green/yellow stink squiggles floating above */}
+          <path
+            d="M43 12L40 9L45 6L42 2"
+            stroke="#A3E635"
+            strokeWidth="2.2"
+            strokeLinecap="square"
             strokeLinejoin="miter"
           />
           <path
-            d="M41 79V90M55 79V90"
+            d="M59 13L62 9.5L57 6.5L60 2.5"
+            stroke="#FACC15"
+            strokeWidth="2.2"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+          {/* Limp soggy gym sock draped over Clive's upper-right head */}
+          <polygon
+            points="29,15 53,13 74,17 82,29 79,43 68,42 69,30 60,23 30,22"
+            fill="#D4D8E0"
+            stroke="#0B0D12"
+            strokeWidth="2"
+            strokeLinejoin="miter"
+          />
+          {/* Dark cuff opening on the left */}
+          <polygon
+            points="27,15.5 31,15 32,22 28,21.5"
+            fill="#334155"
+            stroke="#0B0D12"
+            strokeWidth="1.5"
+          />
+          {/* Classic gym sock red stripes across the cuff */}
+          <polygon points="35,14.5 38.5,14.2 39.2,22.2 35.7,22.1" fill="#FF2E63" />
+          <polygon points="41.5,14 45,13.7 45.7,22.4 42.2,22.3" fill="#FF2E63" />
+          {/* Darker grey heel & soggy toe patches */}
+          <polygon points="63,16 74,18.5 71,26 62,23" fill="#94A3B8" />
+          <polygon points="68.5,36 80.5,36.5 79,43 68,42" fill="#94A3B8" />
+          {/* Re-stroke sock silhouette */}
+          <polygon
+            points="29,15 53,13 74,17 82,29 79,43 68,42 69,30 60,23 30,22"
+            fill="none"
+            stroke="#0B0D12"
+            strokeWidth="2"
+            strokeLinejoin="miter"
+          />
+          {/* Tiny soggy drip falling off the toe */}
+          <polygon points="74,45 76.2,49 74,51 71.8,49" fill="#A3E635" />
+        </>
+      )}
+
+      {config.headgear === 'anvil' && (
+        <>
+          {/* Top beveled iron surface */}
+          <polygon
+            points="21,3 75,3 79,7 17,7"
+            fill="#475569"
+            stroke="#0B0D12"
+            strokeWidth="2"
+            strokeLinejoin="miter"
+          />
+          {/* Massive heavy dark-steel 100KG block crushing down flat on skull */}
+          <polygon
+            points="17,7 79,7 81,23 15,23"
+            fill="#262D3B"
+            stroke="#0B0D12"
+            strokeWidth="2.2"
+            strokeLinejoin="miter"
+          />
+          {/* Steel highlight + corner rivets */}
+          <path d="M21 9.5H34" stroke="#94A3B8" strokeWidth="1.5" strokeLinecap="square" />
+          <rect x="19.5" y="10" width="2.4" height="2.4" fill="#64748B" />
+          <rect x="74.1" y="10" width="2.4" height="2.4" fill="#64748B" />
+          <rect x="19" y="18.2" width="2.4" height="2.4" fill="#64748B" />
+          <rect x="74.6" y="18.2" width="2.4" height="2.4" fill="#64748B" />
+          {/* Bold stenciled 100KG label */}
+          <text
+            x="48"
+            y="18.3"
+            textAnchor="middle"
+            fill="#F4F6FA"
+            fontSize="9.5"
+            fontWeight="900"
+            fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+            letterSpacing="0.6"
+          >
+            100KG
+          </text>
+          {/* Tiny pressure stress lines from the crushing weight */}
+          <path
+            d="M11 23.5L16 25.5M10.5 28L15.5 28M85 23.5L80 25.5M85.5 28L80.5 28"
+            stroke="#FFB800"
+            strokeWidth="1.8"
+            strokeLinecap="square"
+          />
+          <path
+            d="M34 23L36 26.5M62 23L60 26.5"
             stroke={main}
-            strokeWidth="3"
+            strokeWidth="1.8"
             strokeLinecap="square"
           />
         </>
       )}
 
-      {config.outfit === 'chain' && (
+      {config.headgear === 'clown' && (
         <>
-          <path
-            d="M24 72L48 86L72 72"
-            stroke="#FFB800"
-            strokeWidth="4.5"
-            strokeDasharray="6 4"
-            strokeLinejoin="miter"
-          />
+          {/* Front temple puffs wrapping Clive's upper corners */}
           <polygon
-            points="48,79 55,86 48,93 41,86"
-            fill="#FFB800"
+            points="17,27 25,19 32,23 26,31 18,32"
+            fill="#FF2E63"
             stroke="#0B0D12"
             strokeWidth="1.8"
+            strokeLinejoin="miter"
+          />
+          <polygon
+            points="21,33 27,29 25,37 18,38"
+            fill="#FFB800"
+            stroke="#0B0D12"
+            strokeWidth="1.6"
+            strokeLinejoin="miter"
+          />
+          <polygon
+            points="79,27 71,19 64,23 70,31 78,32"
+            fill="#22E5FF"
+            stroke="#0B0D12"
+            strokeWidth="1.8"
+            strokeLinejoin="miter"
+          />
+          <polygon
+            points="75,33 69,29 71,37 78,38"
+            fill="#FFB800"
+            stroke="#0B0D12"
+            strokeWidth="1.6"
+            strokeLinejoin="miter"
           />
         </>
       )}
 
-      {config.outfit === 'scarf' && (
+      {/* ===== FACE ANNOYANCES ===== */}
+      {config.eyewear === 'googly' && (
         <>
-          <polygon
-            points="18,69 78,69 75,80 21,80"
-            fill={accent}
+          {/* Oversized lopsided left googly eye (pupil looking up-left) */}
+          <circle
+            cx="37.5"
+            cy="47.5"
+            r="7.8"
+            fill="#FFFFFF"
             stroke="#0B0D12"
-            strokeWidth="2"
+            strokeWidth="2.4"
           />
-          <polygon
-            points="54,78 68,78 74,93 58,93"
-            fill={accent}
+          <circle
+            cx="37.5"
+            cy="47.5"
+            r="6.2"
+            fill="none"
+            stroke="#CBD5E1"
+            strokeWidth="1"
+          />
+          <circle cx="34.4" cy="44.5" r="3.1" fill="#0B0D12" />
+          <circle cx="33.4" cy="43.5" r="0.9" fill="#FFFFFF" />
+
+          {/* Slightly smaller off-kilter right googly eye (pupil looking down-right) */}
+          <circle
+            cx="58.5"
+            cy="49.2"
+            r="6.6"
+            fill="#FFFFFF"
             stroke="#0B0D12"
-            strokeWidth="2"
+            strokeWidth="2.4"
+          />
+          <circle
+            cx="58.5"
+            cy="49.2"
+            r="5.1"
+            fill="none"
+            stroke="#CBD5E1"
+            strokeWidth="1"
+          />
+          <circle cx="61.2" cy="51.6" r="2.7" fill="#0B0D12" />
+          <circle cx="60.3" cy="50.7" r="0.8" fill="#FFFFFF" />
+        </>
+      )}
+
+      {config.eyewear === 'tape' && (
+        <>
+          {/* Back crisscrossed silver duct-tape strip with torn edges */}
+          <polygon
+            points="31,52.5 66,62.5 64,65 65.5,67.5 64,70 29,60 31,57.5 29.5,55"
+            fill="#94A3B8"
+            stroke="#0B0D12"
+            strokeWidth="1.8"
+            strokeLinejoin="miter"
+          />
+          <path
+            d="M33 56.5L62 65.5"
+            stroke="#CBD5E1"
+            strokeWidth="1.6"
+            opacity="0.75"
+          />
+          {/* Front crisscrossed silver duct-tape strip with torn edges */}
+          <polygon
+            points="29.5,62.5 64.5,52.5 66,55 64.5,57.5 66,60 31,70 29.5,67.5 31,65"
+            fill="#CBD5E1"
+            stroke="#0B0D12"
+            strokeWidth="1.8"
+            strokeLinejoin="miter"
+          />
+          <path
+            d="M33.5 66L62.5 57"
+            stroke="#F1F5F9"
+            strokeWidth="1.8"
+            opacity="0.85"
+          />
+          <path
+            d="M45 60L51 63"
+            stroke="#64748B"
+            strokeWidth="1.2"
           />
         </>
       )}
 
-      {config.outfit === 'cape' && (
+      {config.eyewear === 'clown-nose' && (
         <>
-          <path d="M22 73H74" stroke={accent} strokeWidth="4" />
-          <polygon points="32,70 38,73 32,76 26,73" fill={main} />
-          <polygon points="64,70 70,73 64,76 58,73" fill={main} />
+          {/* Big shiny bright-red squeaky clown nose dead-center */}
+          <circle
+            cx="48"
+            cy="54"
+            r="7.2"
+            fill="#FF2E63"
+            stroke="#0B0D12"
+            strokeWidth="2.2"
+          />
+          <path
+            d="M52.5 49.5A5.5 5.5 0 0 1 44.5 59.5"
+            stroke="#BE123C"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            opacity="0.65"
+          />
+          <circle cx="45.3" cy="51.2" r="2.1" fill="#FFFFFF" />
+          <circle cx="48.4" cy="49.7" r="0.9" fill="#FFFFFF" opacity="0.85" />
+        </>
+      )}
+
+      {config.eyewear === 'blindfold' && (
+        <>
+          {/* Elastic sleep mask strap */}
+          <rect
+            x="19"
+            y="45.5"
+            width="58"
+            height="4.5"
+            fill="#BE185D"
+            stroke="#0B0D12"
+            strokeWidth="1.6"
+          />
+          {/* Padded pastel pink/violet contoured sleep mask */}
+          <path
+            d="M24 42L34 39.5H62L72 42L74 48L70 55L56 55.5L48 51.5L40 55.5L26 55L22 48Z"
+            fill="#F472B6"
+            stroke="#0B0D12"
+            strokeWidth="2.2"
+            strokeLinejoin="miter"
+          />
+          {/* Inner pastel piping trim */}
+          <path
+            d="M26.5 43.5L35 41.8H61L69.5 43.5L71 48L68 53L56 53.3L48 49.3L40 53.3L28 53L25 48Z"
+            stroke="#FBCFE8"
+            strokeWidth="1.4"
+            opacity="0.85"
+          />
+          {/* Sharp Z z marks */}
+          <path
+            d="M33.5 44.5H40.5L33.5 50.5H40.5"
+            stroke="#FFFFFF"
+            strokeWidth="2.1"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+          <path
+            d="M55.5 46H61L55.5 50.5H61"
+            stroke="#FFFFFF"
+            strokeWidth="1.9"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+          <path
+            d="M64.5 43.5H68L64.5 46.5H68"
+            stroke="#FDE047"
+            strokeWidth="1.4"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+        </>
+      )}
+
+      {/* ===== BODY HINDRANCES ===== */}
+      {config.outfit === 'bib' && (
+        <>
+          {/* Neck strings + side bow */}
+          <path
+            d="M23 71L33 76M73 71L63 76"
+            stroke="#FBCFE8"
+            strokeWidth="3"
+            strokeLinecap="square"
+          />
+          <polygon
+            points="72,71 80,67 80,75"
+            fill="#F472B6"
+            stroke="#0B0D12"
+            strokeWidth="1.5"
+            strokeLinejoin="miter"
+          />
+          {/* Scalloped angular pastel-pink baby bib */}
+          <polygon
+            points="32,74 41,78 55,78 64,74 70,79 68,89 62,93 55,91 48,94 41,91 34,93 28,89 26,79"
+            fill="#F9A8D4"
+            stroke="#0B0D12"
+            strokeWidth="2"
+            strokeLinejoin="miter"
+          />
+          {/* Trim stitch */}
+          <path
+            d="M31 87L35 90L41 88.5L48 91L55 88.5L61 90L65 87"
+            stroke="#FDF2F8"
+            strokeWidth="1.6"
+          />
+          {/* Tiny yellow diamond duck emblem */}
+          <polygon
+            points="48,79.5 53.5,84.5 48,89.5 42.5,84.5"
+            fill="#FACC15"
+            stroke="#0B0D12"
+            strokeWidth="1.6"
+            strokeLinejoin="miter"
+          />
+          <polygon points="53,83.5 56.8,84.5 53,85.8" fill="#FF6B2B" />
+          <circle cx="49.5" cy="83.5" r="0.9" fill="#0B0D12" />
+        </>
+      )}
+
+      {config.outfit === 'shackle' && (
+        <>
+          {/* Heavy riveted iron neck collar */}
+          <polygon
+            points="24,72 72,72 69,79 27,79"
+            fill="#475569"
+            stroke="#0B0D12"
+            strokeWidth="2.2"
+            strokeLinejoin="miter"
+          />
+          <rect x="30" y="74.2" width="2.6" height="2.6" fill="#94A3B8" />
+          <rect x="46.7" y="74.2" width="2.6" height="2.6" fill="#94A3B8" />
+          <rect x="63.4" y="74.2" width="2.6" height="2.6" fill="#94A3B8" />
+
+          {/* Thick steel chain links dangling to the side */}
+          <polygon
+            points="48,79 54,79 55,84 49,84"
+            fill="none"
+            stroke="#0B0D12"
+            strokeWidth="4"
+          />
+          <polygon
+            points="48,79 54,79 55,84 49,84"
+            fill="none"
+            stroke="#CBD5E1"
+            strokeWidth="2"
+          />
+          <polygon
+            points="54,82 61,82 61,87 54,87"
+            fill="none"
+            stroke="#0B0D12"
+            strokeWidth="4"
+          />
+          <polygon
+            points="54,82 61,82 61,87 54,87"
+            fill="none"
+            stroke="#94A3B8"
+            strokeWidth="2"
+          />
+          <polygon
+            points="61,81 70,81 70,86 61,86"
+            fill="none"
+            stroke="#0B0D12"
+            strokeWidth="4"
+          />
+          <polygon
+            points="61,81 70,81 70,86 61,86"
+            fill="none"
+            stroke="#CBD5E1"
+            strokeWidth="2"
+          />
+
+          {/* Spiked heavy iron ball */}
+          <polygon points="78,75 80,70 82,75" fill="#64748B" stroke="#0B0D12" strokeWidth="1.4" />
+          <polygon points="78,91 80,95 82,91" fill="#64748B" stroke="#0B0D12" strokeWidth="1.4" />
+          <polygon points="88,81 93,83 88,85" fill="#64748B" stroke="#0B0D12" strokeWidth="1.4" />
+          <polygon points="85,77 90,74 87,80" fill="#64748B" stroke="#0B0D12" strokeWidth="1.4" />
+          <polygon points="87,86 90,91 84,89" fill="#64748B" stroke="#0B0D12" strokeWidth="1.4" />
+          <polygon points="73,87 70,91 76,90" fill="#64748B" stroke="#0B0D12" strokeWidth="1.4" />
+          <polygon
+            points="76,75 84,75 88,79 88,87 84,91 76,91 72,87 72,79"
+            fill="#1E293B"
+            stroke="#0B0D12"
+            strokeWidth="2"
+            strokeLinejoin="miter"
+          />
+          <path
+            d="M75 79L78.5 77.5"
+            stroke="#94A3B8"
+            strokeWidth="2"
+            strokeLinecap="square"
+          />
+        </>
+      )}
+
+      {config.outfit === 'sign' && (
+        <>
+          {/* Two neck strings */}
+          <path
+            d="M32 72L30 79M64 72L66 79"
+            stroke="#E2E8F0"
+            strokeWidth="2"
+            strokeLinecap="square"
+          />
+          {/* Tan/kraft cardboard humiliation placard */}
+          <polygon
+            points="18,77 78,76 76,94 19,93"
+            fill="#D4A373"
+            stroke="#0B0D12"
+            strokeWidth="2.2"
+            strokeLinejoin="miter"
+          />
+          <path d="M20 78.6L76 77.8" stroke="#E9C8A6" strokeWidth="1.4" />
+          <path d="M21 91.5L74.5 92.2" stroke="#B07D4F" strokeWidth="1.4" />
+          {/* Punched string holes */}
+          <circle cx="30" cy="79.2" r="1.3" fill="#0B0D12" />
+          <circle cx="66" cy="78.8" r="1.3" fill="#0B0D12" />
+          {/* Bold WRONG marker text */}
+          <text
+            x="48"
+            y="89"
+            textAnchor="middle"
+            fill="#111318"
+            fontSize="11.2"
+            fontWeight="900"
+            fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+            letterSpacing="0.8"
+          >
+            WRONG
+          </text>
+          <path d="M27 91L69 91" stroke="#DC2626" strokeWidth="1.5" />
+        </>
+      )}
+
+      {config.outfit === 'trash' && (
+        <>
+          {/* Crinkled glossy dark bin-bag poncho front */}
+          <polygon
+            points="22,74 74,74 82,82 85,94 64,93 48,95 32,93 11,94 14,82"
+            fill="#1E2430"
+            stroke="#0B0D12"
+            strokeWidth="2.2"
+            strokeLinejoin="miter"
+          />
+          {/* Sharp angular plastic folds & specular glints */}
+          <polygon points="18,82 28,78 24,89 16,91" fill="#475569" opacity="0.6" />
+          <polygon points="68,78 77,81 74,89 65,86" fill="#64748B" opacity="0.55" />
+          <path
+            d="M35 78L42 86L37 93M59 78L54 87L60 93"
+            stroke="#0B0D12"
+            strokeWidth="2"
+            strokeLinejoin="miter"
+          />
+          <path
+            d="M23 81L26 85M71 80L74 85"
+            stroke="#CBD5E1"
+            strokeWidth="1.4"
+            strokeLinecap="square"
+            opacity="0.65"
+          />
+          {/* Red drawstring collar & dangling ties */}
+          <path
+            d="M23 75.5L36 77.5L48 76.5L60 77.5L73 75.5"
+            stroke="#FF2E63"
+            strokeWidth="3.2"
+            strokeLinejoin="miter"
+          />
+          <rect
+            x="51.5"
+            y="75"
+            width="5"
+            height="4.5"
+            fill="#FF2E63"
+            stroke="#0B0D12"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M53 79L49 86L51 88M55 79L60 85L58 88"
+            stroke="#FF2E63"
+            strokeWidth="2.2"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
         </>
       )}
     </svg>

@@ -38,13 +38,13 @@ describe('cloudSync backup codes & conflict-free merge', () => {
     },
     avatarConfig: {
       color: 'volt',
-      headgear: 'headband',
+      headgear: 'cone',
       eyewear: 'none',
       outfit: 'none',
     },
     ownedItems: {
       colors: ['volt', 'cyan'],
-      headgear: ['none', 'headband'],
+      headgear: ['none', 'cone'],
       eyewear: ['none'],
       outfits: ['none'],
     },
@@ -65,15 +65,15 @@ describe('cloudSync backup codes & conflict-free merge', () => {
     },
     avatarConfig: {
       color: 'magenta',
-      headgear: 'crown',
-      eyewear: 'shades',
-      outfit: 'cape',
+      headgear: 'clown',
+      eyewear: 'googly',
+      outfit: 'trash',
     },
     ownedItems: {
       colors: ['volt', 'magenta'],
-      headgear: ['none', 'crown'],
-      eyewear: ['none', 'shades'],
-      outfits: ['none', 'cape'],
+      headgear: ['none', 'clown'],
+      eyewear: ['none', 'googly'],
+      outfits: ['none', 'trash'],
     },
     updatedAt: '2026-12-22T15:00:00.000Z',
   };
@@ -91,7 +91,7 @@ describe('cloudSync backup codes & conflict-free merge', () => {
     expect(decoded?.history.totalPoints).toBe(420);
     expect(decoded?.preferences.duration).toBe(40);
     expect(decoded?.ownedItems.colors).toContain('cyan');
-    expect(decoded?.avatarConfig.headgear).toBe('headband');
+    expect(decoded?.avatarConfig.headgear).toBe('cone');
   });
 
   it('rejects malformed or tampered backup codes cleanly', () => {
@@ -108,16 +108,16 @@ describe('cloudSync backup codes & conflict-free merge', () => {
       expect.arrayContaining(['volt', 'cyan', 'magenta'])
     );
     expect(merged.ownedItems.headgear).toEqual(
-      expect.arrayContaining(['none', 'headband', 'crown'])
+      expect.arrayContaining(['none', 'cone', 'clown'])
     );
     expect(merged.ownedItems.eyewear).toEqual(
-      expect.arrayContaining(['none', 'shades'])
+      expect.arrayContaining(['none', 'googly'])
     );
     expect(merged.ownedItems.outfits).toEqual(
-      expect.arrayContaining(['none', 'cape'])
+      expect.arrayContaining(['none', 'trash'])
     );
     expect(merged.preferences.difficulty).toBe('hard');
-    expect(merged.avatarConfig.headgear).toBe('crown');
+    expect(merged.avatarConfig.headgear).toBe('clown');
     expect(merged.history.recentExerciseIds.length).toBeLessThanOrEqual(12);
     expect(new Set(merged.history.recentExerciseIds).size).toBe(
       merged.history.recentExerciseIds.length

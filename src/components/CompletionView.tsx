@@ -29,7 +29,9 @@ export function CompletionView({
   onStartFresh,
 }: CompletionViewProps) {
   const subtitleLine = useMemo(
-    () => pickQuip('victory', true) ?? 'TODAY IS IN THE BAG. RESPECT.',
+    () =>
+      pickQuip('victory', true) ??
+      'I DEMAND A RECOUNT. THAT DOESN’T EVEN COUNT.',
     []
   );
   const previousTotal = Math.max(0, totalPoints - earnedPoints);
@@ -69,12 +71,12 @@ export function CompletionView({
         <span className="hype-corner br" aria-hidden="true" />
 
         <div className="victory-mascot" aria-hidden="true">
-          <MascotAvatar config={avatarConfig} mood="proud" />
+          <MascotAvatar config={avatarConfig} mood="furious" />
         </div>
 
-        <span className="completion-kicker">// STAGE CLEAR</span>
-        <h1 className="victory-title">WELL DONE</h1>
-        <p className="victory-line">{subtitleLine}</p>
+        <span className="completion-kicker">// CLIVE IS SEETHING</span>
+        <h1 className="victory-title">PROVED HIM WRONG</h1>
+        <p className="victory-line">CLIVE: “{subtitleLine}”</p>
 
         <p className="completion-points">+{displayEarned} PTS</p>
         <p className="completion-subtitle">
@@ -87,7 +89,7 @@ export function CompletionView({
             className="victory-unlock-banner"
             onClick={onOpenAvatar}
           >
-            ★ SPEND POINTS IN MASCOT SHOP ({affordableCount} AVAILABLE) ▸▸
+            ★ SPEND PTS TO ANNOY CLIVE ({affordableCount} READY) ▸▸
           </button>
         )}
 

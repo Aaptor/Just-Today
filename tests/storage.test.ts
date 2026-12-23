@@ -306,16 +306,33 @@ describe('storage utilities', () => {
       // Data omitting free defaults explicitly & containing duplicates
       const withoutDefaults: OwnedAvatarItems = {
         colors: ['magenta', 'magenta'],
-        headgear: ['crown'],
-        eyewear: ['shades'],
-        outfits: ['cape'],
+        headgear: ['clown'],
+        eyewear: ['googly'],
+        outfits: ['trash'],
       };
       saveOwnedAvatarItems(withoutDefaults);
       expect(loadOwnedAvatarItems()).toEqual({
         colors: ['volt', 'magenta'],
-        headgear: ['none', 'crown'],
-        eyewear: ['none', 'shades'],
-        outfits: ['none', 'cape'],
+        headgear: ['none', 'clown'],
+        eyewear: ['none', 'googly'],
+        outfits: ['none', 'trash'],
+      });
+
+      // Legacy item IDs are sanitized cleanly back to defaults
+      localStorage.setItem(
+        'daily_workout_owned_avatar_v1',
+        JSON.stringify({
+          colors: ['volt', 'magenta'],
+          headgear: ['crown', 'cone'],
+          eyewear: ['shades', 'tape'],
+          outfits: ['cape', 'bib'],
+        })
+      );
+      expect(loadOwnedAvatarItems()).toEqual({
+        colors: ['volt', 'magenta'],
+        headgear: ['none', 'cone'],
+        eyewear: ['none', 'tape'],
+        outfits: ['none', 'bib'],
       });
 
       // Corrupted JSON
@@ -328,9 +345,9 @@ describe('storage utilities', () => {
 
       const custom: AvatarConfig = {
         color: 'cyan',
-        headgear: 'cap',
-        eyewear: 'visor',
-        outfit: 'hoodie',
+        headgear: 'cone',
+        eyewear: 'tape',
+        outfit: 'bib',
       };
       saveAvatarConfig(custom);
       expect(loadAvatarConfig()).toEqual(custom);

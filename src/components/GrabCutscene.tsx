@@ -249,7 +249,7 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
       onClick={handleTap}
       role="dialog"
       aria-modal="true"
-      aria-label="Mascot disappointed inspection cutscene"
+      aria-label="Clive disappointed inspection cutscene"
     >
       {/* Moody overcast interrogation spotlight + halftone grain */}
       <div className="grab-halftone" aria-hidden="true" />
@@ -260,9 +260,9 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
       <div className="grab-letterbox is-top" aria-hidden="true">
         <span className="grab-cinema-rec">
           <span className="grab-rec-dot is-cool" />
-          SCENE 01 // REALITY CHECK
+          SCENE 01 // CLIVE’S REALITY CHECK
         </span>
-        <span className="grab-cinema-code">SIGH.MP4</span>
+        <span className="grab-cinema-code">CLIVE.MP4</span>
       </div>
 
       {/* Act I: Quiet cold double-take */}
@@ -337,14 +337,16 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
         {/* Dry deadpan two-beat dialogue */}
         {phase === 'judge-1' && (
           <div key="judge-1" className="grab-speech-box is-gloom-box">
-            <span className="grab-speech-tag is-cool">// INSPECTION</span>
+            <span className="grab-speech-tag is-cool">// CLIVE’S INSPECTION</span>
             <p className="grab-speech-text is-dry">{script.setup}</p>
           </div>
         )}
 
         {phase === 'judge-2' && (
           <div key="judge-2" className="grab-speech-box is-verdict-box">
-            <span className="grab-speech-tag is-muted-amber">// VERDICT</span>
+            <span className="grab-speech-tag is-muted-amber">
+              // CLIVE BETS AGAINST YOU
+            </span>
             <p className="grab-speech-text is-dry">{script.punchline}</p>
           </div>
         )}
@@ -381,7 +383,7 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
             ? 'TAP TO CONTINUE ▸'
             : phase === 'judge-2' || phase === 'sigh'
               ? 'TAP TO BE PUT DOWN ▸▸'
-              : 'JUST TODAY // REALITY CHECK'}
+              : 'PROVE CLIVE WRONG // JUST TODAY'}
         </span>
       </div>
     </div>

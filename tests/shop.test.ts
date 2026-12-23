@@ -3,16 +3,19 @@ import {
   COLOR_SHOP,
   countAffordableNewItems,
   EYEWEAR_SHOP,
+  getCliveAnnoyanceLabel,
+  getCliveAnnoyanceScore,
   getDraftUnownedCost,
+  getHindranceReaction,
   HEADGEAR_SHOP,
   OUTFIT_SHOP,
 } from '../src/lib/shop';
 import { DEFAULT_AVATAR, DEFAULT_OWNED_AVATAR } from '../src/lib/storage';
-import type { AvatarConfig, OwnedAvatarItems } from '../src/types';
+import type { AvatarConfig, OwnedAvatarItems } from '../types';
 
-describe('avatar shop pricing & affordability', () => {
+describe('Clive spite shop pricing, affordability & annoyance score', () => {
   describe('starter items and catalog pricing', () => {
-    it('prices all free starter items at 0 and all unlockables above 0', () => {
+    it('prices all free starter items at 0 and all unlockable hindrances above 0', () => {
       expect(COLOR_SHOP.find((i) => i.value === 'volt')?.price).toBe(0);
       expect(HEADGEAR_SHOP.find((i) => i.value === 'none')?.price).toBe(0);
       expect(EYEWEAR_SHOP.find((i) => i.value === 'none')?.price).toBe(0);
@@ -20,15 +23,19 @@ describe('avatar shop pricing & affordability', () => {
 
       for (const item of COLOR_SHOP) {
         if (item.value !== 'volt') expect(item.price).toBeGreaterThan(0);
+        expect(item.reaction.trim().length).toBeGreaterThan(0);
       }
       for (const item of HEADGEAR_SHOP) {
         if (item.value !== 'none') expect(item.price).toBeGreaterThan(0);
+        expect(item.reaction.trim().length).toBeGreaterThan(0);
       }
       for (const item of EYEWEAR_SHOP) {
         if (item.value !== 'none') expect(item.price).toBeGreaterThan(0);
+        expect(item.reaction.trim().length).toBeGreaterThan(0);
       }
       for (const item of OUTFIT_SHOP) {
         if (item.value !== 'none') expect(item.price).toBeGreaterThan(0);
+        expect(item.reaction.trim().length).toBeGreaterThan(0);
       }
     });
 
@@ -58,59 +65,59 @@ describe('avatar shop pricing & affordability', () => {
       expect(getDraftUnownedCost(DEFAULT_AVATAR, emptyOwned)).toBe(0);
     });
 
-    it('contributes 0 for any already-owned items', () => {
+    it('contributes 0 for any already-owned hindrances', () => {
       const draft: AvatarConfig = {
-        color: 'magenta', // 400
-        headgear: 'crown', // 2000
-        eyewear: 'scouter', // 1200
-        outfit: 'cape', // 1500
+        color: 'orange', // 400
+        headgear: 'clown', // 2000
+        eyewear: 'blindfold', // 1200
+        outfit: 'trash', // 1500
       };
       const allOwned: OwnedAvatarItems = {
-        colors: ['volt', 'magenta'],
-        headgear: ['none', 'crown'],
-        eyewear: ['none', 'scouter'],
-        outfits: ['none', 'cape'],
+        colors: ['volt', 'orange'],
+        headgear: ['none', 'clown'],
+        eyewear: ['none', 'blindfold'],
+        outfits: ['none', 'trash'],
       };
 
       expect(getDraftUnownedCost(draft, allOwned)).toBe(0);
     });
 
-    it('sums only unowned items accurately in multi-item carts', () => {
+    it('sums only unowned hindrances accurately in multi-item carts', () => {
       const draft: AvatarConfig = {
-        color: 'cyan', // 100
-        headgear: 'cap', // 300
-        eyewear: 'shades', // 250
-        outfit: 'hoodie', // 550
+        color: 'magenta', // 150
+        headgear: 'dunce', // 400
+        eyewear: 'googly', // 250
+        outfit: 'shackle', // 550
       };
 
-      // All 4 items unowned: 100 + 300 + 250 + 550 = 1200
-      expect(getDraftUnownedCost(draft, DEFAULT_OWNED_AVATAR)).toBe(1200);
+      // All 4 items unowned: 150 + 400 + 250 + 550 = 1350
+      expect(getDraftUnownedCost(draft, DEFAULT_OWNED_AVATAR)).toBe(1350);
 
-      // Owning cap (300) and shades (250) leaves cyan (100) + hoodie (550) = 650
+      // Owning dunce (400) and googly (250) leaves magenta (150) + shackle (550) = 700
       const partiallyOwned: OwnedAvatarItems = {
         colors: ['volt'],
-        headgear: ['none', 'cap'],
-        eyewear: ['none', 'shades'],
+        headgear: ['none', 'dunce'],
+        eyewear: ['none', 'googly'],
         outfits: ['none'],
       };
-      expect(getDraftUnownedCost(draft, partiallyOwned)).toBe(650);
+      expect(getDraftUnownedCost(draft, partiallyOwned)).toBe(700);
 
-      // Owning cyan + cap + shades leaves only hoodie (550)
+      // Owning magenta + dunce + googly leaves only shackle (550)
       const mostlyOwned: OwnedAvatarItems = {
-        colors: ['volt', 'cyan'],
-        headgear: ['none', 'cap'],
-        eyewear: ['none', 'shades'],
+        colors: ['volt', 'magenta'],
+        headgear: ['none', 'dunce'],
+        eyewear: ['none', 'googly'],
         outfits: ['none'],
       };
       expect(getDraftUnownedCost(draft, mostlyOwned)).toBe(550);
     });
 
-    it('computes exact full top-tier bundle cost when unowned', () => {
+    it('computes exact top-tier humiliation bundle cost when unowned', () => {
       const maxDraft: AvatarConfig = {
-        color: 'magenta', // 400
-        headgear: 'crown', // 2000
-        eyewear: 'scouter', // 1200
-        outfit: 'cape', // 1500
+        color: 'orange', // 400
+        headgear: 'clown', // 2000
+        eyewear: 'blindfold', // 1200
+        outfit: 'trash', // 1500
       };
       expect(getDraftUnownedCost(maxDraft, DEFAULT_OWNED_AVATAR)).toBe(5100);
     });
@@ -118,30 +125,30 @@ describe('avatar shop pricing & affordability', () => {
 
   describe('countAffordableNewItems', () => {
     it('matches exact affordability thresholds at 0, 250, 1000, and 2500 pts for default starter ownership', () => {
-      // Unowned paid items by price:
-      // <= 0: none (0)
-      // <= 250: cyan(100), solar(150), orange(200), headband(150), shades(250) -> 5
-      // <= 1000: all 18 except scouter(1200), cape(1500), crown(2000) -> 15
+      // Paid hindrances by price:
+      // <= 0: 0
+      // <= 150: magenta(150) -> 1
+      // <= 250: magenta(150), solar(250), cone(200), googly(250) -> 4
+      // <= 1000: all 18 except anvil(1100), blindfold(1200), trash(1500), clown(2000) -> 14
       // <= 2500: all 18 unowned paid items -> 18
       expect(countAffordableNewItems(0, DEFAULT_OWNED_AVATAR)).toBe(0);
-      expect(countAffordableNewItems(99, DEFAULT_OWNED_AVATAR)).toBe(0);
-      expect(countAffordableNewItems(100, DEFAULT_OWNED_AVATAR)).toBe(1);
-      expect(countAffordableNewItems(250, DEFAULT_OWNED_AVATAR)).toBe(5);
-      expect(countAffordableNewItems(1000, DEFAULT_OWNED_AVATAR)).toBe(15);
+      expect(countAffordableNewItems(149, DEFAULT_OWNED_AVATAR)).toBe(0);
+      expect(countAffordableNewItems(150, DEFAULT_OWNED_AVATAR)).toBe(1);
+      expect(countAffordableNewItems(250, DEFAULT_OWNED_AVATAR)).toBe(4);
+      expect(countAffordableNewItems(1000, DEFAULT_OWNED_AVATAR)).toBe(14);
       expect(countAffordableNewItems(2500, DEFAULT_OWNED_AVATAR)).toBe(18);
     });
 
-    it('excludes already-owned items from affordable count', () => {
+    it('excludes already-owned hindrances from affordable count', () => {
       const partiallyOwned: OwnedAvatarItems = {
-        colors: ['volt', 'cyan', 'solar'],
-        headgear: ['none', 'headband'],
+        colors: ['volt', 'magenta', 'solar'],
+        headgear: ['none', 'cone'],
         eyewear: ['none'],
         outfits: ['none'],
       };
-      // At 250 pts: only orange(200) and shades(250) remain unowned & affordable
-      expect(countAffordableNewItems(250, partiallyOwned)).toBe(2);
+      // At 250 pts: only googly(250) remains unowned & affordable
+      expect(countAffordableNewItems(250, partiallyOwned)).toBe(1);
 
-      // Owning the entire catalog always yields 0
       const everythingOwned: OwnedAvatarItems = {
         colors: COLOR_SHOP.map((i) => i.value),
         headgear: HEADGEAR_SHOP.map((i) => i.value),
@@ -149,6 +156,30 @@ describe('avatar shop pricing & affordability', () => {
         outfits: OUTFIT_SHOP.map((i) => i.value),
       };
       expect(countAffordableNewItems(2500, everythingOwned)).toBe(0);
+    });
+  });
+
+  describe('Clive annoyance score & reactions', () => {
+    it('scores 0 on default unbothered Clive and clamps at 100 on max humiliation', () => {
+      expect(getCliveAnnoyanceScore(DEFAULT_AVATAR)).toBe(0);
+      expect(getCliveAnnoyanceLabel(0)).toBe('INSUFFERABLY SMUG');
+
+      const maxHumiliation: AvatarConfig = {
+        color: 'orange',
+        headgear: 'clown',
+        eyewear: 'blindfold',
+        outfit: 'trash',
+      };
+      const score = getCliveAnnoyanceScore(maxHumiliation);
+      expect(score).toBe(100);
+      expect(getCliveAnnoyanceLabel(score)).toBe('ABSOLUTE MELTDOWN');
+    });
+
+    it('returns non-empty Clive reactions for every hindrance slot', () => {
+      expect(getHindranceReaction('headgear', 'sock').length).toBeGreaterThan(5);
+      expect(getHindranceReaction('eyewear', 'tape').length).toBeGreaterThan(5);
+      expect(getHindranceReaction('outfit', 'bib').length).toBeGreaterThan(5);
+      expect(getHindranceReaction('color', 'magenta').length).toBeGreaterThan(5);
     });
   });
 });

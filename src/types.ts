@@ -83,33 +83,33 @@ export interface WorkoutHistory {
 
 export type AvatarColor =
   | 'volt'
-  | 'cyan'
   | 'magenta'
   | 'solar'
   | 'violet'
+  | 'cyan'
   | 'orange';
 
 export type AvatarHeadgear =
   | 'none'
-  | 'headband'
-  | 'cap'
-  | 'crown'
-  | 'halo'
-  | 'horns';
+  | 'cone'
+  | 'dunce'
+  | 'sock'
+  | 'anvil'
+  | 'clown';
 
 export type AvatarEyewear =
   | 'none'
-  | 'shades'
-  | 'visor'
-  | 'eyepatch'
-  | 'scouter';
+  | 'googly'
+  | 'tape'
+  | 'clown-nose'
+  | 'blindfold';
 
 export type AvatarOutfit =
   | 'none'
-  | 'hoodie'
-  | 'chain'
-  | 'scarf'
-  | 'cape';
+  | 'bib'
+  | 'shackle'
+  | 'sign'
+  | 'trash';
 
 export interface AvatarConfig {
   color: AvatarColor;

@@ -246,16 +246,59 @@ export function recordCompletedWorkout(
   return next;
 }
 
+const VALID_COLORS = new Set<string>([
+  'volt',
+  'magenta',
+  'solar',
+  'violet',
+  'cyan',
+  'orange',
+]);
+const VALID_HEADGEAR = new Set<string>([
+  'none',
+  'cone',
+  'dunce',
+  'sock',
+  'anvil',
+  'clown',
+]);
+const VALID_EYEWEAR = new Set<string>([
+  'none',
+  'googly',
+  'tape',
+  'clown-nose',
+  'blindfold',
+]);
+const VALID_OUTFITS = new Set<string>([
+  'none',
+  'bib',
+  'shackle',
+  'sign',
+  'trash',
+]);
+
 export function loadAvatarConfig(): AvatarConfig {
   try {
     const raw = localStorage.getItem(AVATAR_KEY);
     if (!raw) return DEFAULT_AVATAR;
     const parsed = JSON.parse(raw) as Partial<AvatarConfig>;
     return {
-      color: parsed.color ?? DEFAULT_AVATAR.color,
-      headgear: parsed.headgear ?? DEFAULT_AVATAR.headgear,
-      eyewear: parsed.eyewear ?? DEFAULT_AVATAR.eyewear,
-      outfit: parsed.outfit ?? DEFAULT_AVATAR.outfit,
+      color:
+        parsed.color && VALID_COLORS.has(parsed.color)
+          ? parsed.color
+          : DEFAULT_AVATAR.color,
+      headgear:
+        parsed.headgear && VALID_HEADGEAR.has(parsed.headgear)
+          ? parsed.headgear
+          : DEFAULT_AVATAR.headgear,
+      eyewear:
+        parsed.eyewear && VALID_EYEWEAR.has(parsed.eyewear)
+          ? parsed.eyewear
+          : DEFAULT_AVATAR.eyewear,
+      outfit:
+        parsed.outfit && VALID_OUTFITS.has(parsed.outfit)
+          ? parsed.outfit
+          : DEFAULT_AVATAR.outfit,
     };
   } catch {
     return DEFAULT_AVATAR;
@@ -275,18 +318,28 @@ export function loadOwnedAvatarItems(): OwnedAvatarItems {
     const raw = localStorage.getItem(OWNED_AVATAR_KEY);
     if (!raw) return DEFAULT_OWNED_AVATAR;
     const parsed = JSON.parse(raw) as Partial<OwnedAvatarItems>;
+    const validColors = (parsed.colors ?? []).filter((c) => VALID_COLORS.has(c));
+    const validHeadgear = (parsed.headgear ?? []).filter((h) =>
+      VALID_HEADGEAR.has(h)
+    );
+    const validEyewear = (parsed.eyewear ?? []).filter((e) =>
+      VALID_EYEWEAR.has(e)
+    );
+    const validOutfits = (parsed.outfits ?? []).filter((o) =>
+      VALID_OUTFITS.has(o)
+    );
     return {
       colors: Array.from(
-        new Set([...DEFAULT_OWNED_AVATAR.colors, ...(parsed.colors ?? [])])
+        new Set([...DEFAULT_OWNED_AVATAR.colors, ...validColors])
       ),
       headgear: Array.from(
-        new Set([...DEFAULT_OWNED_AVATAR.headgear, ...(parsed.headgear ?? [])])
+        new Set([...DEFAULT_OWNED_AVATAR.headgear, ...validHeadgear])
       ),
       eyewear: Array.from(
-        new Set([...DEFAULT_OWNED_AVATAR.eyewear, ...(parsed.eyewear ?? [])])
+        new Set([...DEFAULT_OWNED_AVATAR.eyewear, ...validEyewear])
       ),
       outfits: Array.from(
-        new Set([...DEFAULT_OWNED_AVATAR.outfits, ...(parsed.outfits ?? [])])
+        new Set([...DEFAULT_OWNED_AVATAR.outfits, ...validOutfits])
       ),
     };
   } catch {

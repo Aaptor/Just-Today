@@ -63,25 +63,25 @@ const VALID_COLORS = new Set<AvatarColor>([
 ]);
 const VALID_HEADGEAR = new Set<AvatarHeadgear>([
   'none',
-  'headband',
-  'cap',
-  'crown',
-  'halo',
-  'horns',
+  'cone',
+  'dunce',
+  'sock',
+  'anvil',
+  'clown',
 ]);
 const VALID_EYEWEAR = new Set<AvatarEyewear>([
   'none',
-  'shades',
-  'visor',
-  'eyepatch',
-  'scouter',
+  'googly',
+  'tape',
+  'clown-nose',
+  'blindfold',
 ]);
 const VALID_OUTFITS = new Set<AvatarOutfit>([
   'none',
-  'hoodie',
-  'chain',
-  'scarf',
-  'cape',
+  'bib',
+  'shackle',
+  'sign',
+  'trash',
 ]);
 
 const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;

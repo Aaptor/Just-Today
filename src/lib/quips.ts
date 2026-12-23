@@ -8,52 +8,59 @@ export type QuipTrigger =
 
 const QUIPS: Record<QuipTrigger, string[]> = {
   menu: [
-    'OI. STOP FAFFING ABOUT AND PRESS START.',
-    'LOOK WHO FINALLY CRAWLED OFF THE SOFA, MATE.',
-    'DON’T BOTTLE IT NOW, BRUV.',
-    'YEAH YEAH, YOU’RE “KNACKERED”. DO IT ANYWAY.',
-    'I HATE HOW MUCH I WANT YOU TO SMASH THIS.',
-    'IF YOU CLOSE THIS TAB I’M HAVING A WORD.',
-    'STOP STARING AT ME AND MOVE YOUR ARSE.',
-    'STILL THINKING ABOUT IT? PROPER COWARD.',
+    'Name’s Clive. I give you three minutes before you bottle it.',
+    'Go on then, press Start. Give me a good laugh, mate.',
+    'Don’t worry, nobody expects you to finish anyway.',
+    'Back again? Bold of you to pretend today’s different, bruv.',
+    'Still staring at the menu? Classic you.',
+    'I’ve already got a fiver on you closing this tab.',
+    'Clive here. Just making sure you bottle it on schedule, mate.',
+    'Big talk opening the app. Shame about the follow-through, bruv.',
   ],
   clear: [
-    'FAIR PLAY, THAT WAS ACTUALLY DECENT.',
-    'BLOODY HELL, YOU’RE ACTUALLY DOING THEM??',
-    'PROPER GRAFT THAT. DON’T GET COCKY.',
-    'UGH, I HATE THAT I’M PROUD OF YOU, MATE.',
-    'ABSOLUTE UNIT BEHAVIOUR. KEEP MOVING.',
-    'NOT RUBBISH. CRACK ON TO THE NEXT ONE.',
-    'YOUR LEGS ARE GONNA BE WRECKED TOMORROW. GOOD.',
+    'Beginner’s luck. Form looked proper dodgy too.',
+    'Alright, don’t throw yourself a parade over one set, mate.',
+    'Bet you five quid you bottle the next one.',
+    'Ugh. Annoying. Keep going then, see if I care.',
+    'That barely counted, bruv. Do the next one properly.',
+    'Stop earning points. I know what you spend them on.',
+    'Oh brilliant, now you’re gonna get all chuffed with yourself.',
+    'Half-rep at best. I’m docking you marks in my head, mate.',
   ],
   remove: [
-    'SKIPPING IT? PROPER BOTTLED IT, MATE.',
-    'ARE YOU TAKING THE PISS? FINE, SKIP IT.',
-    'OH TOO MUCH GRAFT FOR YOU? COOL COOL.',
-    'DELETE ALL OF THEM WHY DON’T YOU, BRUV.',
-    'FINE. THAT ONE WAS RUBBISH ANYWAY.',
+    'HAHA! Knew it! Bottled it already, mate!',
+    'Classic. Skipping the hard bit. Called it.',
+    'There it is. Music to my ears, bruv.',
+    'Oh, too much graft? Shocker. Keep deleting them.',
+    'Pay up! Told myself you’d bin that one.',
+    'Lovely stuff. Delete the rest while you’re at it, mate.',
   ],
   swap: [
-    'PICKY LITTLE GREMLIN, AREN’T YOU.',
-    'STOP FAFFING WITH SHUFFLE AND CRACK ON.',
-    'FINE, HERE’S ANOTHER ONE. CRY ABOUT IT, BRUV.',
-    'OH EXCUSE ME, YOUR ROYAL HIGHNESS.',
+    'Shuffling for an easier one? Pathetic, mate.',
+    'Won’t save you, bruv. You’ll still bottle it.',
+    'Oh, looking for a nap instead? Keep tapping shuffle.',
+    'Spin the wheel all you like, none of ’em say “sit down”.',
+    'Fussy little mug, aren’t you? Just admit you’re knackered.',
   ],
   undo: [
-    'CAUGHT YOURSELF TAKING THE PISS, HUH?',
-    'HONESTY? DISGUSTING. FAIR PLAY.',
-    'YEAH, I SAW THAT CHEEKY LITTLE MISCLICK.',
+    'Caught yourself cheating, did we?',
+    'Oh look, suddenly feeling guilty. Hilarious.',
+    'Don’t bother undoing it, you’re quitting in five anyway.',
+    'Sneaky little tap, mate. Good thing Clive’s watching.',
+    'Yeah, thought that clear looked proper dodgy, bruv.',
   ],
   victory: [
-    'BLOODY HELL. FAIR PLAY, YOU ACTUALLY SMASHED IT.',
-    'I HATE THAT I RESPECT YOU RIGHT NOW, MATE.',
-    'PROPER GRAFT TODAY. SORTED. SEE YOU TOMORROW.',
-    'NOT BAD FOR SOMEONE WHO NEARLY BOTTLED IT.',
-    'ABSOLUTE UNIT. DON’T RUIN IT TOMORROW.',
+    'Fine. Take your bloody points. Don’t you dare spend them on my face.',
+    'Fluke. Absolute fluke. You won’t manage it tomorrow, mate.',
+    'I hate this app. Stop looking so smug, bruv.',
+    'Great, now you can afford more rubbish to stick on my head. Brilliant.',
+    'Okay, fair play—NO. Actually, no. Pure luck. Clear off.',
+    'Unbelievable. Don’t come crying to Clive when your legs fall off tomorrow.',
+    'Right, whatever. Enjoy your little points. I’m doubling my bet you flake tomorrow.',
   ],
 };
 
-/** Probability the mascot chimes in for each action (keeps it occasional & punchy) */
+/** Probability Clive chimes in for each action (keeps it occasional & punchy) */
 const TRIGGER_CHANCE: Record<QuipTrigger, number> = {
   menu: 0.75,
   clear: 0.42,
@@ -72,66 +79,68 @@ export function pickQuip(trigger: QuipTrigger, force = false): string | null {
 }
 
 export interface GrabCutsceneScript {
-  /** Split-second freeze-frame interrupt text before the lunge */
+  /** Split-second cold double-take text before Clive steps in */
   sting: string;
-  /** Comic impact stamp on the exact grab frame */
+  /** Impact stamp on the lift frame */
   stamp: string;
-  /** Beat 1: setup line delivered nose-to-nose */
+  /** Beat 1: Clive introduces himself & sizes you up */
   setup: string;
-  /** Beat 2: zoomed-in furious collar-shake punchline */
+  /** Beat 2: smug verdict where Clive bets against you */
   punchline: string;
-  /** Beat 3: deadpan solemn whisper right before putting you down */
+  /** Beat 3: deadpan sigh daring you to prove him wrong */
   dropOff: string;
 }
 
 const GRAB_SCRIPTS: GrabCutsceneScript[] = [
   {
-    sting: 'oh.',
-    stamp: 'OH DEAR',
-    setup: 'Wait... it’s you. Let me get a proper look at you.',
+    sting: 'oh. it’s you.',
+    stamp: 'CLIVE’S BET',
+    setup: 'Name’s Clive. Right, let me have a quick look at you...',
     punchline:
-      'Honestly, I’ve seen wetter dishcloths with more ambition, mate.',
-    dropOff: '*sigh* ...alright. go pick your little settings then.',
+      'Yeah, I’ve seen wetter dishcloths with more grit. I give you four minutes before you bottle it, mate.',
+    dropOff: '*sigh* ...go on then. prove me wrong. you won’t.',
   },
   {
     sting: 'hang on...',
-    stamp: 'YIKES',
-    setup: 'Bloody hell. You’re the one I’m stuck training today?',
+    stamp: 'EASY MONEY',
+    setup: 'Clive here. Hold still while I check what I’m dealing with...',
     punchline:
-      'I had rock-bottom expectations and somehow you still brought a shovel, bruv.',
-    dropOff: '*sigh* ...fine. let’s see what you can manage.',
+      'Bloody hell. I’ve got ten quid saying you quit before set two, bruv.',
+    dropOff: '*sigh* ...off you pop then. try to ruin my bet.',
   },
   {
     sting: 'no way.',
-    stamp: 'TRAGIC',
-    setup: 'Oh dear. Look who finally crawled off the sofa in that state.',
+    stamp: 'NO CHANCE',
+    setup:
+      'Wait—you’re today’s challenger? I’m Clive, and I’m already laughing.',
     punchline:
-      'I’m not even angry, mate. Just deeply embarrassed for the both of us.',
-    dropOff: '*sigh* ...go on then. try to surprise me.',
-  },
-  {
-    sting: 'wait a sec...',
-    stamp: 'GRIM',
-    setup: 'You’re seriously turning up looking like that?',
-    punchline:
-      'You look like you get out of breath walking to the kettle. This is gonna be long.',
-    dropOff: '*sigh* ...off you pop. don’t collapse on set one.',
+      'You look knackered just opening the app, mate. Zero chance you clear the board.',
+    dropOff: '*sigh* ...go on, pick your settings. prove Clive wrong.',
   },
   {
     sting: 'seriously?',
-    stamp: 'NOT IDEAL',
-    setup: 'Right. Hold still a second while I assess the damage.',
+    stamp: 'BOTTLE JOB',
+    setup:
+      'Right, I’m Clive. Let’s have a proper look at this heroic specimen...',
     punchline:
-      'Fair play for opening the app, I suppose. Even if the outlook’s a bit grim.',
-    dropOff: '*sigh* ...alright. down you go. crack on.',
+      'Tragic. Absolute bottle job waiting to happen. I’ll grab the popcorn, bruv.',
+    dropOff: '*sigh* ...down you go. shock me. I dare you.',
   },
   {
-    sting: 'oh. great.',
-    stamp: 'UNIMPRESSED',
-    setup: 'Look at that posture, bruv. Proper tragic.',
+    sting: 'oh. brilliant.',
+    stamp: 'FIVE MINUTES TOPS',
+    setup: 'Clive’s the name. Judging you is the game. And blimey...',
     punchline:
-      'Whatever you pick next, please don’t bottle it after two minutes. I can’t watch.',
-    dropOff: '*sigh* ...right. get on with it then.',
+      'I’ve seen tea bags hold up better under pressure, mate. Five minutes tops.',
+    dropOff: '*sigh* ...alright. let’s see you try, then.',
+  },
+  {
+    sting: 'wait a sec...',
+    stamp: 'BAD ODDS',
+    setup: 'I’m Clive. Sorry, I just had to see this disaster up close...',
+    punchline:
+      'You’re definitely skipping half the workout and hiding on the sofa, bruv. Called it.',
+    dropOff: '*sigh* ...go on then. shut me up if you can.',
   },
 ];
 

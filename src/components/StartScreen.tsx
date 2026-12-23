@@ -30,15 +30,14 @@ interface StartScreenProps {
 }
 
 const SPLASH_TEXTS = [
-  'NO SKIPPING LEGS!',
-  'PROPER GRAFT!',
-  'DON’T BOTTLE IT!',
-  'CHEEKY 20M RUN!',
-  'SPEND PTS ON DRIP!',
-  'ONE MORE REP, MATE!',
-  'WATER CHECK!',
-  'FASTER THAN SCROLLING!',
-  'CROWN AT 2000 PTS!',
+  'CLIVE THINKS YOU’LL QUIT!',
+  'PUT A CONE ON CLIVE!',
+  'PROVE CLIVE WRONG!',
+  'DUCT TAPE AT 450 PTS!',
+  'SOGGY SOCK AT 650 PTS!',
+  'CLIVE BET AGAINST YOU!',
+  'RUIN CLIVE’S DAY!',
+  'CLOWN WIG AT 2000 PTS!',
   'JUST TODAY!',
 ];
 
@@ -75,7 +74,7 @@ export function StartScreen({
 
   const splashText = useMemo(() => {
     if (affordableCount > 0 && Math.random() < 0.35) {
-      return `${affordableCount} NEW GEAR READY!`;
+      return `${affordableCount} NEW WAYS TO ANNOY CLIVE!`;
     }
     return SPLASH_TEXTS[Math.floor(Math.random() * SPLASH_TEXTS.length)];
   }, [affordableCount]);
@@ -117,7 +116,7 @@ export function StartScreen({
         <div className="start-ghost-mascot">
           <MascotAvatar
             config={avatarConfig}
-            mood={doneForToday ? 'proud' : 'angry'}
+            mood={doneForToday ? 'furious' : 'disappointed'}
           />
         </div>
       </div>
@@ -207,12 +206,12 @@ export function StartScreen({
                 playStepSelect(1);
                 onOpenAvatar();
               }}
-              aria-label="Open Mascot Shop"
-              title="Open Mascot Shop"
+              aria-label="Open Annoy Clive Spite Shop"
+              title="Open Annoy Clive Spite Shop"
             >
               <MascotAvatar
                 config={avatarConfig}
-                mood={doneForToday ? 'proud' : 'angry'}
+                mood={doneForToday ? 'furious' : 'disappointed'}
                 idleSolemn={true}
               />
             </button>
@@ -220,12 +219,14 @@ export function StartScreen({
             <div className="start-hero-meta">
               {menuQuip && (
                 <div className="mascot-speech-bubble" role="note">
-                  {menuQuip}
+                  <span className="mascot-speaker-name">CLIVE:</span> {menuQuip}
                 </div>
               )}
-              <p className="start-tagline">ONE PLAN. TODAY ONLY.</p>
+              <p className="start-tagline">ONE PLAN. PROVE CLIVE WRONG.</p>
               {doneForToday && (
-                <div className="start-status-badge">// TODAY CLEARED</div>
+                <div className="start-status-badge">
+                  // CLIVE PROVED WRONG TODAY
+                </div>
               )}
             </div>
           </div>
@@ -283,7 +284,11 @@ export function StartScreen({
                 className="start-primary-btn"
                 onClick={handleStart}
               >
-                <span>{doneForToday ? 'NEW RUN ▸▸' : 'START TODAY ▸▸'}</span>
+                <span>
+                  {doneForToday
+                    ? 'HUMILIATE HIM AGAIN ▸▸'
+                    : 'PROVE CLIVE WRONG ▸▸'}
+                </span>
               </button>
 
               <button
@@ -307,10 +312,10 @@ export function StartScreen({
               }}
             >
               <span className="start-studio-row">
-                <span>★ MASCOT SHOP</span>
+                <span>★ ANNOY CLIVE</span>
                 <span className="start-studio-pts">
                   {affordableCount > 0
-                    ? `${affordableCount} AFFORDABLE`
+                    ? `${affordableCount} READY`
                     : `${totalPoints.toLocaleString()} PTS`}
                 </span>
               </span>
@@ -326,7 +331,7 @@ export function StartScreen({
                 }}
               >
                 <span>// ABOUT</span>
-                <span className="start-about-sub">HOW TO TRAIN</span>
+                <span className="start-about-sub">MEET CLIVE &amp; RULES</span>
               </button>
             )}
           </div>

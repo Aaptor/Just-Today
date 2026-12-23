@@ -70,18 +70,21 @@ export function AboutScreen({
         <section className="about-card about-hero-card tile-enter">
           <div className="about-hero-row">
             <div className="about-mascot" aria-hidden="true">
-              <MascotAvatar config={avatarConfig} mood="angry" />
+              <MascotAvatar config={avatarConfig} mood="disappointed" />
             </div>
             <div>
-              <span className="about-kicker">// PURPOSE</span>
-              <h1 className="about-title">ONE PLAN. TODAY ONLY.</h1>
+              <span className="about-kicker">// MEET CLIVE</span>
+              <h1 className="about-title">PROVE HIM WRONG. EVERY DAY.</h1>
             </div>
           </div>
           <p className="about-copy">
             <strong>Just Today</strong> strips away 12-week spreadsheets,
             accounts, and decision fatigue. Pick your difficulty, time, space,
-            and gear — get a balanced, sports-science-backed full-body session
-            built purely for right now, then clear every blade off the board.
+            and gear for one balanced, science-backed daily workout — paired
+            with <strong>Clive</strong>, your insufferable arch-nemesis who
+            genuinely bets you’ll quit before set two. Clear every blade off
+            today’s board to ruin his day and spend your points humiliating him
+            in the <strong>Annoy Clive</strong> Spite Shop.
           </p>
         </section>
 
@@ -110,7 +113,7 @@ export function AboutScreen({
         className="wizard-go-bar"
         onClick={handleStart}
       >
-        START TODAY ▸▸
+        PROVE CLIVE WRONG ▸▸
       </button>
     </div>
   );

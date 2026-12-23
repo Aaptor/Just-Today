@@ -2,7 +2,10 @@ import { type CSSProperties, useState } from 'react';
 import {
   COLOR_SHOP,
   EYEWEAR_SHOP,
+  getCliveAnnoyanceLabel,
+  getCliveAnnoyanceScore,
   getDraftUnownedCost,
+  getHindranceReaction,
   HEADGEAR_SHOP,
   OUTFIT_SHOP,
 } from '../lib/shop';
@@ -23,6 +26,17 @@ interface AvatarScreenProps {
   onPurchaseAndSave: (nextConfig: AvatarConfig, cost: number) => void;
 }
 
+type CliveShopMood = 'disappointed' | 'angry' | 'furious';
+
+const MOOD_LABELS: Record<CliveShopMood, string> = {
+  disappointed: 'DISAPPOINTED',
+  angry: 'ANGRY',
+  furious: 'FUMING',
+};
+
+const INITIAL_REACTION =
+  'Don’t even think about putting any of that rubbish on me.';
+
 export function AvatarScreen({
   currentConfig,
   ownedItems,
@@ -31,22 +45,66 @@ export function AvatarScreen({
   onPurchaseAndSave,
 }: AvatarScreenProps) {
   const [draft, setDraft] = useState<AvatarConfig>(currentConfig);
-  const [mood, setMood] = useState<'angry' | 'solemn' | 'proud'>('angry');
+  const [moodOverride, setMoodOverride] = useState<CliveShopMood | null>(null);
+  const [reaction, setReaction] = useState<string>(INITIAL_REACTION);
 
   const unownedCost = getDraftUnownedCost(draft, ownedItems);
   const canAfford = totalPoints >= unownedCost;
   const deficit = Math.max(0, unownedCost - totalPoints);
 
+  const annoyanceScore = getCliveAnnoyanceScore(draft);
+  const annoyanceLabel = getCliveAnnoyanceLabel(annoyanceScore);
+  const clampedScore = Math.max(0, Math.min(100, annoyanceScore));
+
+  const autoMood: CliveShopMood =
+    annoyanceScore >= 50
+      ? 'furious'
+      : annoyanceScore >= 25
+        ? 'angry'
+        : 'disappointed';
+  const mood: CliveShopMood = moodOverride ?? autoMood;
+
+  const handleCycleMood = () => {
+    const nextMood: CliveShopMood =
+      mood === 'disappointed'
+        ? 'angry'
+        : mood === 'angry'
+          ? 'furious'
+          : 'disappointed';
+    playEquipToggle(nextMood === 'furious');
+    setMoodOverride(nextMood);
+  };
+
   const handleRandomize = () => {
     playSwap();
     const pick = <T,>(arr: T[]): T =>
       arr[Math.floor(Math.random() * arr.length)];
-    setDraft({
+    const nextDraft: AvatarConfig = {
       color: pick(COLOR_SHOP).value,
       headgear: pick(HEADGEAR_SHOP).value,
       eyewear: pick(EYEWEAR_SHOP).value,
       outfit: pick(OUTFIT_SHOP).value,
-    });
+    };
+    setDraft(nextDraft);
+    setMoodOverride(null);
+
+    const candidates: Array<
+      ['color' | 'headgear' | 'eyewear' | 'outfit', string]
+    > = [];
+    if (nextDraft.headgear !== 'none') {
+      candidates.push(['headgear', nextDraft.headgear]);
+    }
+    if (nextDraft.eyewear !== 'none') {
+      candidates.push(['eyewear', nextDraft.eyewear]);
+    }
+    if (nextDraft.outfit !== 'none') {
+      candidates.push(['outfit', nextDraft.outfit]);
+    }
+    const [category, id] =
+      candidates.length > 0
+        ? pick(candidates)
+        : (['color', nextDraft.color] as const);
+    setReaction(getHindranceReaction(category, id));
   };
 
   const handleConfirm = () => {
@@ -73,7 +131,7 @@ export function AvatarScreen({
             ← MENU
           </button>
           <div className="start-topbar-right">
-            <span className="about-tag">// MASCOT SHOP</span>
+            <span className="about-tag">// ANNOY CLIVE</span>
             <span className="points-pill">
               {totalPoints.toLocaleString()} pts
             </span>
@@ -94,32 +152,56 @@ export function AvatarScreen({
             className="avatar-preview-svg"
           />
 
+          <div
+            className="clive-reaction-bubble"
+            role="status"
+            aria-live="polite"
+          >
+            <span className="mascot-speaker-name">CLIVE:</span> “{reaction}”
+          </div>
+
+          <div
+            className="clive-rage-meter"
+            role="progressbar"
+            aria-label="Clive's annoyance level"
+            aria-valuenow={clampedScore}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div className="clive-rage-head">
+              <span>
+                // CLIVE&apos;S ANNOYANCE · {annoyanceScore}% · {annoyanceLabel}
+              </span>
+            </div>
+            <div className="clive-rage-track">
+              <div
+                className="clive-rage-fill"
+                style={{ width: `${clampedScore}%` }}
+              />
+            </div>
+          </div>
+
           <div className="avatar-stage-controls">
             <button
               type="button"
               className="avatar-mini-btn"
-              onClick={() => {
-                playEquipToggle(mood === 'angry');
-                setMood((m) =>
-                  m === 'angry' ? 'solemn' : m === 'solemn' ? 'proud' : 'angry'
-                );
-              }}
+              onClick={handleCycleMood}
             >
-              MOOD: {mood.toUpperCase()}
+              MOOD: {MOOD_LABELS[mood]}
             </button>
             <button
               type="button"
               className="avatar-mini-btn"
               onClick={handleRandomize}
             >
-              ↻ TRY RANDOM
+              ↻ RANDOM HUMILIATION
             </button>
           </div>
         </section>
 
         <section className="avatar-controls">
           <div className="avatar-group">
-            <span className="avatar-group-label">// COLOR</span>
+            <span className="avatar-group-label">// HUMILIATING PAINT</span>
             <div className="avatar-chip-row">
               {COLOR_SHOP.map((item) => {
                 const info = AVATAR_COLOR_HEX[item.value];
@@ -136,6 +218,7 @@ export function AvatarScreen({
                     onClick={() => {
                       playEquipToggle(true);
                       setDraft((prev) => ({ ...prev, color: item.value }));
+                      setReaction(getHindranceReaction('color', item.value));
                     }}
                   >
                     <span
@@ -153,7 +236,7 @@ export function AvatarScreen({
           </div>
 
           <div className="avatar-group">
-            <span className="avatar-group-label">// HEADGEAR</span>
+            <span className="avatar-group-label">// HEAD HINDRANCES</span>
             <div className="avatar-chip-row">
               {HEADGEAR_SHOP.map((item) => {
                 const active = draft.headgear === item.value;
@@ -168,6 +251,7 @@ export function AvatarScreen({
                     onClick={() => {
                       playEquipToggle(item.value !== 'none');
                       setDraft((prev) => ({ ...prev, headgear: item.value }));
+                      setReaction(getHindranceReaction('headgear', item.value));
                     }}
                   >
                     <span>{item.label}</span>
@@ -181,7 +265,7 @@ export function AvatarScreen({
           </div>
 
           <div className="avatar-group">
-            <span className="avatar-group-label">// EYEWEAR</span>
+            <span className="avatar-group-label">// FACE ANNOYANCES</span>
             <div className="avatar-chip-row">
               {EYEWEAR_SHOP.map((item) => {
                 const active = draft.eyewear === item.value;
@@ -196,6 +280,7 @@ export function AvatarScreen({
                     onClick={() => {
                       playEquipToggle(item.value !== 'none');
                       setDraft((prev) => ({ ...prev, eyewear: item.value }));
+                      setReaction(getHindranceReaction('eyewear', item.value));
                     }}
                   >
                     <span>{item.label}</span>
@@ -209,7 +294,7 @@ export function AvatarScreen({
           </div>
 
           <div className="avatar-group">
-            <span className="avatar-group-label">// GEAR</span>
+            <span className="avatar-group-label">// BODY HINDRANCES</span>
             <div className="avatar-chip-row">
               {OUTFIT_SHOP.map((item) => {
                 const active = draft.outfit === item.value;
@@ -224,6 +309,7 @@ export function AvatarScreen({
                     onClick={() => {
                       playEquipToggle(item.value !== 'none');
                       setDraft((prev) => ({ ...prev, outfit: item.value }));
+                      setReaction(getHindranceReaction('outfit', item.value));
                     }}
                   >
                     <span>{item.label}</span>
@@ -245,10 +331,10 @@ export function AvatarScreen({
         onClick={handleConfirm}
       >
         {unownedCost === 0
-          ? 'SAVE & EQUIP ▸▸'
+          ? 'LOCK IN HUMILIATION ▸▸'
           : canAfford
-            ? `BUY & EQUIP // ${unownedCost.toLocaleString()} PTS ▸▸`
-            : `NEED ${deficit.toLocaleString()} MORE PTS (${unownedCost.toLocaleString()} TOTAL)`}
+            ? `INFLICT & EQUIP // ${unownedCost.toLocaleString()} PTS ▸▸`
+            : `NEED ${deficit.toLocaleString()} MORE PTS TO ANNOY CLIVE`}
       </button>
     </div>
   );
