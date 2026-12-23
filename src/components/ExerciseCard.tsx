@@ -6,7 +6,7 @@ interface ExerciseCardProps {
   item: PlannedExercise;
   tone: string;
   enterIndex: number;
-  side: 'left' | 'right';
+  isFeatured: boolean;
   isExiting: boolean;
   canSwap: boolean;
   onComplete: () => void;
@@ -18,7 +18,7 @@ export function ExerciseCard({
   item,
   tone,
   enterIndex,
-  side,
+  isFeatured,
   isExiting,
   canSwap,
   onComplete,
@@ -27,36 +27,19 @@ export function ExerciseCard({
 }: ExerciseCardProps) {
   return (
     <li
-      className={`exercise-band side-${side} ${
-        isExiting ? 'tile-exit' : `tile-enter-${side}`
+      className={`exercise-card-tile ${isFeatured ? 'is-featured' : ''} ${
+        isExiting ? 'card-exit' : 'card-enter'
       } ${tone}`}
       style={{ '--tile-index': enterIndex } as CSSProperties}
       onClick={onComplete}
     >
-      <div className="exercise-band-inner">
-        <button
-          type="button"
-          className="exercise-band-toggle"
-          aria-label={`Complete ${item.exercise.name}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            onComplete();
-          }}
-        >
+      <div className="exercise-card-top">
+        <div className="exercise-card-tagrow">
           <span className="check-diamond" aria-hidden="true" />
-
-          <span className="exercise-info">
-            <span className="exercise-name">{item.exercise.name}</span>
-            <span className="exercise-meta">
-              <span className="prescription">
-                {item.sets} × {item.targetLabel}
-              </span>
-              <span className="pattern-badge">
-                {PATTERN_LABELS[item.exercise.pattern]}
-              </span>
-            </span>
+          <span className="pattern-badge">
+            {PATTERN_LABELS[item.exercise.pattern]}
           </span>
-        </button>
+        </div>
 
         <div
           className="exercise-actions"
@@ -103,6 +86,21 @@ export function ExerciseCard({
           </button>
         </div>
       </div>
+
+      <button
+        type="button"
+        className="exercise-card-body"
+        aria-label={`Complete ${item.exercise.name}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          onComplete();
+        }}
+      >
+        <span className="exercise-name">{item.exercise.name}</span>
+        <span className="prescription">
+          {item.sets} × {item.targetLabel}
+        </span>
+      </button>
     </li>
   );
 }

@@ -654,21 +654,25 @@ export function App() {
         </div>
       ) : (
         <>
-          <ul className="exercise-band-list" aria-label="Today's exercises">
-            {remainingEntries.map(({ item, originalIndex }, visibleIdx) => (
-              <ExerciseCard
-                key={item.instanceId}
-                item={item}
-                tone={BAND_TONES[originalIndex % BAND_TONES.length]}
-                enterIndex={visibleIdx}
-                side={visibleIdx % 2 === 0 ? 'left' : 'right'}
-                isExiting={exitingId === item.instanceId}
-                canSwap={canSwapExercise(workout, originalIndex, preferences)}
-                onComplete={() => handleCompleteExercise(item.instanceId)}
-                onSwap={() => handleSwap(originalIndex)}
-                onRemove={() => handleRemove(item.instanceId)}
-              />
-            ))}
+          <ul className="exercise-grid" aria-label="Today's exercises">
+            {remainingEntries.map(({ item, originalIndex }, visibleIdx) => {
+              const isOddTotal = remainingEntries.length % 2 === 1;
+              const isFeatured = isOddTotal && visibleIdx === 0;
+              return (
+                <ExerciseCard
+                  key={item.instanceId}
+                  item={item}
+                  tone={BAND_TONES[originalIndex % BAND_TONES.length]}
+                  enterIndex={visibleIdx}
+                  isFeatured={isFeatured}
+                  isExiting={exitingId === item.instanceId}
+                  canSwap={canSwapExercise(workout, originalIndex, preferences)}
+                  onComplete={() => handleCompleteExercise(item.instanceId)}
+                  onSwap={() => handleSwap(originalIndex)}
+                  onRemove={() => handleRemove(item.instanceId)}
+                />
+              );
+            })}
           </ul>
 
           <button
