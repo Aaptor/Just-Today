@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AVATAR_UNLOCK_POINTS } from '../lib/storage';
 import type { AvatarConfig } from '../types';
+import { BackgroundDoodles } from './BackgroundDoodles';
 import { MascotAvatar } from './MascotAvatar';
 
 interface CompletionViewProps {
@@ -65,6 +66,7 @@ export function CompletionView({
 
   return (
     <div className="victory-screen" aria-live="polite">
+      <BackgroundDoodles variant="victory" />
       <div className="victory-frame tile-enter">
         <span className="hype-corner tl" aria-hidden="true" />
         <span className="hype-corner tr" aria-hidden="true" />

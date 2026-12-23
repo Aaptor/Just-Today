@@ -16,6 +16,7 @@ import type {
   LocationPreset,
   WorkoutPreferences,
 } from '../types';
+import { BackgroundDoodles } from './BackgroundDoodles';
 import { MascotAvatar } from './MascotAvatar';
 
 interface SetupWizardProps {
@@ -512,6 +513,7 @@ export function SetupWizard({
 
   return (
     <div className="wizard-full">
+      <BackgroundDoodles variant="wizard" />
       {showBack && (
         <button
           type="button"

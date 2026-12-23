@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AboutScreen } from './components/AboutScreen';
 import { AvatarScreen } from './components/AvatarScreen';
+import { BackgroundDoodles } from './components/BackgroundDoodles';
 import { CompletionView } from './components/CompletionView';
 import { ExerciseCard } from './components/ExerciseCard';
 import { HypeLoader } from './components/HypeLoader';
@@ -500,6 +501,7 @@ export function App() {
 
   return (
     <div className="plan-screen">
+      <BackgroundDoodles variant="board" />
       <div className="plan-ghost-mascot" aria-hidden="true">
         <MascotAvatar config={avatarConfig} mood="angry" />
       </div>

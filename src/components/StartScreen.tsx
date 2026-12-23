@@ -3,6 +3,7 @@ import { formatDurationShort, LOCATION_PRESETS } from '../lib/generator';
 import { playStepSelect } from '../lib/sound';
 import { AVATAR_UNLOCK_POINTS } from '../lib/storage';
 import type { AvatarConfig, WorkoutPreferences } from '../types';
+import { BackgroundDoodles } from './BackgroundDoodles';
 import { MascotAvatar } from './MascotAvatar';
 
 interface StartScreenProps {
@@ -108,10 +109,9 @@ export function StartScreen({
 
   return (
     <div className="start-screen">
-      {/* Artsy diagonal poster slashes & ghost mascot behind the menu */}
+      {/* Artsy diagonal poster slashes & mascot doing random workout stuff */}
+      <BackgroundDoodles variant="menu" />
       <div className="start-backdrop" aria-hidden="true">
-        <span className="start-slash slash-a" />
-        <span className="start-slash slash-b" />
         <div className="start-ghost-mascot">
           <MascotAvatar
             config={avatarConfig}
