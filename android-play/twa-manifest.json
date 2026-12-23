@@ -1,8 +1,8 @@
 {
   "packageId": "com.aaptor.justtoday",
   "host": "aaptor.github.io",
-  "name": "Just Today",
-  "launcherName": "Just Today",
+  "name": "Kit On",
+  "launcherName": "Kit On",
   "display": "standalone",
   "displayOverride": [],
   "themeColor": "#0B0D12",

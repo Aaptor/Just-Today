@@ -440,7 +440,7 @@ export function CloudSyncModal({
                 value={backupCode}
                 readOnly
                 rows={3}
-                aria-label="Your Just Today transfer code"
+                aria-label="Your Kit On transfer code"
                 onFocus={(event) => event.currentTarget.select()}
               />
             </div>

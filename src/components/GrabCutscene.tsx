@@ -308,7 +308,7 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
           {phase === 'sigh'
             ? 'TAP TO CONTINUE ▸▸'
             : phase === 'drop'
-              ? 'JUST TODAY'
+              ? 'KIT ON'
               : 'TAP TO CONTINUE ▸'}
         </span>
       </div>

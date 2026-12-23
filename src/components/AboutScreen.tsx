@@ -176,7 +176,7 @@ const HABIT_GRIDS = {
     ],
   },
   today: {
-    label: 'JUST TODAY (20–40 MIN, 3×/WK)',
+    label: 'KIT ON (20–40 MIN, 3×/WK)',
     stat: '13 / 28 DAYS DONE · UNSTOPPABLE',
     cells: [
       1, 0, 1, 0, 1, 0, 0,
@@ -552,9 +552,9 @@ export function AboutScreen({
           /* TAB 2: INTERACTIVE 4-DRILL TRAINING PLAYBOOK */
           <section className="playbook-panel" aria-label="Interactive training rules">
             <div className="playbook-intro">
-              <span className="about-kicker">// ONE PLAN. TODAY ONLY.</span>
+              <span className="about-kicker">// ONE WORKOUT. NO NOTES FROM MUM.</span>
               <p className="about-copy">
-                <strong>Just Today</strong> replaces 12-week spreadsheets with
+                <strong>Kit On</strong> replaces 12-week spreadsheets with
                 one balanced, science-backed daily run. Test each of the 4 core
                 principles below:
               </p>

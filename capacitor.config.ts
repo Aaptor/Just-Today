@@ -39,7 +39,7 @@ interface CapacitorAppConfig {
 
 const config: CapacitorAppConfig = {
   appId: 'com.aaptor.justtoday',
-  appName: 'Just Today',
+  appName: 'Kit On',
   webDir: 'dist',
   backgroundColor: '#0B0D12',
   server: {

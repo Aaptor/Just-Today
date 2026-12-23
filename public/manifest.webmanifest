@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Just Today",
-  "short_name": "Just Today",
-  "description": "Sharp daily full-body workout generator for today.",
+  "name": "Kit On",
+  "short_name": "Kit On",
+  "description": "One daily full-body workout. No notes from mum. Overseen by Mr. Clive.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

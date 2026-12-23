@@ -44,7 +44,7 @@ const SPLASH_TEXTS = [
   'CRUSTY PLIMSOLLS!',
   'DUCT TAPE: 450 PTS!',
   'OAT MILK BANNED!',
-  'JUST TODAY!',
+  'KIT ON, CHAMP!',
 ];
 
 function formatHudDate(): string {
@@ -272,10 +272,10 @@ export function StartScreen({
 
             <div className="start-cover-title-col">
               <h1 className="start-title">
-                <span className="title-line-top">JUST</span>
-                <span className="title-line-bottom">TODAY</span>
+                <span className="title-line-top">KIT</span>
+                <span className="title-line-bottom">ON</span>
               </h1>
-              <p className="start-tagline">ONE PLAN. TODAY ONLY.</p>
+              <p className="start-tagline">ONE WORKOUT. NO NOTES FROM MUM.</p>
               <span className="mc-splash" aria-hidden="true">
                 {splashText}
               </span>
