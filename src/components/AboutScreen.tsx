@@ -81,14 +81,18 @@ export function AboutScreen({
 
       <main className="about-main">
         <section className="about-card about-hero-card tile-enter">
-          <div className="about-hero-row">
-            <div className="about-mascot" aria-hidden="true">
+          <div className="about-mugshot-stage" aria-hidden="true">
+            <span className="about-mugshot-line is-top">5&apos;8&quot;</span>
+            <span className="about-mugshot-line is-mid">5&apos;7&quot;</span>
+            <span className="about-mugshot-line is-bot">5&apos;6&quot;</span>
+            <div className="about-mascot">
               <MascotAvatar config={avatarConfig} mood="smug" />
             </div>
-            <div>
-              <span className="about-kicker">// A WORD FROM CLIVE</span>
-              <h1 className="about-title">ONE PLAN. TODAY ONLY.</h1>
-            </div>
+            <span className="about-mugshot-tag">SELF-SUBMITTED // HEADSHOT</span>
+          </div>
+          <div className="about-hero-heading">
+            <span className="about-kicker">// A WORD FROM CLIVE</span>
+            <h1 className="about-title">ONE PLAN. TODAY ONLY.</h1>
           </div>
           <p className="about-copy">
             <strong>Just Today</strong> strips away 12-week spreadsheets,

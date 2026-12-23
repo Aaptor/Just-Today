@@ -545,12 +545,12 @@ button:focus-visible {
 
 .start-ghost-mascot {
   position: absolute;
-  right: -46px;
-  top: 4%;
-  width: clamp(220px, 56vw, 390px);
-  height: clamp(220px, 56vw, 390px);
-  opacity: 0.085;
-  transform: rotate(12deg);
+  right: -110px;
+  top: -2%;
+  width: clamp(380px, 96vw, 620px);
+  height: clamp(380px, 96vw, 620px);
+  opacity: 0.13;
+  transform: rotate(9deg);
   pointer-events: none;
   user-select: none;
 }
@@ -608,17 +608,18 @@ button:focus-visible {
 .start-hero-top {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-left: 4px;
+  gap: clamp(12px, 3vw, 20px);
+  width: 100%;
+  margin-left: -4px;
 }
 
 .start-mark {
-  width: 122px;
-  height: 122px;
+  width: clamp(164px, 42vw, 232px);
+  height: clamp(164px, 42vw, 232px);
   flex-shrink: 0;
   color: var(--accent);
-  filter: drop-shadow(0 0 26px rgba(200, 255, 46, 0.34));
-  transform: rotate(-7deg);
+  filter: drop-shadow(0 0 34px rgba(200, 255, 46, 0.36));
+  transform: rotate(-5deg);
   animation: mascotIdleFloat 3.4s ease-in-out infinite;
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -686,8 +687,8 @@ button:focus-visible {
 }
 
 .board-quip-avatar {
-  width: 34px;
-  height: 34px;
+  width: 56px;
+  height: 56px;
   flex-shrink: 0;
 }
 
@@ -1617,9 +1618,9 @@ button:focus-visible {
 }
 
 .avatar-preview-svg {
-  width: clamp(132px, 34vw, 180px);
-  height: clamp(132px, 34vw, 180px);
-  filter: drop-shadow(0 0 26px rgba(200, 255, 46, 0.2));
+  width: clamp(220px, 60vw, 300px);
+  height: clamp(220px, 60vw, 300px);
+  filter: drop-shadow(0 0 32px rgba(200, 255, 46, 0.24));
 }
 
 .avatar-stage-controls {
@@ -1916,11 +1917,76 @@ button:focus-visible {
   gap: 16px;
 }
 
+.about-mugshot-stage {
+  position: relative;
+  width: 100%;
+  padding: 16px 14px 26px;
+  background: linear-gradient(180deg, rgba(10, 13, 20, 0.96) 0%, rgba(16, 20, 30, 0.96) 100%);
+  border: 1px solid rgba(200, 255, 46, 0.24);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.about-mugshot-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed rgba(255, 255, 255, 0.14);
+  padding-left: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: rgba(148, 163, 184, 0.55);
+  pointer-events: none;
+}
+
+.about-mugshot-line.is-top {
+  top: 22%;
+}
+
+.about-mugshot-line.is-mid {
+  top: 50%;
+}
+
+.about-mugshot-line.is-bot {
+  top: 76%;
+}
+
+.about-mugshot-tag {
+  position: absolute;
+  right: 10px;
+  bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(200, 255, 46, 0.62);
+}
+
+.about-hero-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .about-mascot {
-  width: 68px;
-  height: 68px;
+  position: relative;
+  z-index: 2;
+  width: clamp(156px, 42vw, 214px);
+  height: clamp(156px, 42vw, 214px);
   flex-shrink: 0;
-  transform: rotate(-5deg);
+  filter: drop-shadow(0 0 26px rgba(200, 255, 46, 0.22));
 }
 
 .about-mascot svg {
@@ -2786,10 +2852,10 @@ button:focus-visible {
   position: fixed;
   top: 52%;
   left: 50%;
-  transform: translate(-50%, -50%) rotate(-6deg);
-  width: min(70vmin, 340px);
-  height: min(70vmin, 340px);
-  opacity: 0.1;
+  transform: translate(-50%, -50%) rotate(-5deg);
+  width: min(92vmin, 480px);
+  height: min(92vmin, 480px);
+  opacity: 0.11;
   pointer-events: none;
   z-index: 0;
 }
@@ -3563,10 +3629,10 @@ button:focus-visible {
 }
 
 .victory-mascot {
-  width: 96px;
-  height: 96px;
+  width: clamp(164px, 44vw, 224px);
+  height: clamp(164px, 44vw, 224px);
   color: var(--accent);
-  filter: drop-shadow(0 0 22px rgba(200, 255, 46, 0.35));
+  filter: drop-shadow(0 0 28px rgba(200, 255, 46, 0.36));
   margin-bottom: 4px;
 }
 
@@ -4428,8 +4494,8 @@ button:focus-visible {
 
 .grab-mascot-actor {
   position: relative;
-  width: clamp(164px, 40vw, 236px);
-  height: clamp(164px, 40vw, 236px);
+  width: clamp(248px, 68vw, 370px);
+  height: clamp(248px, 68vw, 370px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5379,9 +5445,9 @@ button:focus-visible {
 }
 
 .interrupt-mascot {
-  width: 108px;
-  height: 108px;
-  filter: drop-shadow(0 0 24px rgba(255, 46, 99, 0.28));
+  width: clamp(164px, 44vw, 220px);
+  height: clamp(164px, 44vw, 220px);
+  filter: drop-shadow(0 0 28px rgba(255, 46, 99, 0.32));
 }
 
 .interrupt-mascot svg {
