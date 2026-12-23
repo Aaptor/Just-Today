@@ -352,7 +352,7 @@ export function AvatarScreen({
               LIVE FITTING STAGE // MR. CLIVE
             </span>
             <span className="avatar-marquee-status">
-              {pokeCount > 0 ? `POKED ×${pokeCount}` : 'DO NOT POKE'}
+              {pokeCount > 0 ? `POKED ×${pokeCount}` : 'EST. 1998'}
             </span>
           </div>
 
@@ -375,8 +375,7 @@ export function AvatarScreen({
               type="button"
               className="avatar-poke-target"
               onClick={handlePokeClive}
-              aria-label="Poke Mr. Clive"
-              title="Poke Mr. Clive (he hates it)"
+              aria-label="Mr. Clive"
             >
               <span
                 key={pokeJoltKey}
@@ -422,7 +421,7 @@ export function AvatarScreen({
               <span className="avatar-plinth-name">MR. CLIVE</span>
               <span className="avatar-plinth-sub">
                 {pokeCount === 0
-                  ? 'TAP FACE TO POKE'
+                  ? 'ACTING HEAD OF PE'
                   : composureScore > 62
                     ? 'UNFAZED'
                     : composureScore > 22
