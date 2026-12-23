@@ -903,29 +903,28 @@ button:focus-visible {
   gap: 24px;
 }
 
-.hype-beacon {
-  width: 28px;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.hype-countdown {
+  font-family: var(--font-mono);
+  font-size: clamp(3rem, 12vw, 5.25rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  text-shadow: 0 0 28px rgba(200, 255, 46, 0.45);
+  animation: hypeCountPop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.hype-diamond {
-  width: 18px;
-  height: 18px;
-  background: var(--accent);
-  transform: rotate(45deg);
-  box-shadow: 0 0 18px rgba(200, 255, 46, 0.65);
-  animation: hypeDiamondPulse 0.9s ease-in-out infinite;
+.hype-countdown.is-go {
+  color: #ffffff;
+  text-shadow: 0 0 34px rgba(200, 255, 46, 0.85);
 }
 
 .hype-message {
   margin: 0;
-  font-size: clamp(1.625rem, 5.6vw, 2.625rem);
+  font-size: clamp(1.375rem, 4.8vw, 2.25rem);
   font-weight: 700;
   letter-spacing: 0.02em;
-  line-height: 1.18;
+  line-height: 1.2;
   color: var(--text);
   animation: hypeSnapIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -951,7 +950,18 @@ button:focus-visible {
   );
   box-shadow: 0 0 16px rgba(200, 255, 46, 0.65);
   transform-origin: left center;
-  animation: hypeProgress 3s cubic-bezier(0.2, 0.65, 0.35, 1) forwards;
+  animation: hypeProgress 4s linear forwards;
+}
+
+@keyframes hypeCountPop {
+  from {
+    opacity: 0;
+    transform: scale(1.32);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @keyframes hypeSnapIn {

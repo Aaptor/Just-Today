@@ -103,16 +103,31 @@ export function playBack(): void {
   playTone(330, 0.06, { type: 'triangle', gain: 0.06, endFreq: 247 });
 }
 
-/** Launch power-up when tapping GO into the 3-second hype screen */
+/** Launch power-up when tapping GO into the launch screen */
 export function playLaunch(): void {
   playTone(220, 0.22, { type: 'sawtooth', gain: 0.045, endFreq: 660 });
   playTone(440, 0.14, { type: 'triangle', gain: 0.08, delay: 0.05, endFreq: 880 });
   playTone(659.25, 0.18, { type: 'sine', gain: 0.07, delay: 0.11, endFreq: 1046.5 });
 }
 
-/** Subtle digitized pulse tick on hype message cycle */
-export function playHypeTick(): void {
-  playTone(587.33, 0.05, { type: 'square', gain: 0.028, endFreq: 698.46 });
+/** Arcade race-start countdown beep (3, 2, 1) and high-energy GO chime (0) */
+export function playCountdownBeep(count: 3 | 2 | 1 | 0): void {
+  if (count === 0) {
+    // High-energy GO! launch tone
+    playTone(880, 0.26, { type: 'triangle', gain: 0.11, endFreq: 987.77 });
+    playTone(1318.51, 0.3, { type: 'sine', gain: 0.075, delay: 0.03 });
+    playTone(440, 0.22, { type: 'square', gain: 0.032 });
+    return;
+  }
+  // 3 -> 2 -> 1 crisp escalating digital countdown beeps
+  const freqs: Record<3 | 2 | 1, number> = {
+    3: 440,
+    2: 493.88,
+    1: 554.37,
+  };
+  const f = freqs[count];
+  playTone(f, 0.14, { type: 'square', gain: 0.042 });
+  playTone(f * 2, 0.12, { type: 'triangle', gain: 0.06, delay: 0.01 });
 }
 
 /** Satisfying escalating slash/chime when clearing an exercise tile */

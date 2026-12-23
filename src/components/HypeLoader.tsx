@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { playHypeTick } from '../lib/sound';
+import { playCountdownBeep } from '../lib/sound';
 
 interface HypeLoaderProps {
   onDone: () => void;
@@ -14,33 +14,49 @@ const HYPE_MESSAGES = [
   'DEEP BREATH. LAUNCHING SESSION.',
 ];
 
-const TOTAL_DURATION_MS = 3000;
-const CYCLE_INTERVAL_MS = 1000;
+const COUNTDOWN_STEPS: (3 | 2 | 1 | 0)[] = [3, 2, 1, 0];
 
 export function HypeLoader({ onDone }: HypeLoaderProps) {
   const startIndex = useMemo(
     () => Math.floor(Math.random() * HYPE_MESSAGES.length),
     []
   );
-  const [step, setStep] = useState(0);
+  const [phase, setPhase] = useState<number>(0);
 
   useEffect(() => {
-    const interval = window.setInterval(() => {
-      playHypeTick();
-      setStep((prev) => prev + 1);
-    }, CYCLE_INTERVAL_MS);
+    const timers: number[] = [];
 
-    const timer = window.setTimeout(() => {
-      onDone();
-    }, TOTAL_DURATION_MS);
+    // 3 -> 2 -> 1 -> GO! synchronized audio + visual beats over 4.0 seconds
+    const beats: { delay: number; phaseIdx: number; count: 3 | 2 | 1 | 0 }[] = [
+      { delay: 220, phaseIdx: 0, count: 3 },
+      { delay: 1220, phaseIdx: 1, count: 2 },
+      { delay: 2220, phaseIdx: 2, count: 1 },
+      { delay: 3220, phaseIdx: 3, count: 0 },
+    ];
+
+    for (const beat of beats) {
+      timers.push(
+        window.setTimeout(() => {
+          setPhase(beat.phaseIdx);
+          playCountdownBeep(beat.count);
+        }, beat.delay)
+      );
+    }
+
+    timers.push(
+      window.setTimeout(() => {
+        onDone();
+      }, 4000)
+    );
 
     return () => {
-      window.clearInterval(interval);
-      window.clearTimeout(timer);
+      timers.forEach((id) => window.clearTimeout(id));
     };
   }, [onDone]);
 
-  const message = HYPE_MESSAGES[(startIndex + step) % HYPE_MESSAGES.length];
+  const currentCount = COUNTDOWN_STEPS[phase];
+  const countLabel = currentCount === 0 ? 'GO' : `0${currentCount}`;
+  const message = HYPE_MESSAGES[(startIndex + phase) % HYPE_MESSAGES.length];
 
   return (
     <div
@@ -56,10 +72,13 @@ export function HypeLoader({ onDone }: HypeLoaderProps) {
         <span className="hype-corner br" aria-hidden="true" />
 
         <div className="hype-content">
-          <div className="hype-beacon" aria-hidden="true">
-            <span className="hype-diamond" />
+          <div
+            key={`count-${phase}`}
+            className={`hype-countdown ${currentCount === 0 ? 'is-go' : ''}`}
+          >
+            {countLabel}
           </div>
-          <p key={step} className="hype-message">
+          <p key={`msg-${phase}`} className="hype-message">
             {message}
           </p>
         </div>

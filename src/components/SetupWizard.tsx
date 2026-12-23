@@ -2,7 +2,6 @@ import { type CSSProperties, useState } from 'react';
 import {
   playBack,
   playEquipToggle,
-  playLaunch,
   playStepSelect,
 } from '../lib/sound';
 import {
@@ -135,7 +134,7 @@ export function SetupWizard({
 
   const handleFinish = () => {
     lightTap();
-    playLaunch();
+    playStepSelect(3);
     saveEquipmentForLocation(draft.location, draft.equipment);
     onComplete(draft);
   };
