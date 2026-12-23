@@ -18,6 +18,9 @@ const QUIPS: Record<QuipTrigger, string[]> = {
     'Country went completely soft the day those bloody leftists banned British Bulldog and started handing out participation ribbons. Hit Start, you melt.',
     'Bloody liberals on the school board tried to replace cross-country with “mindful stretching”. Over my dead body — get your kit on.',
     'Half the leftists in the staffroom couldn’t do three press-ups without crying to HR. Press Start and prove you’ve got a backbone.',
+    'Got dragged into a two-hour “inclusive communication” seminar by HR yesterday just for calling Year 10 a shower of wet wipes. World’s gone completely mental — kit on.',
+    'Everyone’s got a gluten intolerance, a bad aura, and a “mental health day” now. Back in ’98 you drank muddy tap water out of a hose and got on with it.',
+    'Woke health-and-safety brigade banned leather medicine balls because one lad bruised his thumb. Pathetic — hit Start before I lose my rag.',
     'Staffroom lads ask how I keep this godlike physique at forty-five. Pure genetics, four sugars in my tea, and zero liberal nonsense.',
   ],
   clear: [
@@ -30,6 +33,7 @@ const QUIPS: Record<QuipTrigger, string[]> = {
     'Acceptable. Still piss-poor compared to my Level 11.2 bleep test, obviously, which I did hungover.',
     'Better. See what happens when you stop faffing about and listen to a man who knows his shit?',
     'Proper graft, that — none of this soft liberal “listen to your body” bollocks. Keep moving.',
+    'Bloody miracle — actual effort without asking for a safe space or a trigger warning. Carry on.',
   ],
   remove: [
     'Bottling that one? What a load of bollocks. Got a sick note from your mum too, have you?',
@@ -39,6 +43,7 @@ const QUIPS: Record<QuipTrigger, string[]> = {
     'Taking the soft arse option. Classic liberal sit-on-the-bench-picking-grass mentality.',
     'Fine, bin it. Just know I’m standing here in shorts judging every single life choice that led you here.',
     'Binning a proper compound drill? What next, non-contact rugby and oat milk at half-time? Bloody liberals.',
+    'Dropping exercises like a snowflake asking HR for an ergonomic beanbag. Embarrassing, sunshine.',
   ],
   swap: [
     'Swapping drills already? Stop pissing about and lift something heavy, sunshine.',
@@ -46,6 +51,7 @@ const QUIPS: Record<QuipTrigger, string[]> = {
     'Hunting for something cushy? I can smell kit-forgetting bullshit from forty yards, mate.',
     'Everyone wants a “personalised” little safe-space routine now. Bloody leftists — sod off and do what’s on the board.',
     'Keep shuffling, champ. I’m sure the liberals down at the council have a nice gentle sit-down yoga class for your delicate little legs.',
+    'Swapping again? Half this country can’t pick a lane without forming a bloody committee. Lift something heavy.',
   ],
   undo: [
     'Oi! Caught you tapping early, you sneaky little chancer. Nothing gets past the Head of PE.',
@@ -64,6 +70,7 @@ const QUIPS: Record<QuipTrigger, string[]> = {
     'Properly done. Half the schools in this county would sell a kidney for my touchline presence.',
     'Full marks for not bottling it, sunshine. Same again tomorrow — and wash your bloody kit.',
     'See? Proper old-fashioned graft beats all that liberal wellness rubbish every single time. Still took ninety percent of my coaching, mind.',
+    'Didn’t cry, didn’t file an HR complaint, didn’t ask for a participation ribbon. There might be hope for this country yet.',
   ],
 };
 
@@ -168,6 +175,7 @@ const INTERRUPT_LINES: string[] = [
   'Nice try, lad, we don’t stop just because your legs feel mildly spicy. +1 extra set. No notes from your mum.',
   'No liberal participation trophies in my sports hall, sunshine. +1 extra set — proper old-fashioned graft.',
   'What is this, a soft leftist protest? You don’t just knock off early because your legs ache. +1 extra set, now.',
+  'Don’t give me that face — this isn’t an HR safe space, it’s my sports hall. +1 extra set on the board, sunshine.',
 ];
 
 export function pickInterruptLine(): string {

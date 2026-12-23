@@ -46,9 +46,13 @@ export const SHARON_WARDROBE_REACTIONS = [
 ];
 
 export const SHARON_POKE_INTERVENTIONS = [
-  'Leave him alone love, his forehead vein’s starting to pulse again!',
-  'Clive, deep breaths — remember what the nurse said about your blood pressure.',
-  'Honestly, poke him one more time and he’ll be sulking in the Astra all evening.',
+  'Clive! Stop bellowing at people — Brenda from HR is literally down the corridor!',
+  'Pack it in, Clive! You’re a forty-five-year-old man having a strop over a forehead poke.',
+  'Language, Clive! One more rant about liberals and you’re sleeping in the Vauxhall Astra tonight.',
+  'Oh for God’s sake Clive, stop threatening people with the bleep test — your knee clicks when you stand up!',
+  'Clive, shut up and take a breath. Remember what the nurse said about your blood pressure and that forehead vein!',
+  'Put your hand down, Clive! You’re embarrassing both of us — acting worse than Year 8 on a wet Friday.',
+  'Honestly Clive, no wonder HR had you in that sensitivity seminar on Tuesday. Calm yourself down!',
 ];
 
 export const SHARON_VICTORY_QUIPS = [

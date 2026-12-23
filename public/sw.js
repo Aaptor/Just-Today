@@ -1,4 +1,4 @@
-const CACHE_NAME = 'just-today-v109';
+const CACHE_NAME = 'just-today-v110';
 const APP_SHELL = [
   './',
   './index.html',

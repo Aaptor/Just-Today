@@ -85,18 +85,18 @@ const POKE_LINES_MILD = [
 
 const POKE_LINES_HEATED = [
   'Keep jabbing my forehead and I’ll have you doing bear crawls through dog shit on the rugby pitch.',
-  'Oi, dickhead — is this some liberal protest? One more poke and you’re doing burpees till your eyeballs pop.',
-  'Pack it in! I’m a ’98 county-trial athlete, not a bloody stress ball.',
-  'You’ve got a lot of nerve poking a man who still benches more than your dad.',
+  'Oi, dickhead — is this some woke liberal protest? One more poke and you’re doing burpees till your eyeballs pop.',
+  'Pack it in! I’m a ’98 county-trial athlete, not an HR stress ball for snowflakes.',
+  'You’ve got a lot of nerve poking a man who got put on a warning by HR for telling Year 10 to grow a pair.',
   'Bloody soft leftists ruined respect for authority! Finger off my noggin right now!',
 ];
 
 const POKE_LINES_MELTDOWN = [
   'STOP FINGER-BLASTING MY FACE! I AM THE ACTING HEAD OF PE, NOT A BLOODY TAMAGOTCHI!',
-  'RIGHT, THAT’S IT — TEN LAPS OF THE ASTRO IN YOUR PANTS! NO LIBERAL NOTES FROM MUM!',
+  'RIGHT, THAT’S IT — TEN LAPS OF THE ASTRO IN YOUR PANTS! NO LIBERAL SAFE SPACES, NO NOTES FROM MUM!',
   'KEEP POKING ME AND I’LL SHOVE THIS WHISTLE SO FAR UP YOUR ARSE YOU’LL PLAY THE NATIONAL ANTHEM WHEN YOU FART!',
-  'BLOODY LEFTISTS HAVE DESTROYED THIS COUNTRY — CAN’T EVEN STAND IN MY OWN WARDROBE WITHOUT GETTING PRODDED BY A MELT!',
-  'MY BLOOD PRESSURE IS THROUGH THE CEILING, YOU LITTLE WEAPON — TOUCH ME AGAIN AND SEE WHAT HAPPENS!',
+  'BLOODY LEFTISTS AND HR SNOWFLAKES HAVE DESTROYED THIS COUNTRY — CAN’T EVEN STAND IN MY OWN WARDROBE WITHOUT GETTING PRODDED!',
+  'MY BLOOD PRESSURE IS THROUGH THE CEILING, YOU LITTLE WEAPON — I DON’T CARE WHAT THE SENSITIVITY SEMINAR SAID, TOUCH ME AGAIN!',
 ];
 
 const POKE_BURST_UNFAZED = ['MEH', 'WEAK!', 'TICKLES', 'NICE TRY'];
@@ -240,9 +240,11 @@ export function AvatarScreen({
       setReaction(pool[(nextCount - 1) % pool.length]);
     }
 
-    if (hasSharon && nextCount >= 8) {
+    if (hasSharon && (nextCount >= 10 || (nextCount >= 3 && nextCount % 2 === 1))) {
       setSharonComment(
-        SHARON_POKE_INTERVENTIONS[nextCount % SHARON_POKE_INTERVENTIONS.length]
+        SHARON_POKE_INTERVENTIONS[
+          (nextCount - 1) % SHARON_POKE_INTERVENTIONS.length
+        ]
       );
     }
 
