@@ -312,7 +312,7 @@ export function StartScreen({
                   <span className="start-failure-title">
                     ☠ NEW FAILURE RUN ▸▸
                   </span>
-                  <span className="start-failure-badge">DEFAULT</span>
+                  <span className="start-failure-badge">RECOMMENDED</span>
                 </span>
                 <span className="start-failure-meta">
                   4 COMPOUNDS · 2 SETS TO FAILURE · MAX TIME EFFICIENCY
@@ -353,7 +353,7 @@ export function StartScreen({
                         ? '☠ NEW FAILURE RUN ▸▸'
                         : '☠ FAILURE MODE ▸▸'}
                     </span>
-                    <span className="start-primary-badge">DEFAULT</span>
+                    <span className="start-primary-badge">RECOMMENDED</span>
                   </span>
                   <span className="start-btn-sub">
                     4 COMPOUNDS · 2 SETS TO FAILURE · MAX TIME EFFICIENCY
