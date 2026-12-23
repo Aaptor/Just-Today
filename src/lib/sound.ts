@@ -4,16 +4,16 @@ let audioCtx: AudioContext | null = null;
 let noiseBuffer: AudioBuffer | null = null;
 let soundEnabled = loadSoundEnabled();
 
-// Clean C-major pentatonic frequencies — every combo step sounds musical
-const PENTATONIC = [
+// Warm, natural F-major pentatonic (marimba / kalimba register)
+const MARIMBA_SCALE = [
+  349.23, // F4
+  392.0,  // G4
+  440.0,  // A4
   523.25, // C5
   587.33, // D5
-  659.25, // E5
+  698.46, // F5
   783.99, // G5
   880.0,  // A5
-  1046.5, // C6
-  1174.66,// D6
-  1318.51,// E6
 ];
 
 export function loadSoundEnabled(): boolean {
@@ -62,109 +62,133 @@ function getNoiseBuffer(ctx: AudioContext): AudioBuffer {
   if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) {
     return noiseBuffer;
   }
-  const length = Math.floor(ctx.sampleRate * 0.4);
+  const length = Math.floor(ctx.sampleRate * 0.5);
   const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
   const data = buffer.getChannelData(0);
+  // Pink-ish softened noise for warm organic hits (less harsh white-noise hiss)
+  let b0 = 0;
+  let b1 = 0;
+  let b2 = 0;
   for (let i = 0; i < length; i++) {
-    data[i] = Math.random() * 2 - 1;
+    const white = Math.random() * 2 - 1;
+    b0 = 0.997 * b0 + white * 0.029;
+    b1 = 0.985 * b1 + white * 0.032;
+    b2 = 0.95 * b2 + white * 0.048;
+    data[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + white * 0.18) * 1.4));
   }
   noiseBuffer = buffer;
   return buffer;
 }
 
-/** Clean low-pass filtered synth voice with snappy attack and zero harsh buzz */
-function playVoice(
+/** Organic wooden mallet / marimba note with fast-decaying warm overtone */
+function playMarimba(
   freq: number,
-  duration: number,
-  options: {
-    type?: OscillatorType;
-    gain?: number;
-    cutoff?: number;
-    endFreq?: number;
-    delay?: number;
-  } = {}
+  options: { gain?: number; decay?: number; delay?: number } = {}
 ): void {
   const ctx = getContext();
   if (!ctx) return;
 
-  const {
-    type = 'triangle',
-    gain = 0.08,
-    cutoff = 2400,
-    endFreq,
-    delay = 0,
-  } = options;
+  const { gain = 0.12, decay = 0.24, delay = 0 } = options;
   const now = ctx.currentTime + delay;
 
+  // Fundamental body (warm sine)
+  const fund = ctx.createOscillator();
+  const fundAmp = ctx.createGain();
+  fund.type = 'sine';
+  fund.frequency.setValueAtTime(freq, now);
+  fundAmp.gain.setValueAtTime(0.0001, now);
+  fundAmp.gain.linearRampToValueAtTime(gain, now + 0.004);
+  fundAmp.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+
+  // Wooden bar 4th-harmonic overtone (very short knock)
+  const overtone = ctx.createOscillator();
+  const overAmp = ctx.createGain();
+  overtone.type = 'sine';
+  overtone.frequency.setValueAtTime(freq * 3.98, now);
+  overAmp.gain.setValueAtTime(0.0001, now);
+  overAmp.gain.linearRampToValueAtTime(gain * 0.22, now + 0.002);
+  overAmp.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+
+  fund.connect(fundAmp);
+  fundAmp.connect(ctx.destination);
+  overtone.connect(overAmp);
+  overAmp.connect(ctx.destination);
+
+  fund.start(now);
+  fund.stop(now + decay + 0.02);
+  overtone.start(now);
+  overtone.stop(now + 0.05);
+}
+
+/** Acoustic woodblock / physical wooden tap */
+function playWoodTap(
+  pitch: number,
+  options: { gain?: number; delay?: number } = {}
+): void {
+  const ctx = getContext();
+  if (!ctx) return;
+
+  const { gain = 0.14, delay = 0 } = options;
+  const now = ctx.currentTime + delay;
+
+  // Hollow resonant wood cavity
   const osc = ctx.createOscillator();
   const filter = ctx.createBiquadFilter();
   const amp = ctx.createGain();
 
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, now);
-  if (endFreq !== undefined) {
-    osc.frequency.exponentialRampToValueAtTime(
-      Math.max(24, endFreq),
-      now + duration
-    );
-  }
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(pitch * 1.06, now);
+  osc.frequency.exponentialRampToValueAtTime(pitch, now + 0.032);
 
-  filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(cutoff, now);
-  filter.Q.setValueAtTime(0.7, now);
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(pitch, now);
+  filter.Q.setValueAtTime(2.2, now);
 
   amp.gain.setValueAtTime(0.0001, now);
-  amp.gain.linearRampToValueAtTime(gain, now + 0.004);
-  amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  amp.gain.linearRampToValueAtTime(gain, now + 0.002);
+  amp.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
 
   osc.connect(filter);
   filter.connect(amp);
   amp.connect(ctx.destination);
-
   osc.start(now);
-  osc.stop(now + duration + 0.02);
+  osc.stop(now + 0.075);
+
+  // Tiny stick-on-wood transient
+  playDrumBrush(0.022, { gain: gain * 0.45, cutoff: 1400, delay });
 }
 
-/** Short filtered percussive click / transient snap */
-function playNoiseTransient(
+/** Soft organic membrane / stick / brush hit using pink noise */
+function playDrumBrush(
   duration: number,
   options: {
     gain?: number;
-    startFreq?: number;
-    endFreq?: number;
-    q?: number;
-    filterType?: BiquadFilterType;
+    cutoff?: number;
+    endCutoff?: number;
     delay?: number;
   } = {}
 ): void {
   const ctx = getContext();
   if (!ctx) return;
 
-  const {
-    gain = 0.09,
-    startFreq = 1800,
-    endFreq = 600,
-    q = 1.2,
-    filterType = 'bandpass',
-    delay = 0,
-  } = options;
+  const { gain = 0.12, cutoff = 1200, endCutoff = 320, delay = 0 } = options;
   const now = ctx.currentTime + delay;
 
   const src = ctx.createBufferSource();
   src.buffer = getNoiseBuffer(ctx);
 
   const filter = ctx.createBiquadFilter();
-  filter.type = filterType;
-  filter.frequency.setValueAtTime(startFreq, now);
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(cutoff, now);
   filter.frequency.exponentialRampToValueAtTime(
-    Math.max(80, endFreq),
+    Math.max(120, endCutoff),
     now + duration
   );
-  filter.Q.setValueAtTime(q, now);
+  filter.Q.setValueAtTime(0.8, now);
 
   const amp = ctx.createGain();
   amp.gain.setValueAtTime(0.0001, now);
-  amp.gain.linearRampToValueAtTime(gain, now + 0.002);
+  amp.gain.linearRampToValueAtTime(gain, now + 0.003);
   amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
   src.connect(filter);
@@ -172,142 +196,111 @@ function playNoiseTransient(
   amp.connect(ctx.destination);
 
   src.start(now);
-  src.stop(now + duration + 0.015);
+  src.stop(now + duration + 0.02);
 }
 
-/** Snappy tactile UI click ascending cleanly on a pentatonic scale */
+/** Deep acoustic taiko / kick drum membrane thump */
+function playDrumBody(
+  startFreq: number,
+  endFreq: number,
+  duration: number,
+  gain: number,
+  delay = 0
+): void {
+  const ctx = getContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const amp = ctx.createGain();
+
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(startFreq, now);
+  osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration * 0.65);
+
+  amp.gain.setValueAtTime(0.0001, now);
+  amp.gain.linearRampToValueAtTime(gain, now + 0.004);
+  amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  osc.connect(amp);
+  amp.connect(ctx.destination);
+
+  osc.start(now);
+  osc.stop(now + duration + 0.03);
+}
+
+/** Warm wooden click ascending gently across setup steps */
 export function playStepSelect(stepIndex: number): void {
-  const freq = PENTATONIC[Math.min(stepIndex, 3)];
-  playNoiseTransient(0.022, { gain: 0.055, startFreq: 2800, endFreq: 1100 });
-  playVoice(freq, 0.065, { type: 'triangle', gain: 0.075, cutoff: 1800 });
+  const pitches = [460, 520, 590, 680];
+  const pitch = pitches[Math.min(stepIndex, pitches.length - 1)];
+  playWoodTap(pitch, { gain: 0.14 });
 }
 
-/** Equipment mechanical switch lock / release */
+/** Tactile wooden toggle click (higher ON, lower muted OFF) */
 export function playEquipToggle(active: boolean): void {
-  playNoiseTransient(0.02, { gain: 0.05, startFreq: active ? 3200 : 1400, endFreq: 800 });
-  playVoice(active ? 659.25 : 392, 0.055, {
-    type: 'triangle',
-    gain: 0.065,
-    cutoff: 1600,
-  });
+  playWoodTap(active ? 640 : 380, { gain: active ? 0.13 : 0.1 });
 }
 
-/** Crisp muted mechanical back-tick */
+/** Soft low wooden back-tap */
 export function playBack(): void {
-  playNoiseTransient(0.02, { gain: 0.045, startFreq: 1600, endFreq: 700 });
-  playVoice(329.63, 0.05, { type: 'sine', gain: 0.06, cutoff: 1200 });
+  playWoodTap(340, { gain: 0.1 });
 }
 
-/** Clean start-light ticks (3, 2, 1) and heavy dry tactical impact on GO (0) */
+/** Organic woodblock countdown (3 · 2 · 1) into heavy taiko/snare slam on GO (0) */
 export function playCountdownBeep(count: 3 | 2 | 1 | 0): void {
   if (count === 0) {
-    // Crisp dry snap + deep cinematic sub-punch + clean bright confirmation hit
-    playNoiseTransient(0.11, {
-      gain: 0.22,
-      startFreq: 2200,
-      endFreq: 280,
-      q: 0.9,
-      filterType: 'bandpass',
-    });
-    playVoice(135, 0.22, {
-      type: 'sine',
-      gain: 0.22,
-      cutoff: 420,
-      endFreq: 38,
-    });
-    playVoice(190, 0.12, {
-      type: 'triangle',
-      gain: 0.1,
-      cutoff: 900,
-      endFreq: 55,
-    });
-    playVoice(783.99, 0.18, { type: 'triangle', gain: 0.07, cutoff: 2600 });
-    playVoice(1046.5, 0.22, {
-      type: 'sine',
-      gain: 0.055,
-      cutoff: 3200,
-      delay: 0.015,
-    });
+    // Deep acoustic taiko war-drum slam + crisp rim/snare crack
+    playDrumBody(145, 42, 0.34, 0.34);
+    playDrumBody(240, 78, 0.14, 0.14);
+    playDrumBrush(0.16, { gain: 0.28, cutoff: 2600, endCutoff: 340 });
+    playWoodTap(880, { gain: 0.14 });
     return;
   }
 
-  // Tight, dry esports start-light tick (3 -> 2 -> 1)
-  const note = count === 3 ? 440 : count === 2 ? 440 : 523.25;
-  playNoiseTransient(0.018, { gain: 0.05, startFreq: 2600, endFreq: 1200 });
-  playVoice(note, 0.085, { type: 'triangle', gain: 0.08, cutoff: 1700 });
+  // Clean dry acoustic woodblock beats (3, 2, 1)
+  const pitch = count === 3 ? 520 : count === 2 ? 560 : 660;
+  playWoodTap(pitch, { gain: 0.18 });
+  playDrumBody(110, 68, 0.08, 0.08);
 }
 
-/** Satisfying blade-slice + climbing pentatonic chime when clearing an exercise */
+/** Satisfying warm marimba pluck + soft brush when clearing an exercise */
 export function playExerciseClear(progressRatio: number): void {
   const idx = Math.min(
-    PENTATONIC.length - 1,
-    Math.floor(progressRatio * (PENTATONIC.length - 1))
+    MARIMBA_SCALE.length - 1,
+    Math.floor(progressRatio * (MARIMBA_SCALE.length - 1))
   );
-  const note = PENTATONIC[idx];
-
-  // Quick air-slice transient
-  playNoiseTransient(0.05, {
-    gain: 0.065,
-    startFreq: 3400,
-    endFreq: 900,
-    q: 1.4,
-  });
-  // Clean warm pop + fifth shimmer
-  playVoice(note, 0.11, { type: 'triangle', gain: 0.085, cutoff: 2400 });
-  playVoice(note * 1.5, 0.14, {
-    type: 'sine',
-    gain: 0.045,
-    cutoff: 3000,
-    delay: 0.03,
-  });
+  const note = MARIMBA_SCALE[idx];
+  playDrumBrush(0.045, { gain: 0.06, cutoff: 1600, endCutoff: 450 });
+  playMarimba(note, { gain: 0.13, decay: 0.26 });
 }
 
-/** Subtle double-click shuffle */
+/** Quick double wood-tap shuffle */
 export function playSwap(): void {
-  playNoiseTransient(0.018, { gain: 0.045, startFreq: 2400, endFreq: 1000 });
-  playVoice(523.25, 0.045, { type: 'triangle', gain: 0.055, cutoff: 1600 });
-  playVoice(659.25, 0.055, {
-    type: 'triangle',
-    gain: 0.06,
-    cutoff: 1800,
-    delay: 0.04,
-  });
+  playWoodTap(480, { gain: 0.1 });
+  playWoodTap(620, { gain: 0.11, delay: 0.045 });
 }
 
-/** Short soft low thud on X remove */
+/** Soft muted drum-thud when removing with X */
 export function playRemove(): void {
-  playNoiseTransient(0.025, { gain: 0.05, startFreq: 1100, endFreq: 400 });
-  playVoice(220, 0.07, {
-    type: 'sine',
-    gain: 0.075,
-    cutoff: 800,
-    endFreq: 140,
-  });
+  playDrumBody(160, 75, 0.09, 0.13);
+  playDrumBrush(0.035, { gain: 0.055, cutoff: 800, endCutoff: 240 });
 }
 
-/** Clean subtle two-tap rewind on Undo */
+/** Soft downward two-tap wooden rewind for Undo */
 export function playUndo(): void {
-  playVoice(587.33, 0.045, { type: 'triangle', gain: 0.055, cutoff: 1600 });
-  playVoice(440, 0.06, {
-    type: 'triangle',
-    gain: 0.06,
-    cutoff: 1400,
-    delay: 0.04,
-  });
+  playWoodTap(560, { gain: 0.1 });
+  playWoodTap(410, { gain: 0.11, delay: 0.048 });
 }
 
-/** Warm, crisp modern 3-note victory chord on Stage Clear */
+/** Warm acoustic kalimba/marimba strum + gentle drum resonance on Stage Clear */
 export function playStageClear(): void {
-  // Subtle bass anchor
-  playVoice(130.81, 0.42, { type: 'sine', gain: 0.12, cutoff: 400 });
-  // Rising warm major-9th arpeggio
-  const chord = [523.25, 659.25, 783.99, 1174.66];
-  chord.forEach((freq, i) => {
-    playVoice(freq, 0.34, {
-      type: 'triangle',
-      gain: i === chord.length - 1 ? 0.075 : 0.065,
-      cutoff: 2400,
-      delay: i * 0.065,
+  playDrumBody(130, 58, 0.36, 0.18);
+  const strum = [349.23, 440.0, 523.25, 698.46, 880.0];
+  strum.forEach((freq, i) => {
+    playMarimba(freq, {
+      gain: i === strum.length - 1 ? 0.12 : 0.095,
+      decay: 0.42,
+      delay: i * 0.058,
     });
   });
 }
