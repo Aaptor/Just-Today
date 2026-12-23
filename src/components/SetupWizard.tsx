@@ -215,6 +215,86 @@ function DurationDial({ minutes }: { minutes: DurationMinutes }) {
   );
 }
 
+function LocationIcon({ location }: { location: LocationPreset }) {
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      fill="none"
+      className="wizard-diff-icon"
+      aria-hidden="true"
+    >
+      <polygon
+        points="15,4 49,4 60,15 60,49 49,60 15,60 4,49 4,15"
+        stroke="currentColor"
+        strokeWidth="3.2"
+        strokeLinejoin="miter"
+      />
+      {location === 'home' && (
+        <>
+          <path
+            d="M15 31L32 16L49 31"
+            stroke="currentColor"
+            strokeWidth="4.2"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+          <path
+            d="M21 29V47H43V29"
+            stroke="currentColor"
+            strokeWidth="3.8"
+            strokeLinejoin="miter"
+          />
+          <rect x="28.5" y="36" width="7" height="11" fill="currentColor" />
+        </>
+      )}
+      {location === 'quiet' && (
+        <>
+          {/* Crisp geometric muted-sound / hush icon */}
+          <polygon
+            points="15,27 24,27 34,18 34,46 24,37 15,37"
+            fill="currentColor"
+          />
+          <path
+            d="M40 26L50 38M50 26L40 38"
+            stroke="currentColor"
+            strokeWidth="4.2"
+            strokeLinecap="square"
+          />
+        </>
+      )}
+      {location === 'gym' && (
+        <>
+          {/* Sharp geometric barbell */}
+          <path
+            d="M16 32H48"
+            stroke="currentColor"
+            strokeWidth="4.4"
+            strokeLinecap="square"
+          />
+          <rect x="14" y="22" width="6" height="20" fill="currentColor" />
+          <rect x="44" y="22" width="6" height="20" fill="currentColor" />
+          <rect x="21" y="25" width="4" height="14" fill="currentColor" />
+          <rect x="39" y="25" width="4" height="14" fill="currentColor" />
+        </>
+      )}
+      {location === 'outdoors' && (
+        <>
+          {/* Angular twin mountain peaks + diamond sun */}
+          <polygon
+            points="13,47 28,23 37,37 42,30 51,47"
+            stroke="currentColor"
+            strokeWidth="3.8"
+            strokeLinejoin="miter"
+            fill="currentColor"
+            fillOpacity="0.22"
+          />
+          <polygon points="43,15 48,20 43,25 38,20" fill="currentColor" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 export function SetupWizard({
   initialPreferences,
   canCancel,
@@ -449,7 +529,10 @@ export function SetupWizard({
                 } ${getSlashClass(key)}`}
                 onClick={() => handleSelectLocation(opt.value)}
               >
-                <span className="wizard-tile-label">{opt.label}</span>
+                <span className="wizard-tile-content">
+                  <LocationIcon location={opt.value} />
+                  <span className="wizard-tile-label">{opt.label}</span>
+                </span>
               </button>
             );
           })}
