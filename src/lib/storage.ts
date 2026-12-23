@@ -105,6 +105,21 @@ export function saveEquipmentForLocation(
   }
 }
 
+const VALID_DURATIONS: DurationMinutes[] = [20, 40, 60, 90];
+
+function sanitizeDuration(val: unknown): DurationMinutes {
+  if (typeof val === 'number' && VALID_DURATIONS.includes(val as DurationMinutes)) {
+    return val as DurationMinutes;
+  }
+  if (typeof val === 'number') {
+    if (val <= 25) return 20;
+    if (val <= 50) return 40;
+    if (val <= 75) return 60;
+    return 90;
+  }
+  return DEFAULT_PREFERENCES.duration;
+}
+
 export function loadPreferences(): WorkoutPreferences {
   try {
     const raw = localStorage.getItem(PREFS_KEY);
@@ -112,7 +127,7 @@ export function loadPreferences(): WorkoutPreferences {
     const parsed = JSON.parse(raw) as Partial<WorkoutPreferences>;
     return {
       difficulty: parsed.difficulty ?? DEFAULT_PREFERENCES.difficulty,
-      duration: parsed.duration ?? DEFAULT_PREFERENCES.duration,
+      duration: sanitizeDuration(parsed.duration),
       location: parsed.location ?? DEFAULT_PREFERENCES.location,
       equipment:
         Array.isArray(parsed.equipment) && parsed.equipment.length > 0
@@ -140,6 +155,10 @@ export function loadTodayState(): SavedDayState | null {
     if (parsed.dateKey !== getTodayDateKey()) {
       return null;
     }
+    parsed.preferences = {
+      ...parsed.preferences,
+      duration: sanitizeDuration(parsed.preferences?.duration),
+    };
     return parsed;
   } catch {
     return null;

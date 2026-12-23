@@ -1,4 +1,4 @@
-import { LOCATION_PRESETS } from '../lib/generator';
+import { formatDurationShort, LOCATION_PRESETS } from '../lib/generator';
 import { playStepSelect } from '../lib/sound';
 import type { WorkoutPreferences } from '../types';
 
@@ -64,7 +64,7 @@ export function StartScreen({
   };
 
   const showResume = hasActivePlan && !doneForToday && remainingCount > 0;
-  const quickSummary = `${lastPreferences.difficulty.toUpperCase()} / ${lastPreferences.duration}M / ${LOCATION_PRESETS[lastPreferences.location].label.toUpperCase()}`;
+  const quickSummary = `${lastPreferences.difficulty.toUpperCase()} / ${formatDurationShort(lastPreferences.duration).toUpperCase()} / ${LOCATION_PRESETS[lastPreferences.location].label.toUpperCase()}`;
 
   return (
     <div className="start-screen">

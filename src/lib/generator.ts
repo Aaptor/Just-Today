@@ -60,11 +60,28 @@ export const PATTERN_LABELS: Record<MovementPattern, string> = {
 };
 
 const DURATION_SLOTS: Record<DurationMinutes, MovementPattern[]> = {
-  10: ['squat', 'push', 'hinge', 'pull'],
   20: ['squat', 'push', 'hinge', 'pull', 'core'],
-  30: ['squat', 'push', 'hinge', 'pull', 'core', 'conditioning'],
-  45: ['squat', 'push', 'hinge', 'pull', 'squat', 'push', 'core', 'conditioning'],
+  40: ['squat', 'push', 'hinge', 'pull', 'core', 'conditioning'],
+  60: ['squat', 'push', 'hinge', 'pull', 'squat', 'push', 'core', 'conditioning'],
+  90: [
+    'squat',
+    'push',
+    'hinge',
+    'pull',
+    'squat',
+    'push',
+    'hinge',
+    'pull',
+    'core',
+    'conditioning',
+  ],
 };
+
+export function formatDurationShort(duration: DurationMinutes): string {
+  if (duration === 60) return '1h';
+  if (duration === 90) return '1h 30';
+  return `${duration}m`;
+}
 
 /** Deterministic FNV-1a 32-bit string hash */
 function hashString(input: string): number {
@@ -98,9 +115,9 @@ export function getPreferencesKey(prefs: WorkoutPreferences): string {
 }
 
 function getSets(duration: DurationMinutes, difficulty: Difficulty): number {
-  if (duration === 10) return difficulty === 'hard' ? 3 : 2;
   if (duration === 20) return difficulty === 'easy' ? 2 : 3;
-  if (duration === 30) return 3;
+  if (duration === 40) return difficulty === 'hard' ? 4 : 3;
+  if (duration === 60) return difficulty === 'easy' ? 3 : 4;
   return difficulty === 'easy' ? 3 : 4;
 }
 

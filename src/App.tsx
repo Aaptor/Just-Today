@@ -7,6 +7,7 @@ import { StartScreen } from './components/StartScreen';
 import {
   canSwapExercise,
   createSessionSeed,
+  formatDurationShort,
   generateWorkout,
   LOCATION_PRESETS,
   swapExerciseInWorkout,
@@ -505,7 +506,7 @@ export function App() {
               >
                 <span>{capitalize(preferences.difficulty)}</span>
                 <span className="slash">/</span>
-                <span>{preferences.duration}m</span>
+                <span>{formatDurationShort(preferences.duration)}</span>
                 <span className="slash">/</span>
                 <span>{activeLocation.label}</span>
                 <span className="slash">/</span>

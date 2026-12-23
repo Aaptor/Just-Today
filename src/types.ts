@@ -1,6 +1,6 @@
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
-export type DurationMinutes = 10 | 20 | 30 | 45;
+export type DurationMinutes = 20 | 40 | 60 | 90;
 
 export type LocationPreset = 'home' | 'quiet' | 'gym' | 'outdoors';
 

@@ -40,10 +40,10 @@ const DURATION_OPTIONS: {
   label: string;
   tone: string;
 }[] = [
-  { value: 10, label: '10 min', tone: 'tone-sky' },
-  { value: 20, label: '20 min', tone: 'tone-sage' },
-  { value: 30, label: '30 min', tone: 'tone-lavender' },
-  { value: 45, label: '45 min', tone: 'tone-peach' },
+  { value: 20, label: '20 min', tone: 'tone-sky' },
+  { value: 40, label: '40 min', tone: 'tone-sage' },
+  { value: 60, label: '1 hour', tone: 'tone-lavender' },
+  { value: 90, label: '1 hr 30', tone: 'tone-peach' },
 ];
 
 const LOCATION_OPTIONS: {
@@ -159,6 +159,57 @@ function DifficultyFace({ level }: { level: Difficulty }) {
             strokeLinejoin="miter"
           />
         </>
+      )}
+    </svg>
+  );
+}
+
+function DurationDial({ minutes }: { minutes: DurationMinutes }) {
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      fill="none"
+      className="wizard-diff-icon"
+      aria-hidden="true"
+    >
+      <polygon
+        points="15,4 49,4 60,15 60,49 49,60 15,60 4,49 4,15"
+        stroke="currentColor"
+        strokeWidth="3.2"
+        strokeLinejoin="miter"
+      />
+      {minutes === 20 && (
+        <polygon points="32,32 32,12 52,32" fill="currentColor" opacity="0.9" />
+      )}
+      {minutes === 40 && (
+        <polygon
+          points="32,32 32,12 52,12 52,52 32,52"
+          fill="currentColor"
+          opacity="0.9"
+        />
+      )}
+      {minutes === 60 && (
+        <polygon
+          points="32,32 32,12 52,12 52,52 12,52 12,32"
+          fill="currentColor"
+          opacity="0.9"
+        />
+      )}
+      {minutes === 90 && (
+        <>
+          <polygon
+            points="19,12 45,12 52,19 52,45 45,52 19,52 12,45 12,19"
+            fill="currentColor"
+            opacity="0.22"
+          />
+          <polygon
+            points="35,12 18,35 31,35 28,52 46,29 33,29"
+            fill="currentColor"
+          />
+        </>
+      )}
+      {minutes !== 90 && (
+        <rect x="29.5" y="29.5" width="5" height="5" fill="#0B0D12" />
       )}
     </svg>
   );
@@ -369,7 +420,10 @@ export function SetupWizard({
                 } ${getSlashClass(key)}`}
                 onClick={() => handleSelectDuration(opt.value)}
               >
-                <span className="wizard-tile-label">{opt.label}</span>
+                <span className="wizard-tile-content">
+                  <DurationDial minutes={opt.value} />
+                  <span className="wizard-tile-label">{opt.label}</span>
+                </span>
               </button>
             );
           })}
