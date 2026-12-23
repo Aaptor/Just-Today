@@ -15,6 +15,7 @@ import {
   loadPreferences,
   loadTodayState,
   recordCompletedWorkout,
+  resetAllAppData,
   saveAvatarConfig,
   saveEquipmentForLocation,
   saveHistory,
@@ -416,6 +417,56 @@ describe('storage utilities', () => {
       const recovered = getOrCreateSessionSeed();
       expect(Number.isFinite(recovered)).toBe(true);
       expect(getOrCreateSessionSeed()).toBe(recovered);
+    });
+  });
+
+  describe('resetAllAppData', () => {
+    it('wipes all saved preferences, gear, history/points, Clive items, today state, and session seed', () => {
+      savePreferences({
+        difficulty: 'hard',
+        duration: 90,
+        location: 'gym',
+        equipment: ['full-gym'],
+      });
+      saveEquipmentForLocation('home', ['bodyweight', 'kettlebell']);
+      recordCompletedWorkout(['pushup', 'goblet-squat'], 270);
+      saveAvatarConfig({
+        color: 'magenta',
+        headgear: 'cone',
+        eyewear: 'tape',
+        outfit: 'bib',
+      });
+      saveOwnedAvatarItems({
+        colors: ['volt', 'magenta'],
+        headgear: ['none', 'cone'],
+        eyewear: ['none', 'tape'],
+        outfits: ['none', 'bib'],
+      });
+      saveSessionSeed(999999);
+      saveTodayState({
+        dateKey: getTodayDateKey(),
+        sessionSeed: 999999,
+        preferences: DEFAULT_PREFERENCES,
+        workout: [],
+        doneForToday: true,
+        hasGeneratedPlan: true,
+      });
+
+      resetAllAppData();
+
+      expect(loadPreferences()).toEqual(DEFAULT_PREFERENCES);
+      expect(loadEquipmentForLocation('home')).toEqual(
+        LOCATION_PRESETS.home.defaultEquipment
+      );
+      expect(loadHistory()).toEqual({
+        recentExerciseIds: [],
+        lastCompletedDate: null,
+        totalPoints: 0,
+      });
+      expect(loadAvatarConfig()).toEqual(DEFAULT_AVATAR);
+      expect(loadOwnedAvatarItems()).toEqual(DEFAULT_OWNED_AVATAR);
+      expect(loadTodayState()).toBeNull();
+      expect(sessionStorage.getItem('daily_workout_session_seed_v1')).toBeNull();
     });
   });
 });

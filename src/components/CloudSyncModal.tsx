@@ -12,12 +12,18 @@ import {
   type SyncSnapshot,
   syncWithCloud,
 } from '../lib/cloudSync';
-import { playBack, playExerciseClear, playStepSelect } from '../lib/sound';
+import {
+  playBack,
+  playExerciseClear,
+  playRemove,
+  playStepSelect,
+} from '../lib/sound';
 import type { OwnedAvatarItems } from '../types';
 
 export interface CloudSyncModalProps {
   snapshot: SyncSnapshot;
   onApplyMerged: (merged: SyncSnapshot) => void;
+  onResetAll: () => void;
   onClose: () => void;
 }
 
@@ -65,6 +71,7 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
 export function CloudSyncModal({
   snapshot,
   onApplyMerged,
+  onResetAll,
   onClose,
 }: CloudSyncModalProps) {
   const configured = isCloudConfigured();
@@ -84,6 +91,7 @@ export function CloudSyncModal({
   const [transferStatus, setTransferStatus] = useState<StatusBanner | null>(
     null
   );
+  const [confirmingReset, setConfirmingReset] = useState<boolean>(false);
 
   const copyTimerRef = useRef<number | null>(null);
 
@@ -279,7 +287,7 @@ export function CloudSyncModal({
           <div className="sync-header-copy">
             <span className="sync-kicker">// CROSS-DEVICE DATA</span>
             <h2 id="sync-modal-title" className="sync-title">
-              CLOUD SYNC &amp; BACKUP
+              DATA, SYNC &amp; RESET
             </h2>
           </div>
           <button
@@ -478,6 +486,69 @@ export function CloudSyncModal({
               >
                 {transferStatus.text}
               </p>
+            )}
+          </section>
+
+          {/* Section 3: Full Factory Reset */}
+          <section
+            className="sync-section sync-section-danger"
+            aria-label="Reset app data"
+          >
+            <div className="sync-section-head">
+              <h3 className="sync-section-title">RESET EVERYTHING</h3>
+              <span className="sync-badge sync-badge-danger">0 PTS</span>
+            </div>
+
+            {!confirmingReset ? (
+              <>
+                <p className="sync-copy">
+                  Wipe points back to <strong>0</strong>, strip all unlocked
+                  hindrances off Clive, clear today’s plan, and restore default
+                  settings.
+                </p>
+                <div className="sync-actions">
+                  <button
+                    type="button"
+                    className="sync-btn sync-btn-danger"
+                    onClick={() => {
+                      playStepSelect(0);
+                      setConfirmingReset(true);
+                    }}
+                  >
+                    RESET ALL DATA ▸
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="sync-copy">
+                  <strong>Are you sure?</strong> This resets your points to 0,
+                  removes Clive’s unlocked gear, and clears today’s progress on
+                  this device.
+                </p>
+                <div className="sync-actions">
+                  <button
+                    type="button"
+                    className="sync-btn sync-btn-danger-solid"
+                    onClick={() => {
+                      playRemove();
+                      onResetAll();
+                    }}
+                  >
+                    YES, WIPE EVERYTHING
+                  </button>
+                  <button
+                    type="button"
+                    className="sync-btn sync-btn-ghost"
+                    onClick={() => {
+                      playBack();
+                      setConfirmingReset(false);
+                    }}
+                  >
+                    CANCEL
+                  </button>
+                </div>
+              </>
             )}
           </section>
         </div>

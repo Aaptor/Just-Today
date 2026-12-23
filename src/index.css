@@ -4204,6 +4204,38 @@ button:focus-visible {
   border-left: 3px solid #ff2e63;
 }
 
+.sync-section-danger {
+  border-color: rgba(255, 46, 99, 0.28);
+  background: rgba(255, 46, 99, 0.05);
+}
+
+.sync-badge-danger {
+  background: rgba(255, 46, 99, 0.16);
+  color: #ff6b8b;
+  border: 1px solid rgba(255, 46, 99, 0.38);
+}
+
+.sync-btn-danger {
+  background: rgba(255, 46, 99, 0.16);
+  color: #ff6b8b;
+  border: 1px solid rgba(255, 46, 99, 0.4);
+}
+
+.sync-btn-danger:hover:not(:disabled) {
+  background: rgba(255, 46, 99, 0.28);
+  color: #ffffff;
+}
+
+.sync-btn-danger-solid {
+  background: #ff2e63;
+  color: #ffffff;
+}
+
+.sync-btn-danger-solid:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tile-enter,
   .tile-enter-left,

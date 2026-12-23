@@ -37,6 +37,10 @@ import {
 } from './lib/sound';
 import {
   calculateWorkoutPoints,
+  DEFAULT_AVATAR,
+  DEFAULT_OWNED_AVATAR,
+  DEFAULT_PREFERENCES,
+  EMPTY_HISTORY,
   getOrCreateSessionSeed,
   getTodayDateKey,
   loadAvatarConfig,
@@ -45,6 +49,7 @@ import {
   loadPreferences,
   loadTodayState,
   recordCompletedWorkout,
+  resetAllAppData,
   saveAvatarConfig,
   saveHistory,
   saveOwnedAvatarItems,
@@ -233,6 +238,45 @@ export function App() {
     setHistory(merged.history);
     setAvatarConfig(merged.avatarConfig);
     setOwnedItems(merged.ownedItems);
+  }, []);
+
+  const handleResetAllData = useCallback(() => {
+    haptic([20, 30, 20]);
+    resetAllAppData();
+    setSoundEnabled(true);
+    setSoundOn(true);
+    const freshSeed = getOrCreateSessionSeed();
+    setSessionSeed(freshSeed);
+    setPreferences({ ...DEFAULT_PREFERENCES });
+    setHistory({ ...EMPTY_HISTORY });
+    setAvatarConfig({ ...DEFAULT_AVATAR });
+    setOwnedItems({
+      colors: [...DEFAULT_OWNED_AVATAR.colors],
+      headgear: [...DEFAULT_OWNED_AVATAR.headgear],
+      eyewear: [...DEFAULT_OWNED_AVATAR.eyewear],
+      outfits: [...DEFAULT_OWNED_AVATAR.outfits],
+    });
+    setWorkout([]);
+    setActiveCardId('');
+    setExitingId(null);
+    setBoardQuip(null);
+    setUndoStack([]);
+    setCompletionSnapshot(null);
+    setDoneForToday(false);
+    setHasGeneratedPlan(false);
+    setLastEarnedPoints(
+      calculateWorkoutPoints(
+        DEFAULT_PREFERENCES.duration,
+        DEFAULT_PREFERENCES.difficulty
+      )
+    );
+    setHasSeenGrabCutscene(false);
+    setPendingSeshTarget(null);
+    setShowWizard(false);
+    setShowAvatar(false);
+    setShowAbout(false);
+    setShowSync(false);
+    setShowMenu(true);
   }, []);
 
   useEffect(() => {
@@ -599,6 +643,7 @@ export function App() {
           <CloudSyncModal
             snapshot={currentSnapshot}
             onApplyMerged={applyMergedSnapshot}
+            onResetAll={handleResetAllData}
             onClose={() => setShowSync(false)}
           />
         )}

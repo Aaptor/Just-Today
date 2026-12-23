@@ -354,3 +354,28 @@ export function saveOwnedAvatarItems(owned: OwnedAvatarItems): void {
     // Ignore storage errors
   }
 }
+
+export const EMPTY_HISTORY: WorkoutHistory = {
+  recentExerciseIds: [],
+  lastCompletedDate: null,
+  totalPoints: 0,
+};
+
+/** Clears all persisted workouts, preferences, Clive gear, points, and session seed */
+export function resetAllAppData(): void {
+  try {
+    localStorage.removeItem(PREFS_KEY);
+    localStorage.removeItem(LOCATION_GEAR_KEY);
+    localStorage.removeItem(DAY_STATE_KEY);
+    localStorage.removeItem(HISTORY_KEY);
+    localStorage.removeItem(AVATAR_KEY);
+    localStorage.removeItem(OWNED_AVATAR_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+  try {
+    sessionStorage.removeItem(SESSION_SEED_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
