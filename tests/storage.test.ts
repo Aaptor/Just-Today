@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LOCATION_PRESETS } from '../src/lib/generator';
 import {
+  calculateEarnedPoints,
   calculateWorkoutPoints,
   DEFAULT_AVATAR,
   DEFAULT_OWNED_AVATAR,
@@ -88,6 +89,16 @@ describe('storage utilities', () => {
       for (const [duration, difficulty, expected] of cases) {
         expect(calculateWorkoutPoints(duration, difficulty)).toBe(expected);
       }
+    });
+
+    it('scales earned points proportionally to exercises actually completed', () => {
+      // Medium 40m = 80 pts across 6 planned exercises
+      expect(calculateEarnedPoints(40, 'medium', 0, 6)).toBe(0);
+      expect(calculateEarnedPoints(40, 'medium', 3, 6)).toBe(40);
+      expect(calculateEarnedPoints(40, 'medium', 1, 6)).toBe(13);
+      expect(calculateEarnedPoints(40, 'medium', 6, 6)).toBe(80);
+      // Never exceeds 100% even if completed > planned
+      expect(calculateEarnedPoints(40, 'medium', 8, 6)).toBe(80);
     });
   });
 
@@ -248,6 +259,10 @@ describe('storage utilities', () => {
       expect(second.totalPoints).toBe(260);
       expect(second.lastCompletedDate).toBe(getTodayDateKey());
       expect(second.dailyPoints?.[getTodayDateKey()]).toBe(260);
+
+      // Completing with 0 points does not alter history or light up today
+      const unchanged = recordCompletedWorkout([], 0);
+      expect(unchanged).toEqual(second);
       expect(second.recentExerciseIds).toHaveLength(12);
       expect(new Set(second.recentExerciseIds).size).toBe(12);
       // Newest exercises come first, duplicates collapsed, oldest evicted past 12

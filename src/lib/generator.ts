@@ -112,6 +112,10 @@ const DURATION_SLOTS: Record<DurationMinutes, SlotSpec[]> = {
   ],
 };
 
+export function getPlannedExerciseCount(duration: DurationMinutes): number {
+  return DURATION_SLOTS[duration].length;
+}
+
 export function formatDurationShort(duration: DurationMinutes): string {
   if (duration === 60) return '1h';
   if (duration === 90) return '1h 30';

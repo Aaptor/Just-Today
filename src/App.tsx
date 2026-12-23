@@ -20,6 +20,7 @@ import {
   createSessionSeed,
   formatDurationShort,
   generateWorkout,
+  getPlannedExerciseCount,
   LOCATION_PRESETS,
   swapExerciseInWorkout,
 } from './lib/generator';
@@ -36,6 +37,7 @@ import {
   setSoundEnabled,
 } from './lib/sound';
 import {
+  calculateEarnedPoints,
   calculateWorkoutPoints,
   DEFAULT_AVATAR,
   DEFAULT_OWNED_AVATAR,
@@ -169,6 +171,16 @@ export function App() {
       initial.preferences.difficulty
     )
   );
+  const [lastCompletedStats, setLastCompletedStats] = useState<{
+    completed: number;
+    planned: number;
+  }>(() => ({
+    completed: initial.workout.filter((w) => w.completed).length,
+    planned: Math.max(
+      initial.workout.length,
+      getPlannedExerciseCount(initial.preferences.duration)
+    ),
+  }));
   const [showMenu, setShowMenu] = useState<boolean>(true);
   const [showAbout, setShowAbout] = useState<boolean>(false);
   const [showAvatar, setShowAvatar] = useState<boolean>(false);
@@ -310,26 +322,38 @@ export function App() {
     workoutBeforeFinish: PlannedExercise[],
     finishedWorkout: PlannedExercise[]
   ) => {
-    haptic([15, 45, 25]);
-    playStageClear();
-    const completedIds = finishedWorkout
-      .filter((item) => item.completed)
-      .map((item) => item.exercise.id);
-    const idsToRecord =
-      completedIds.length > 0
-        ? completedIds
-        : finishedWorkout.map((item) => item.exercise.id);
-    const earned = calculateWorkoutPoints(
-      preferences.duration,
-      preferences.difficulty
+    const completedItems = finishedWorkout.filter((item) => item.completed);
+    const completedIds = completedItems.map((item) => item.exercise.id);
+    const plannedTotal = Math.max(
+      finishedWorkout.length,
+      getPlannedExerciseCount(preferences.duration)
     );
+    const earned = calculateEarnedPoints(
+      preferences.duration,
+      preferences.difficulty,
+      completedItems.length,
+      plannedTotal
+    );
+
+    if (earned > 0) {
+      haptic([15, 45, 25]);
+      playStageClear();
+    } else {
+      haptic(12);
+      playBack();
+    }
+
     const previousHistory = history;
-    const updatedHistory = recordCompletedWorkout(idsToRecord, earned);
+    const updatedHistory = recordCompletedWorkout(completedIds, earned);
     setCompletionSnapshot({
       workout: workoutBeforeFinish,
       previousHistory,
     });
     setLastEarnedPoints(earned);
+    setLastCompletedStats({
+      completed: completedItems.length,
+      planned: plannedTotal,
+    });
     setHistory(updatedHistory);
     setDoneForToday(true);
   };
@@ -677,6 +701,8 @@ export function App() {
       <CompletionView
         earnedPoints={lastEarnedPoints}
         totalPoints={history.totalPoints}
+        completedCount={lastCompletedStats.completed}
+        plannedCount={lastCompletedStats.planned}
         avatarConfig={avatarConfig}
         ownedItems={ownedItems}
         canUndo={completionSnapshot !== null}
@@ -713,6 +739,10 @@ export function App() {
     remainingEntries[0];
 
   const completedCount = workout.filter((w) => w.completed).length;
+  const plannedCount = Math.max(
+    workout.length,
+    getPlannedExerciseCount(preferences.duration)
+  );
 
   const activeLocation = LOCATION_PRESETS[preferences.location];
   const eqSummary =
@@ -722,6 +752,12 @@ export function App() {
   const workoutPoints = calculateWorkoutPoints(
     preferences.duration,
     preferences.difficulty
+  );
+  const earnedIfDoneNow = calculateEarnedPoints(
+    preferences.duration,
+    preferences.difficulty,
+    completedCount,
+    plannedCount
   );
 
   return (
@@ -916,7 +952,8 @@ export function App() {
             className="wizard-go-bar"
             onClick={() => finishWorkout(workout, workout)}
           >
-            DONE FOR TODAY // +{workoutPoints} PTS
+            DONE FOR TODAY ({completedCount}/{plannedCount}) // +
+            {earnedIfDoneNow} PTS
           </button>
         </>
       )}

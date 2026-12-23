@@ -8,6 +8,8 @@ import { MascotAvatar } from './MascotAvatar';
 interface CompletionViewProps {
   earnedPoints: number;
   totalPoints: number;
+  completedCount: number;
+  plannedCount: number;
   avatarConfig: AvatarConfig;
   ownedItems: OwnedAvatarItems;
   canUndo: boolean;
@@ -20,6 +22,8 @@ interface CompletionViewProps {
 export function CompletionView({
   earnedPoints,
   totalPoints,
+  completedCount,
+  plannedCount,
   avatarConfig,
   ownedItems,
   canUndo,
@@ -28,12 +32,21 @@ export function CompletionView({
   onBackToMenu,
   onStartFresh,
 }: CompletionViewProps) {
-  const subtitleLine = useMemo(
-    () =>
+  const isZero = completedCount <= 0;
+  const isPartial = !isZero && completedCount < plannedCount;
+
+  const subtitleLine = useMemo(() => {
+    if (isZero) {
+      return 'Zero exercises completed and you tapped Done. Fascinating approach, truly.';
+    }
+    if (isPartial) {
+      return `Wrapping up after ${completedCount} of ${plannedCount}? Right. Partial credit where it’s due, I suppose.`;
+    }
+    return (
       pickQuip('victory', true) ??
-      'I DEMAND A RECOUNT. THAT DOESN’T EVEN COUNT.',
-    []
-  );
+      'Not bad at all. Naturally I take partial credit.'
+    );
+  }, [isZero, isPartial, completedCount, plannedCount]);
   const previousTotal = Math.max(0, totalPoints - earnedPoints);
   const affordableCount = countAffordableNewItems(totalPoints, ownedItems);
 
@@ -71,11 +84,22 @@ export function CompletionView({
         <span className="hype-corner br" aria-hidden="true" />
 
         <div className="victory-mascot" aria-hidden="true">
-          <MascotAvatar config={avatarConfig} mood="smug" />
+          <MascotAvatar
+            config={avatarConfig}
+            mood={isZero ? 'disappointed' : 'smug'}
+          />
         </div>
 
-        <span className="completion-kicker">// STAGE CLEAR</span>
-        <h1 className="victory-title">WELL DONE</h1>
+        <span className="completion-kicker">
+          {isZero
+            ? `// 0 OF ${plannedCount} COMPLETED`
+            : isPartial
+              ? `// ${completedCount} OF ${plannedCount} COMPLETED`
+              : '// STAGE CLEAR'}
+        </span>
+        <h1 className="victory-title">
+          {isZero ? 'EARLY EXIT' : isPartial ? 'SESSION LOGGED' : 'WELL DONE'}
+        </h1>
         <p className="victory-line">CLIVE: “{subtitleLine}”</p>
 
         <p className="completion-points">+{displayEarned} PTS</p>

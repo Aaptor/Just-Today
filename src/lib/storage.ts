@@ -53,6 +53,18 @@ export function calculateWorkoutPoints(
   return duration * DIFFICULTY_MULTIPLIER[difficulty];
 }
 
+export function calculateEarnedPoints(
+  duration: DurationMinutes,
+  difficulty: Difficulty,
+  completedCount: number,
+  plannedCount: number
+): number {
+  if (completedCount <= 0 || plannedCount <= 0) return 0;
+  const maxPoints = calculateWorkoutPoints(duration, difficulty);
+  const ratio = Math.min(1, completedCount / plannedCount);
+  return Math.round(maxPoints * ratio);
+}
+
 export function formatDateKey(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -264,6 +276,10 @@ export function recordCompletedWorkout(
   earnedPoints: number
 ): WorkoutHistory {
   const prev = loadHistory();
+  if (earnedPoints <= 0) {
+    return prev;
+  }
+
   const today = getTodayDateKey();
   const mergedIds = Array.from(
     new Set([...exerciseIds, ...prev.recentExerciseIds])
