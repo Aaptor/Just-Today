@@ -1,4 +1,5 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { LOCATION_PRESETS } from '../lib/generator';
 import {
   playBack,
   playEquipToggle,
@@ -24,6 +25,7 @@ interface SetupWizardProps {
   avatarConfig: AvatarConfig;
   canCancel: boolean;
   soundOn: boolean;
+  rememberGearByLocation?: boolean;
   onToggleSound: () => void;
   onCancel: () => void;
   onComplete: (prefs: WorkoutPreferences) => void;
@@ -490,6 +492,7 @@ export function SetupWizard({
   avatarConfig,
   canCancel,
   soundOn,
+  rememberGearByLocation = true,
   onToggleSound,
   onCancel,
   onComplete,
@@ -539,12 +542,14 @@ export function SetupWizard({
   const handleSelectLocation = (location: LocationPreset) => {
     lightTap();
     playStepSelect(2);
-    const rememberedEquipment = loadEquipmentForLocation(location);
+    const nextEquipment = rememberGearByLocation
+      ? loadEquipmentForLocation(location)
+      : [...LOCATION_PRESETS[location].defaultEquipment];
     advanceWithSlash(`loc-${location}`, () => {
       setDraft((prev) => ({
         ...prev,
         location,
-        equipment: rememberedEquipment,
+        equipment: nextEquipment,
       }));
       setStep(3);
     });
@@ -572,7 +577,9 @@ export function SetupWizard({
   const handleFinish = () => {
     lightTap();
     playStepSelect(3);
-    saveEquipmentForLocation(draft.location, draft.equipment);
+    if (rememberGearByLocation) {
+      saveEquipmentForLocation(draft.location, draft.equipment);
+    }
     onComplete(draft);
   };
 

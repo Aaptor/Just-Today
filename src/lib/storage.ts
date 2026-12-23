@@ -1,6 +1,8 @@
 import { createSessionSeed, LOCATION_PRESETS } from './generator';
 import type {
+  AppSettings,
   AvatarConfig,
+  CliveInterruptMode,
   Difficulty,
   DurationMinutes,
   Equipment,
@@ -19,6 +21,17 @@ const HISTORY_KEY = 'daily_workout_history_v3';
 const SESSION_SEED_KEY = 'daily_workout_session_seed_v1';
 const AVATAR_KEY = 'daily_workout_avatar_v1';
 const OWNED_AVATAR_KEY = 'daily_workout_owned_avatar_v1';
+const SETTINGS_KEY = 'daily_workout_app_settings_v1';
+
+export const DEFAULT_APP_SETTINGS: AppSettings = {
+  cliveInterrupts: 'occasional',
+  cliveQuips: true,
+  introCutscene: true,
+  hapticsEnabled: true,
+  launchCountdown: true,
+  showPoseIllustrations: true,
+  rememberGearByLocation: true,
+};
 
 export const DEFAULT_AVATAR: AvatarConfig = {
   color: 'volt',
@@ -423,7 +436,62 @@ export const EMPTY_HISTORY: WorkoutHistory = {
   dailyPoints: {},
 };
 
-/** Clears all persisted workouts, preferences, Clive gear, points, and session seed */
+const VALID_INTERRUPT_MODES = new Set<CliveInterruptMode>([
+  'off',
+  'occasional',
+  'relentless',
+]);
+
+export function loadAppSettings(): AppSettings {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return { ...DEFAULT_APP_SETTINGS };
+    const parsed = JSON.parse(raw) as Partial<AppSettings>;
+    return {
+      cliveInterrupts:
+        parsed.cliveInterrupts &&
+        VALID_INTERRUPT_MODES.has(parsed.cliveInterrupts)
+          ? parsed.cliveInterrupts
+          : DEFAULT_APP_SETTINGS.cliveInterrupts,
+      cliveQuips:
+        typeof parsed.cliveQuips === 'boolean'
+          ? parsed.cliveQuips
+          : DEFAULT_APP_SETTINGS.cliveQuips,
+      introCutscene:
+        typeof parsed.introCutscene === 'boolean'
+          ? parsed.introCutscene
+          : DEFAULT_APP_SETTINGS.introCutscene,
+      hapticsEnabled:
+        typeof parsed.hapticsEnabled === 'boolean'
+          ? parsed.hapticsEnabled
+          : DEFAULT_APP_SETTINGS.hapticsEnabled,
+      launchCountdown:
+        typeof parsed.launchCountdown === 'boolean'
+          ? parsed.launchCountdown
+          : DEFAULT_APP_SETTINGS.launchCountdown,
+      showPoseIllustrations:
+        typeof parsed.showPoseIllustrations === 'boolean'
+          ? parsed.showPoseIllustrations
+          : DEFAULT_APP_SETTINGS.showPoseIllustrations,
+      rememberGearByLocation:
+        typeof parsed.rememberGearByLocation === 'boolean'
+          ? parsed.rememberGearByLocation
+          : DEFAULT_APP_SETTINGS.rememberGearByLocation,
+    };
+  } catch {
+    return { ...DEFAULT_APP_SETTINGS };
+  }
+}
+
+export function saveAppSettings(settings: AppSettings): void {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+/** Clears all persisted workouts, preferences, Clive gear, points, settings, and session seed */
 export function resetAllAppData(): void {
   try {
     localStorage.removeItem(PREFS_KEY);
@@ -432,6 +500,7 @@ export function resetAllAppData(): void {
     localStorage.removeItem(HISTORY_KEY);
     localStorage.removeItem(AVATAR_KEY);
     localStorage.removeItem(OWNED_AVATAR_KEY);
+    localStorage.removeItem(SETTINGS_KEY);
   } catch {
     // Ignore storage errors
   }

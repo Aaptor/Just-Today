@@ -2,11 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AboutScreen } from './components/AboutScreen';
 import { AvatarScreen } from './components/AvatarScreen';
 import { BackgroundDoodles } from './components/BackgroundDoodles';
+import { CliveInterruptModal } from './components/CliveInterruptModal';
 import { CloudSyncModal } from './components/CloudSyncModal';
 import { CompletionView } from './components/CompletionView';
 import { GrabCutscene } from './components/GrabCutscene';
 import { HypeLoader } from './components/HypeLoader';
 import { MascotAvatar } from './components/MascotAvatar';
+import { SettingsScreen } from './components/SettingsScreen';
 import { SetupWizard } from './components/SetupWizard';
 import { StartScreen } from './components/StartScreen';
 import { WorkoutDeck } from './components/WorkoutDeck';
@@ -24,11 +26,13 @@ import {
   LOCATION_PRESETS,
   swapExerciseInWorkout,
 } from './lib/generator';
-import { pickQuip, type QuipTrigger } from './lib/quips';
+import { pickInterruptLine, pickQuip, type QuipTrigger } from './lib/quips';
 import {
   isSoundEnabled,
   playBack,
+  playCutsceneSting,
   playExerciseClear,
+  playReluctantLift,
   playRemove,
   playStageClear,
   playStepSelect,
@@ -39,12 +43,14 @@ import {
 import {
   calculateEarnedPoints,
   calculateWorkoutPoints,
+  DEFAULT_APP_SETTINGS,
   DEFAULT_AVATAR,
   DEFAULT_OWNED_AVATAR,
   DEFAULT_PREFERENCES,
   EMPTY_HISTORY,
   getOrCreateSessionSeed,
   getTodayDateKey,
+  loadAppSettings,
   loadAvatarConfig,
   loadHistory,
   loadOwnedAvatarItems,
@@ -52,6 +58,7 @@ import {
   loadTodayState,
   recordCompletedWorkout,
   resetAllAppData,
+  saveAppSettings,
   saveAvatarConfig,
   saveHistory,
   saveOwnedAvatarItems,
@@ -60,6 +67,7 @@ import {
   saveTodayState,
 } from './lib/storage';
 import type {
+  AppSettings,
   AvatarConfig,
   Equipment,
   OwnedAvatarItems,
@@ -104,8 +112,19 @@ interface CompletionSnapshot {
   previousHistory: WorkoutHistory;
 }
 
+interface PendingInterrupt {
+  instanceId: string;
+  exerciseName: string;
+  previousSets: number;
+  newSets: number;
+  line: string;
+}
+
 export function App() {
   const [history, setHistory] = useState(() => loadHistory());
+  const [appSettings, setAppSettings] = useState<AppSettings>(() =>
+    loadAppSettings()
+  );
   const [avatarConfig, setAvatarConfig] = useState<AvatarConfig>(() =>
     loadAvatarConfig()
   );
@@ -185,14 +204,22 @@ export function App() {
   const [showMenu, setShowMenu] = useState<boolean>(true);
   const [showAbout, setShowAbout] = useState<boolean>(false);
   const [showAvatar, setShowAvatar] = useState<boolean>(false);
+  const [showSettings, setShowSettings] = useState<boolean>(false);
   const [showSync, setShowSync] = useState<boolean>(false);
   const [showWizard, setShowWizard] = useState<boolean>(false);
   const [wizardMode, setWizardMode] = useState<WorkoutMode>('standard');
   const [wizardFromMenu, setWizardFromMenu] = useState<boolean>(true);
   const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(false);
   const [hasSeenGrabCutscene, setHasSeenGrabCutscene] = useState<boolean>(false);
+  const [pendingInterrupt, setPendingInterrupt] =
+    useState<PendingInterrupt | null>(null);
   const [pendingSeshTarget, setPendingSeshTarget] = useState<
-    null | 'wizard-from-menu' | 'wizard-failure' | 'wizard-fresh' | 'quick-launch'
+    | null
+    | 'wizard-from-menu'
+    | 'wizard-failure'
+    | 'wizard-fresh'
+    | 'quick-launch'
+    | 'replay-only'
   >(null);
   const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
   const [hasGeneratedPlan, setHasGeneratedPlan] = useState<boolean>(
@@ -211,7 +238,21 @@ export function App() {
   const exitTimerRef = useRef<number | null>(null);
   const quipTimerRef = useRef<number | null>(null);
 
+  const triggerHaptic = useCallback(
+    (pattern: number | number[]) => {
+      if (!appSettings.hapticsEnabled) return;
+      haptic(pattern);
+    },
+    [appSettings.hapticsEnabled]
+  );
+
+  const handleUpdateSettings = useCallback((next: AppSettings) => {
+    saveAppSettings(next);
+    setAppSettings(next);
+  }, []);
+
   const maybeShowQuip = (trigger: QuipTrigger) => {
+    if (!appSettings.cliveQuips) return;
     const line = pickQuip(trigger);
     if (!line) return;
     if (quipTimerRef.current !== null) {
@@ -281,9 +322,12 @@ export function App() {
     );
     setHasSeenGrabCutscene(false);
     setPendingSeshTarget(null);
+    setPendingInterrupt(null);
+    setAppSettings({ ...DEFAULT_APP_SETTINGS });
     setShowWizard(false);
     setShowAvatar(false);
     setShowAbout(false);
+    setShowSettings(false);
     setShowSync(false);
     setShowMenu(true);
   }, []);
@@ -376,7 +420,7 @@ export function App() {
     setHasGeneratedPlan(true);
     setShowMenu(false);
     setShowWizard(false);
-    setIsLoadingPlan(true);
+    setIsLoadingPlan(appSettings.launchCountdown);
   };
 
   const executeQuickLaunch = () => {
@@ -397,7 +441,7 @@ export function App() {
     setHasGeneratedPlan(true);
     setShowMenu(false);
     setShowWizard(false);
-    setIsLoadingPlan(true);
+    setIsLoadingPlan(appSettings.launchCountdown);
   };
 
   const executeStartFresh = () => {
@@ -420,7 +464,7 @@ export function App() {
       | 'wizard-fresh'
       | 'quick-launch'
   ) => {
-    if (!hasSeenGrabCutscene) {
+    if (appSettings.introCutscene && !hasSeenGrabCutscene) {
       setHasSeenGrabCutscene(true);
       setPendingSeshTarget(target);
       return;
@@ -463,6 +507,8 @@ export function App() {
       setWizardMode('standard');
       setShowMenu(false);
       setShowWizard(true);
+    } else if (target === 'replay-only') {
+      setShowSettings(true);
     }
   }, [pendingSeshTarget, doneForToday, sessionSeed, preferences, history.recentExerciseIds]);
 
@@ -488,8 +534,30 @@ export function App() {
   };
 
   const handleCompleteExercise = (instanceId: string) => {
-    if (exitingId) return;
-    haptic(12);
+    if (exitingId || pendingInterrupt) return;
+
+    const targetItem = workout.find((w) => w.instanceId === instanceId);
+    if (targetItem && !targetItem.cliveInterrupted && appSettings.cliveInterrupts !== 'off') {
+      const interruptedSoFar = workout.filter((w) => w.cliveInterrupted).length;
+      const isRelentless = appSettings.cliveInterrupts === 'relentless';
+      const maxInterrupts = isRelentless ? 3 : 2;
+      const chance = isRelentless ? 0.62 : 0.28;
+
+      if (interruptedSoFar < maxInterrupts && Math.random() < chance) {
+        triggerHaptic([25, 25, 35]);
+        playCutsceneSting();
+        setPendingInterrupt({
+          instanceId,
+          exerciseName: targetItem.exercise.name,
+          previousSets: targetItem.sets,
+          newSets: targetItem.sets + 1,
+          line: pickInterruptLine(),
+        });
+        return;
+      }
+    }
+
+    triggerHaptic(12);
     const completedSoFar = workout.filter((w) => w.completed).length;
     const isFinalTile = workout.length - completedSoFar <= 1;
     if (!isFinalTile) {
@@ -574,6 +642,22 @@ export function App() {
     setCompletionSnapshot(null);
   };
 
+  const handleAcceptInterrupt = () => {
+    if (!pendingInterrupt) return;
+    triggerHaptic(14);
+    playReluctantLift();
+    const { instanceId, newSets } = pendingInterrupt;
+    setUndoStack((prev) => [...prev, workout]);
+    setWorkout((prev) =>
+      prev.map((item) =>
+        item.instanceId === instanceId
+          ? { ...item, sets: newSets, cliveInterrupted: true }
+          : item
+      )
+    );
+    setPendingInterrupt(null);
+  };
+
   if (pendingSeshTarget !== null) {
     return (
       <GrabCutscene
@@ -627,6 +711,44 @@ export function App() {
     );
   }
 
+  if (showSettings) {
+    const currentSnapshot: SyncSnapshot = {
+      preferences,
+      history,
+      avatarConfig,
+      ownedItems,
+      updatedAt: new Date().toISOString(),
+    };
+    return (
+      <>
+        <SettingsScreen
+          settings={appSettings}
+          soundOn={soundOn}
+          onUpdateSettings={handleUpdateSettings}
+          onToggleSound={handleToggleSound}
+          onReplayCutscene={() => {
+            setShowSettings(false);
+            setPendingSeshTarget('replay-only');
+          }}
+          onOpenSync={() => setShowSync(true)}
+          onResetAll={handleResetAllData}
+          onBack={() => {
+            setShowSettings(false);
+            setShowMenu(true);
+          }}
+        />
+        {showSync && (
+          <CloudSyncModal
+            snapshot={currentSnapshot}
+            onApplyMerged={applyMergedSnapshot}
+            onResetAll={handleResetAllData}
+            onClose={() => setShowSync(false)}
+          />
+        )}
+      </>
+    );
+  }
+
   if (showAbout) {
     return (
       <AboutScreen
@@ -663,6 +785,7 @@ export function App() {
           doneForToday={doneForToday}
           lastPreferences={preferences}
           soundOn={soundOn}
+          showCliveQuip={appSettings.cliveQuips}
           onToggleSound={handleToggleSound}
           onStartSetup={() => {
             launchNewSesh('wizard-from-menu');
@@ -684,6 +807,10 @@ export function App() {
             setShowAbout(true);
           }}
           onOpenSync={() => setShowSync(true)}
+          onOpenSettings={() => {
+            setShowMenu(false);
+            setShowSettings(true);
+          }}
         />
         {showSync && (
           <CloudSyncModal
@@ -705,6 +832,7 @@ export function App() {
         avatarConfig={avatarConfig}
         canCancel={true}
         soundOn={soundOn}
+        rememberGearByLocation={appSettings.rememberGearByLocation}
         onToggleSound={handleToggleSound}
         onCancel={() => {
           setShowWizard(false);
@@ -986,6 +1114,7 @@ export function App() {
             totalCount={workout.length}
             completedCount={completedCount}
             mode={activeMode}
+            showPoseIllustrations={appSettings.showPoseIllustrations}
             canSwapActive={
               activeEntry
                 ? canSwapExercise(workout, activeEntry.originalIndex, preferences)
@@ -1006,6 +1135,17 @@ export function App() {
             {earnedIfDoneNow} PTS
           </button>
         </>
+      )}
+
+      {pendingInterrupt && (
+        <CliveInterruptModal
+          avatarConfig={avatarConfig}
+          exerciseName={pendingInterrupt.exerciseName}
+          previousSets={pendingInterrupt.previousSets}
+          newSets={pendingInterrupt.newSets}
+          line={pendingInterrupt.line}
+          onAccept={handleAcceptInterrupt}
+        />
       )}
     </div>
   );

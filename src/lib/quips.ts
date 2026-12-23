@@ -151,3 +151,17 @@ const GRAB_SCRIPTS: GrabCutsceneScript[] = [
 export function pickGrabScript(): GrabCutsceneScript {
   return GRAB_SCRIPTS[Math.floor(Math.random() * GRAB_SCRIPTS.length)];
 }
+
+const INTERRUPT_LINES: string[] = [
+  'Hold everything. That final rep looked suspiciously hasty. Adding +1 extra set so you can finish with a shred of poise.',
+  'Not so fast. My clip-on stopwatch says you wrapped up eleven seconds too early. One more set, if you please.',
+  'I couldn’t in good conscience sign off on that depth. Adding +1 set. You’ll thank me for the standards later.',
+  'You tapped complete awfully enthusiastically. Suspicious. Let’s add +1 extra set just to be thorough.',
+  'Ah, noticed a slight wobble near the end there. Naturally nothing escapes me. +1 set — do try to look composed.',
+  'Charming effort, truly, though a bit light for someone under my supervision. Adding +1 set. Carry on.',
+  'Back in 2014 we didn’t stop just because it felt mildly warm. +1 extra set on the board.',
+];
+
+export function pickInterruptLine(): string {
+  return INTERRUPT_LINES[Math.floor(Math.random() * INTERRUPT_LINES.length)];
+}

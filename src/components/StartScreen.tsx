@@ -22,6 +22,7 @@ interface StartScreenProps {
   doneForToday: boolean;
   lastPreferences: WorkoutPreferences;
   soundOn: boolean;
+  showCliveQuip?: boolean;
   onToggleSound: () => void;
   onStartSetup: () => void;
   onStartFailureMode: () => void;
@@ -30,6 +31,7 @@ interface StartScreenProps {
   onOpenAvatar: () => void;
   onOpenAbout: () => void;
   onOpenSync: () => void;
+  onOpenSettings: () => void;
 }
 
 const SPLASH_TEXTS = [
@@ -67,6 +69,7 @@ export function StartScreen({
   doneForToday,
   lastPreferences,
   soundOn,
+  showCliveQuip = true,
   onToggleSound,
   onStartSetup,
   onStartFailureMode,
@@ -75,6 +78,7 @@ export function StartScreen({
   onOpenAvatar,
   onOpenAbout,
   onOpenSync,
+  onOpenSettings,
 }: StartScreenProps) {
   const affordableCount = countAffordableNewItems(totalPoints, ownedItems);
 
@@ -172,6 +176,32 @@ export function StartScreen({
           </button>
           <button
             type="button"
+            className="sound-btn"
+            onClick={() => {
+              playStepSelect(1);
+              onOpenSettings();
+            }}
+            aria-label="Open settings"
+            title="Settings"
+          >
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle
+                cx="10"
+                cy="10"
+                r="2.8"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              />
+              <path
+                d="M10 2.5V4.8M10 15.2V17.5M2.5 10H4.8M15.2 10H17.5M4.7 4.7L6.4 6.4M13.6 13.6L15.3 15.3M15.3 4.7L13.6 6.4M6.4 13.6L4.7 15.3"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="square"
+              />
+            </svg>
+          </button>
+          <button
+            type="button"
             className={`sound-btn ${soundOn ? '' : 'is-muted'}`}
             onClick={onToggleSound}
             aria-label={soundOn ? 'Mute sound effects' : 'Enable sound effects'}
@@ -234,7 +264,7 @@ export function StartScreen({
             </button>
 
             <div className="start-hero-meta">
-              {menuQuip && (
+              {showCliveQuip && menuQuip && (
                 <div className="mascot-speech-bubble" role="note">
                   <span className="mascot-speaker-name">CLIVE:</span> {menuQuip}
                 </div>

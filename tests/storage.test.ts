@@ -3,12 +3,14 @@ import { LOCATION_PRESETS } from '../src/lib/generator';
 import {
   calculateEarnedPoints,
   calculateWorkoutPoints,
+  DEFAULT_APP_SETTINGS,
   DEFAULT_AVATAR,
   DEFAULT_OWNED_AVATAR,
   DEFAULT_PREFERENCES,
   formatDateKey,
   getOrCreateSessionSeed,
   getTodayDateKey,
+  loadAppSettings,
   loadAvatarConfig,
   loadEquipmentForLocation,
   loadHistory,
@@ -17,6 +19,7 @@ import {
   loadTodayState,
   recordCompletedWorkout,
   resetAllAppData,
+  saveAppSettings,
   saveAvatarConfig,
   saveEquipmentForLocation,
   saveHistory,
@@ -493,7 +496,29 @@ describe('storage utilities', () => {
       expect(loadAvatarConfig()).toEqual(DEFAULT_AVATAR);
       expect(loadOwnedAvatarItems()).toEqual(DEFAULT_OWNED_AVATAR);
       expect(loadTodayState()).toBeNull();
+      expect(loadAppSettings()).toEqual(DEFAULT_APP_SETTINGS);
       expect(sessionStorage.getItem('daily_workout_session_seed_v1')).toBeNull();
+    });
+  });
+
+  describe('loadAppSettings & saveAppSettings', () => {
+    it('loads defaults, persists valid changes, and recovers from invalid values', () => {
+      expect(loadAppSettings()).toEqual(DEFAULT_APP_SETTINGS);
+
+      const custom = {
+        ...DEFAULT_APP_SETTINGS,
+        cliveInterrupts: 'relentless' as const,
+        cliveQuips: false,
+        launchCountdown: false,
+      };
+      saveAppSettings(custom);
+      expect(loadAppSettings()).toEqual(custom);
+
+      localStorage.setItem(
+        'daily_workout_app_settings_v1',
+        JSON.stringify({ cliveInterrupts: 'invalid-mode', cliveQuips: 'nope' })
+      );
+      expect(loadAppSettings()).toEqual(DEFAULT_APP_SETTINGS);
     });
   });
 });

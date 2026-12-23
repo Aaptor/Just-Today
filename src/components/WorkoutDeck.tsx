@@ -17,6 +17,7 @@ interface WorkoutDeckProps {
   completedCount: number;
   canSwapActive: boolean;
   mode?: WorkoutMode;
+  showPoseIllustrations?: boolean;
   onSelectActive: (instanceId: string) => void;
   onCompleteActive: (instanceId: string) => void;
   onSwapActive: (originalIndex: number) => void;
@@ -31,6 +32,7 @@ export function WorkoutDeck({
   completedCount,
   canSwapActive,
   mode = 'standard',
+  showPoseIllustrations = true,
   onSelectActive,
   onCompleteActive,
   onSwapActive,
@@ -110,6 +112,11 @@ export function WorkoutDeck({
               <span className="hero-pattern-tag">
                 {PATTERN_LABELS[activeEntry.item.exercise.pattern]}
               </span>
+              {activeEntry.item.cliveInterrupted && (
+                <span className="hero-clive-tax-badge">
+                  +1 SET · CLIVE
+                </span>
+              )}
             </div>
 
             <div
@@ -179,12 +186,14 @@ export function WorkoutDeck({
                 </span>
               </div>
             </div>
-            <div className="hero-pose-stage" aria-hidden="true">
-              <ExercisePoseIcon
-                exercise={activeEntry.item.exercise}
-                className="hero-pose-svg"
-              />
-            </div>
+            {showPoseIllustrations && (
+              <div className="hero-pose-stage" aria-hidden="true">
+                <ExercisePoseIcon
+                  exercise={activeEntry.item.exercise}
+                  className="hero-pose-svg"
+                />
+              </div>
+            )}
           </button>
 
           <div className="hero-card-footer" aria-hidden="true">
@@ -220,10 +229,12 @@ export function WorkoutDeck({
                     <span className="hand-card-tag">
                       {PATTERN_LABELS[entry.item.exercise.pattern]}
                     </span>
-                    <ExercisePoseIcon
-                      exercise={entry.item.exercise}
-                      className="hand-pose-svg"
-                    />
+                    {showPoseIllustrations && (
+                      <ExercisePoseIcon
+                        exercise={entry.item.exercise}
+                        className="hand-pose-svg"
+                      />
+                    )}
                   </div>
                   <span className="hand-card-name">
                     {entry.item.exercise.name}

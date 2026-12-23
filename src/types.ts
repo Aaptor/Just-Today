@@ -59,6 +59,20 @@ export interface PlannedExercise {
   sets: number;
   targetLabel: string;
   completed: boolean;
+  /** True if Clive already interrupted this exercise and added an extra set */
+  cliveInterrupted?: boolean;
+}
+
+export type CliveInterruptMode = 'off' | 'occasional' | 'relentless';
+
+export interface AppSettings {
+  cliveInterrupts: CliveInterruptMode;
+  cliveQuips: boolean;
+  introCutscene: boolean;
+  hapticsEnabled: boolean;
+  launchCountdown: boolean;
+  showPoseIllustrations: boolean;
+  rememberGearByLocation: boolean;
 }
 
 export interface WorkoutPreferences {
