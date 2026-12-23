@@ -224,7 +224,6 @@ export function App() {
     | 'wizard-from-menu'
     | 'wizard-failure'
     | 'wizard-fresh'
-    | 'quick-launch'
     | 'replay-only'
   >(null);
   const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
@@ -476,27 +475,6 @@ export function App() {
     setIsLoadingPlan(appSettings.launchCountdown);
   };
 
-  const executeQuickLaunch = () => {
-    const nextSeed = doneForToday ? createSessionSeed() : sessionSeed;
-    if (doneForToday) {
-      saveSessionSeed(nextSeed);
-      setSessionSeed(nextSeed);
-    }
-    const nextPlan = generateWorkout(
-      preferences,
-      nextSeed,
-      history.recentExerciseIds
-    );
-    setWorkout(nextPlan);
-    setUndoStack([]);
-    setCompletionSnapshot(null);
-    setDoneForToday(false);
-    setHasGeneratedPlan(true);
-    setShowMenu(false);
-    setShowWizard(false);
-    setIsLoadingPlan(appSettings.launchCountdown);
-  };
-
   const executeStartFresh = () => {
     haptic(10);
     const nextSeed = createSessionSeed();
@@ -511,20 +489,14 @@ export function App() {
   };
 
   const launchNewSesh = (
-    target:
-      | 'wizard-from-menu'
-      | 'wizard-failure'
-      | 'wizard-fresh'
-      | 'quick-launch'
+    target: 'wizard-from-menu' | 'wizard-failure' | 'wizard-fresh'
   ) => {
     if (appSettings.introCutscene && !hasSeenGrabCutscene) {
       setHasSeenGrabCutscene(true);
       setPendingSeshTarget(target);
       return;
     }
-    if (target === 'quick-launch') {
-      executeQuickLaunch();
-    } else if (target === 'wizard-fresh') {
+    if (target === 'wizard-fresh') {
       executeStartFresh();
     } else if (target === 'wizard-failure') {
       setShowAbout(false);
@@ -544,9 +516,7 @@ export function App() {
   const handleGrabCutsceneDone = useCallback(() => {
     const target = pendingSeshTarget;
     setPendingSeshTarget(null);
-    if (target === 'quick-launch') {
-      executeQuickLaunch();
-    } else if (target === 'wizard-fresh') {
+    if (target === 'wizard-fresh') {
       executeStartFresh();
     } else if (target === 'wizard-failure') {
       setShowAbout(false);
@@ -563,7 +533,7 @@ export function App() {
     } else if (target === 'replay-only') {
       setShowSettings(true);
     }
-  }, [pendingSeshTarget, doneForToday, sessionSeed, preferences, history.recentExerciseIds]);
+  }, [pendingSeshTarget, preferences.mode]);
 
   const handleLoaderDone = useCallback(() => {
     setIsLoadingPlan(false);
@@ -852,7 +822,6 @@ export function App() {
             setShowMenu(false);
             setShowWizard(false);
           }}
-          onQuickLaunch={() => launchNewSesh('quick-launch')}
           onOpenAvatar={() => {
             setShowMenu(false);
             setShowAvatar(true);

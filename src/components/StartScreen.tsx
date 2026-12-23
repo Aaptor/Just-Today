@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { formatDurationShort, LOCATION_PRESETS } from '../lib/generator';
 import { pickQuip } from '../lib/quips';
 import { countAffordableNewItems } from '../lib/shop';
 import { playStepSelect } from '../lib/sound';
@@ -27,7 +26,6 @@ interface StartScreenProps {
   onStartSetup: () => void;
   onStartFailureMode: () => void;
   onResumePlan: () => void;
-  onQuickLaunch: () => void;
   onOpenAvatar: () => void;
   onOpenAbout: () => void;
   onOpenSync: () => void;
@@ -74,7 +72,6 @@ export function StartScreen({
   onStartSetup,
   onStartFailureMode,
   onResumePlan,
-  onQuickLaunch,
   onOpenAvatar,
   onOpenAbout,
   onOpenSync,
@@ -117,19 +114,8 @@ export function StartScreen({
     onResumePlan();
   };
 
-  const handleQuick = () => {
-    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      navigator.vibrate(12);
-    }
-    playStepSelect(3);
-    onQuickLaunch();
-  };
-
   const showResume = hasActivePlan && !doneForToday && remainingCount > 0;
   const isResumingFailure = lastPreferences.mode === 'failure';
-  const quickSummary = isResumingFailure
-    ? `FAILURE / ${LOCATION_PRESETS[lastPreferences.location].label.toUpperCase()} / 4 COMPOUNDS`
-    : `${lastPreferences.difficulty.toUpperCase()} / ${formatDurationShort(lastPreferences.duration).toUpperCase()} / ${LOCATION_PRESETS[lastPreferences.location].label.toUpperCase()}`;
 
   return (
     <div className="start-screen">
@@ -384,15 +370,6 @@ export function StartScreen({
                 <span className="start-failure-meta">
                   4 COMPOUNDS · 2 SETS · TO ABSOLUTE FAILURE
                 </span>
-              </button>
-
-              <button
-                type="button"
-                className="start-secondary-btn is-offset-right"
-                onClick={handleQuick}
-              >
-                <span>QUICK RUN ▸</span>
-                <span className="start-secondary-meta">{quickSummary}</span>
               </button>
             </>
           )}
