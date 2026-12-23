@@ -7,7 +7,7 @@ export interface CliveTipTier {
   id: 'title' | 'girlfriend' | 'overlord';
   amountLabel: string;
   amountGbp: number;
-  pointPrice: number;
+  pointPrice?: number;
   title: string;
   subtitle: string;
   perkSummary: string;
@@ -173,7 +173,6 @@ export const CLIVE_TIP_TIERS: CliveTipTier[] = [
     id: 'girlfriend',
     amountLabel: '£4',
     amountGbp: 4,
-    pointPrice: 3000,
     title: 'BUY CLIVE A GIRLFRIEND',
     subtitle: 'UNLOCK “SHARON FROM ACCOUNTS” PIXEL CO-STAR',
     perkSummary:
@@ -314,6 +313,15 @@ export function purchasePerkWithPoints(
       nextPerks: current,
       pointsSpent: 0,
       message: `${tier.title} is already unlocked permanently!`,
+    };
+  }
+
+  if (!tier.pointPrice) {
+    return {
+      ok: false,
+      nextPerks: current,
+      pointsSpent: 0,
+      message: `${tier.title} can’t be bought with points — unlock it via Stripe (${tier.amountLabel}).`,
     };
   }
 

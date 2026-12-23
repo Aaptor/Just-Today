@@ -50,9 +50,14 @@ export function CliveTipModal({
   };
 
   const selectedOwned = isTierOwned(selectedTier.id);
+  const hasPointOption = typeof selectedTier.pointPrice === 'number';
   const canAffordPoints =
-    !selectedOwned && totalPoints >= selectedTier.pointPrice;
-  const pointsDeficit = Math.max(0, selectedTier.pointPrice - totalPoints);
+    !selectedOwned &&
+    hasPointOption &&
+    totalPoints >= (selectedTier.pointPrice ?? Infinity);
+  const pointsDeficit = hasPointOption
+    ? Math.max(0, (selectedTier.pointPrice ?? 0) - totalPoints)
+    : 0;
 
   const handleBuyWithPoints = () => {
     const res = purchasePerkWithPoints(
@@ -200,9 +205,11 @@ export function CliveTipModal({
                 <span className="tip-tier-price-col">
                   <span className="tip-tier-price">{tier.amountLabel}</span>
                   <span className="tip-tier-pts">
-                    {tier.pointPrice >= 1000
-                      ? `${Number((tier.pointPrice / 1000).toFixed(1))}K PTS`
-                      : `${tier.pointPrice} PTS`}
+                    {typeof tier.pointPrice === 'number'
+                      ? tier.pointPrice >= 1000
+                        ? `${Number((tier.pointPrice / 1000).toFixed(1))}K PTS`
+                        : `${tier.pointPrice} PTS`
+                      : '£ ONLY'}
                   </span>
                 </span>
                 <span className="tip-tier-copy">
@@ -280,18 +287,26 @@ export function CliveTipModal({
             : `UNLOCK INSTANTLY FOR ${selectedTier.amountLabel} · ${selectedTier.title} ↗`}
         </button>
 
-        <button
-          type="button"
-          className={`tip-points-btn ${canAffordPoints ? 'is-ready' : ''}`}
-          disabled={!canAffordPoints}
-          onClick={handleBuyWithPoints}
-        >
-          {selectedOwned
-            ? '✓ PERMANENTLY OWNED (SURVIVES RESET)'
-            : canAffordPoints
-              ? `★ UNLOCK WITH ${selectedTier.pointPrice.toLocaleString()} PTS (PERMANENT)`
-              : `OR GRIND ${selectedTier.pointPrice.toLocaleString()} PTS (${pointsDeficit.toLocaleString()} MORE NEEDED)`}
-        </button>
+        {hasPointOption ? (
+          <button
+            type="button"
+            className={`tip-points-btn ${canAffordPoints ? 'is-ready' : ''}`}
+            disabled={!canAffordPoints}
+            onClick={handleBuyWithPoints}
+          >
+            {selectedOwned
+              ? '✓ PERMANENTLY OWNED (SURVIVES RESET)'
+              : canAffordPoints
+                ? `★ UNLOCK WITH ${selectedTier.pointPrice!.toLocaleString()} PTS (PERMANENT)`
+                : `OR GRIND ${selectedTier.pointPrice!.toLocaleString()} PTS (${pointsDeficit.toLocaleString()} MORE NEEDED)`}
+          </button>
+        ) : (
+          <p className="tip-fineprint">
+            {selectedOwned
+              ? '✓ PERMANENTLY OWNED (SURVIVES RESET)'
+              : '♥ SHARON CAN’T BE BOUGHT WITH WORKOUT POINTS — £4 DIRECT UNLOCK ONLY'}
+          </p>
+        )}
 
         {/* Instant offline unlock-code box for supporters */}
         <div className="tip-redeem-box">

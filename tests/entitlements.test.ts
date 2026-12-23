@@ -199,34 +199,38 @@ describe('Future-proof Entitlements registry & Supporter Perks', () => {
       expect(afterReset.customTitle).toBe('SIR CLIVE ’98');
     });
 
-    it('allows unlocking perks with high in-game points and preserves point-bought perks across reset', () => {
-      // Blocked when below milestone threshold
-      const tooLow = purchasePerkWithPoints(
+    it('blocks buying Girlfriend with points while allowing Title & Overlord with points and preserving across reset', () => {
+      // Girlfriend perk cannot be bought directly with points regardless of balance
+      const blockedGirlfriend = purchasePerkWithPoints(
         'girlfriend',
         EMPTY_SUPPORTER_PERKS,
-        2400
+        999999
       );
+      expect(blockedGirlfriend.ok).toBe(false);
+      expect(blockedGirlfriend.pointsSpent).toBe(0);
+
+      // Custom Title blocked below 600 pts, succeeds at 600+ pts
+      const tooLow = purchasePerkWithPoints('title', EMPTY_SUPPORTER_PERKS, 400);
       expect(tooLow.ok).toBe(false);
       expect(tooLow.pointsSpent).toBe(0);
 
-      // Succeeds at 3,000 pts for Sharon
-      const bought = purchasePerkWithPoints(
-        'girlfriend',
+      const boughtTitle = purchasePerkWithPoints(
+        'title',
         EMPTY_SUPPORTER_PERKS,
-        3500
+        800
       );
-      expect(bought.ok).toBe(true);
-      expect(bought.pointsSpent).toBe(3000);
-      expect(hasEntitlement(bought.nextPerks, 'girlfriend-sharon')).toBe(true);
+      expect(boughtTitle.ok).toBe(true);
+      expect(boughtTitle.pointsSpent).toBe(600);
+      expect(hasEntitlement(boughtTitle.nextPerks, 'custom-title')).toBe(true);
 
-      // Persist & reset everything -> point-bought Sharon survives!
-      saveSupporterPerks(bought.nextPerks);
-      recordCompletedWorkout(['pushup'], 3000);
+      // Persist & reset everything -> point-bought perk survives!
+      saveSupporterPerks(boughtTitle.nextPerks);
+      recordCompletedWorkout(['pushup'], 200);
       resetAllAppData();
 
       expect(loadHistory().totalPoints).toBe(0);
       const afterReset = loadSupporterPerks();
-      expect(hasEntitlement(afterReset, 'girlfriend-sharon')).toBe(true);
+      expect(hasEntitlement(afterReset, 'custom-title')).toBe(true);
     });
 
     it('generates contextual custom-title voicelines referencing Clive’s new name', () => {
