@@ -15,22 +15,22 @@ export const AVATAR_COLOR_HEX: Record<
 
 interface MascotAvatarProps {
   config: AvatarConfig;
-  mood?: 'angry' | 'proud' | 'solemn' | 'furious' | 'disappointed';
-  /** When true (and mood is 'angry'), occasionally drops into a solemn disappointed stare for a few seconds */
+  mood?: 'angry' | 'proud' | 'solemn' | 'furious' | 'disappointed' | 'smug';
+  /** When true (and mood is 'angry' or 'smug'), occasionally drops into a solemn disappointed stare for a few seconds */
   idleSolemn?: boolean;
   className?: string;
 }
 
 export function MascotAvatar({
   config,
-  mood = 'angry',
+  mood = 'smug',
   idleSolemn = false,
   className = '',
 }: MascotAvatarProps) {
   const [isSolemnMoment, setIsSolemnMoment] = useState(false);
 
   useEffect(() => {
-    if (!idleSolemn || mood !== 'angry') {
+    if (!idleSolemn || (mood !== 'angry' && mood !== 'smug')) {
       setIsSolemnMoment(false);
       return;
     }
@@ -162,7 +162,41 @@ export function MascotAvatar({
       />
 
       {/* ===== FACE (BROWS, EYES, MOUTH) ===== */}
-      {effectiveMood === 'solemn' ? (
+      {effectiveMood === 'smug' ? (
+        <>
+          {/* One flat bored brow + one high cocked patronizing eyebrow */}
+          <path
+            d="M30 41H44"
+            stroke={main}
+            strokeWidth="3.8"
+            strokeLinecap="square"
+          />
+          <path
+            d="M52 36L60 33L67 37.5"
+            stroke={main}
+            strokeWidth="3.8"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+          {/* Half-lidded superior eyes looking down his nose */}
+          <path
+            d="M32 45.5H44M52 44.5H64"
+            stroke={main}
+            strokeWidth="2.8"
+            strokeLinecap="square"
+          />
+          <rect x="36.5" y="47" width="5.5" height="4.5" fill={main} />
+          <rect x="55.5" y="46.5" width="5.5" height="5" fill={main} />
+          {/* Insufferable one-sided upturned smirk */}
+          <path
+            d="M38 61.5L51 61L61 55"
+            stroke={main}
+            strokeWidth="3.8"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+        </>
+      ) : effectiveMood === 'solemn' ? (
         <>
           {/* Drooped disappointed brows */}
           <path

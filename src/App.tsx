@@ -155,7 +155,7 @@ export function App() {
   const [boardQuip, setBoardQuip] = useState<{
     id: number;
     text: string;
-    mood: 'angry' | 'furious' | 'proud' | 'disappointed';
+    mood: 'smug' | 'disappointed' | 'furious';
   } | null>(null);
   const [undoStack, setUndoStack] = useState<PlannedExercise[][]>([]);
   const [completionSnapshot, setCompletionSnapshot] =
@@ -206,12 +206,7 @@ export function App() {
     setBoardQuip({
       id: Date.now(),
       text: line,
-      mood:
-        trigger === 'clear'
-          ? 'furious'
-          : trigger === 'remove'
-            ? 'proud'
-            : 'disappointed',
+      mood: trigger === 'undo' ? 'disappointed' : 'smug',
     });
     quipTimerRef.current = window.setTimeout(() => {
       setBoardQuip(null);
@@ -753,7 +748,7 @@ export function App() {
               >
                 <MascotAvatar
                   config={avatarConfig}
-                  mood={boardQuip?.mood ?? 'disappointed'}
+                  mood={boardQuip?.mood ?? 'smug'}
                   idleSolemn={true}
                 />
               </button>

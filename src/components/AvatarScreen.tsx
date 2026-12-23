@@ -26,16 +26,16 @@ interface AvatarScreenProps {
   onPurchaseAndSave: (nextConfig: AvatarConfig, cost: number) => void;
 }
 
-type CliveShopMood = 'disappointed' | 'angry' | 'furious';
+type CliveShopMood = 'smug' | 'disappointed' | 'furious';
 
 const MOOD_LABELS: Record<CliveShopMood, string> = {
-  disappointed: 'DISAPPOINTED',
-  angry: 'ANGRY',
-  furious: 'FUMING',
+  smug: 'SMUG',
+  disappointed: 'OFFENDED',
+  furious: 'UNRAVELLED',
 };
 
 const INITIAL_REACTION =
-  'I already look impeccable. Kindly do not touch anything in here.';
+  'I already project rarefied elegance. Kindly keep your hands off my silhouette.';
 
 export function AvatarScreen({
   currentConfig,
@@ -58,20 +58,20 @@ export function AvatarScreen({
   const composureScore = 100 - clampedScore;
 
   const autoMood: CliveShopMood =
-    annoyanceScore >= 50
+    annoyanceScore >= 60
       ? 'furious'
-      : annoyanceScore >= 25
-        ? 'angry'
-        : 'disappointed';
+      : annoyanceScore >= 20
+        ? 'disappointed'
+        : 'smug';
   const mood: CliveShopMood = moodOverride ?? autoMood;
 
   const handleCycleMood = () => {
     const nextMood: CliveShopMood =
-      mood === 'disappointed'
-        ? 'angry'
-        : mood === 'angry'
+      mood === 'smug'
+        ? 'disappointed'
+        : mood === 'disappointed'
           ? 'furious'
-          : 'disappointed';
+          : 'smug';
     playEquipToggle(nextMood === 'furious');
     setMoodOverride(nextMood);
   };

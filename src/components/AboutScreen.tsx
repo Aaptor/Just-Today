@@ -83,7 +83,7 @@ export function AboutScreen({
         <section className="about-card about-hero-card tile-enter">
           <div className="about-hero-row">
             <div className="about-mascot" aria-hidden="true">
-              <MascotAvatar config={avatarConfig} mood="disappointed" />
+              <MascotAvatar config={avatarConfig} mood="smug" />
             </div>
             <div>
               <span className="about-kicker">// A WORD FROM CLIVE</span>

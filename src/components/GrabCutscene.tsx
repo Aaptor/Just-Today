@@ -228,7 +228,7 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
   const mascotMood =
     phase === 'judge-2' || phase === 'sigh' || phase === 'drop'
       ? 'disappointed'
-      : 'solemn';
+      : 'smug';
 
   const showGloomLines =
     phase === 'lift' ||

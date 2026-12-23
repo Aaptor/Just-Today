@@ -71,7 +71,7 @@ export function CompletionView({
         <span className="hype-corner br" aria-hidden="true" />
 
         <div className="victory-mascot" aria-hidden="true">
-          <MascotAvatar config={avatarConfig} mood="disappointed" />
+          <MascotAvatar config={avatarConfig} mood="smug" />
         </div>
 
         <span className="completion-kicker">// STAGE CLEAR</span>
