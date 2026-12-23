@@ -7256,3 +7256,118 @@ button:focus-visible {
     transform: scaleX(-1) translateX(0) rotate(12deg);
   }
 }
+
+/* ===== CLIVE AS THE COVER FACE OF JUST TODAY ===== */
+.start-hero {
+  width: 100%;
+  gap: 12px;
+}
+
+.start-cover-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 3.6vw, 24px);
+}
+
+.start-mark.is-cover-face {
+  position: relative;
+  width: clamp(148px, 39vw, 224px);
+  height: clamp(164px, 43vw, 244px);
+  padding: 6px 6px 26px;
+  background: #171514;
+  border: 2px solid rgba(234, 228, 215, 0.36);
+  box-shadow: 5px 5px 0 #0a0908;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-2.5deg);
+  animation: none;
+  filter: none;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.start-mark.is-cover-face:hover {
+  transform: rotate(0deg) translateY(-2px);
+  border-color: var(--red-crimson);
+}
+
+.start-mark.is-cover-face:active {
+  transform: rotate(-2.5deg) translate(2px, 2px);
+  box-shadow: 2px 2px 0 #0a0908;
+}
+
+.start-mark.is-cover-face svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(3px 3px 0 #0a0908);
+}
+
+.start-cover-corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+
+.start-cover-corner.tl {
+  top: -2px;
+  left: -2px;
+  border-top: 3px solid var(--red-crimson);
+  border-left: 3px solid var(--red-crimson);
+}
+
+.start-cover-corner.br {
+  bottom: -2px;
+  right: -2px;
+  border-bottom: 3px solid var(--red-crimson);
+  border-right: 3px solid var(--red-crimson);
+}
+
+.start-cover-plate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 3px 6px;
+  background: var(--red-crimson);
+  color: #ffffff;
+  font-family: var(--font-pixel);
+  font-size: clamp(0.68rem, 2.2vw, 0.82rem);
+  letter-spacing: 0.1em;
+  text-align: center;
+  border-top: 2px solid #0a0908;
+}
+
+.start-cover-title-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.start-cover-title-col .start-title {
+  font-size: clamp(2.6rem, 11.5vw, 4.95rem);
+  line-height: 0.84;
+}
+
+.start-cover-title-col .title-line-bottom {
+  margin-left: 0.18em;
+}
+
+.start-cover-title-col .mc-splash {
+  align-self: flex-start;
+  margin-top: 2px;
+  margin-right: 0;
+  transform: rotate(-2deg);
+}
+
+.mascot-speech-bubble.is-cover-bubble {
+  width: 100%;
+  max-width: 100%;
+  transform: none;
+  border-left: 4px solid var(--red-crimson);
+  padding: 9px 13px;
+}

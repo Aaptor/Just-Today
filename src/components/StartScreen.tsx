@@ -245,48 +245,51 @@ export function StartScreen({
       </header>
 
       <main className="start-main">
-        {/* Off-axis poster hero */}
+        {/* Retro game cover hero: Mr. Clive IS the face of Just Today */}
         <div className="start-hero tile-enter">
-          <div className="start-hero-top">
+          <div className="start-cover-row">
             <button
               type="button"
-              className="start-mark"
+              className="start-mark is-cover-face"
               onClick={() => {
                 playStepSelect(1);
                 onOpenAvatar();
               }}
               aria-label="Open Clive's Wardrobe"
-              title="Dress Clive"
+              title="Dress Mr. Clive"
             >
+              <span className="start-cover-corner tl" aria-hidden="true" />
+              <span className="start-cover-corner br" aria-hidden="true" />
               <MascotAvatar
                 config={avatarConfig}
                 mood="smug"
                 idleSolemn={true}
               />
+              <span className="start-cover-plate" aria-hidden="true">
+                MR. CLIVE
+              </span>
             </button>
 
-            <div className="start-hero-meta">
-              {showCliveQuip && menuQuip && (
-                <div className="mascot-speech-bubble" role="note">
-                  <span className="mascot-speaker-name">CLIVE:</span> {menuQuip}
-                </div>
-              )}
+            <div className="start-cover-title-col">
+              <h1 className="start-title">
+                <span className="title-line-top">JUST</span>
+                <span className="title-line-bottom">TODAY</span>
+              </h1>
               <p className="start-tagline">ONE PLAN. TODAY ONLY.</p>
+              <span className="mc-splash" aria-hidden="true">
+                {splashText}
+              </span>
               {doneForToday && (
                 <div className="start-status-badge">// TODAY CLEARED</div>
               )}
             </div>
           </div>
 
-          <div className="start-title-wrap">
-            <h1 className="start-title">
-              <span className="title-line-top">JUST</span>
-              <span className="title-line-bottom">TODAY</span>
-            </h1>
-            <span className="mc-splash" aria-hidden="true">
-              {splashText}
-            </span>
-          </div>
+          {showCliveQuip && menuQuip && (
+            <div className="mascot-speech-bubble is-cover-bubble" role="note">
+              <span className="mascot-speaker-name">CLIVE:</span> {menuQuip}
+            </div>
+          )}
         </div>
 
         {/* Asymmetric scattered kinetic menu buttons */}
