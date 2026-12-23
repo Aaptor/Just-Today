@@ -155,12 +155,12 @@ const EQUIPMENT_OPTIONS: {
   tone: string;
   code: string;
 }[] = [
-  { value: 'bodyweight', label: 'Bodyweight', tone: 'tone-peach', code: '01' },
-  { value: 'dumbbells', label: 'Dumbbells', tone: 'tone-peach', code: '02' },
-  { value: 'bands', label: 'Bands', tone: 'tone-peach', code: '03' },
-  { value: 'pullup-bar', label: 'Pull-up Bar', tone: 'tone-peach', code: '04' },
-  { value: 'kettlebell', label: 'Kettlebell', tone: 'tone-peach', code: '05' },
-  { value: 'full-gym', label: 'Full Gym', tone: 'tone-peach', code: '06' },
+  { value: 'bodyweight', label: 'Bodyweight', tone: 'tone-sky', code: '01' },
+  { value: 'dumbbells', label: 'Dumbbells', tone: 'tone-sky', code: '02' },
+  { value: 'bands', label: 'Bands', tone: 'tone-sky', code: '03' },
+  { value: 'pullup-bar', label: 'Pull-up Bar', tone: 'tone-sky', code: '04' },
+  { value: 'kettlebell', label: 'Kettlebell', tone: 'tone-sky', code: '05' },
+  { value: 'full-gym', label: 'Full Gym', tone: 'tone-sky', code: '06' },
 ];
 
 const SLASH_DELAY_MS = 140;

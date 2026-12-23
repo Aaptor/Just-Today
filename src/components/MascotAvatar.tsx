@@ -5,7 +5,7 @@ export const AVATAR_COLOR_HEX: Record<
   AvatarColor,
   { hex: string; label: string; secondary: string }
 > = {
-  volt: { hex: '#ECECEE', label: 'Original Grime', secondary: '#E62B3F' },
+  volt: { hex: '#EAE4D7', label: 'Original Grime', secondary: '#CF262E' },
   magenta: { hex: '#FF2E63', label: 'Hot Pink', secondary: '#FFB800' },
   bubblegum: { hex: '#FF77E9', label: 'Bubblegum', secondary: '#22E5FF' },
   slime: { hex: '#4ADE80', label: 'Bog Slime', secondary: '#FFB800' },
@@ -81,13 +81,13 @@ export function MascotAvatar({
   const effectiveMood = isSolemnMoment ? 'solemn' : mood;
   const palette = AVATAR_COLOR_HEX[config.color] ?? AVATAR_COLOR_HEX.volt;
   const main = palette.hex;
-  // Strict 2-colour palette: #0C0C0D ink + Clive's coat colour (or retro red rage on default furious)
+  // Strict 2-colour palette: #11100F warm ink + Clive's coat colour (or dried-blood crimson on default furious)
   const fgHex =
-    effectiveMood === 'furious' && config.color === 'volt' ? '#E62B3F' : main;
+    effectiveMood === 'furious' && config.color === 'volt' ? '#CF262E' : main;
   const [fgR, fgG, fgB] = hexToRgb01(fgHex);
-  const bgR = 12 / 255;
-  const bgG = 12 / 255;
-  const bgB = 13 / 255;
+  const bgR = 17 / 255;
+  const bgG = 16 / 255;
+  const bgB = 15 / 255;
   const duotoneMatrix = [
     fgR - bgR, 0, 0, 0, bgR,
     0, fgG - bgG, 0, 0, bgG,
