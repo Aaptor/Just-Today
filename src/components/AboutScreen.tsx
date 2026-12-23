@@ -8,6 +8,7 @@ import {
   playStepSelect,
 } from '../lib/sound';
 import type { AvatarConfig } from '../types';
+import { CliveStoryView } from './CliveStoryView';
 import { MascotAvatar } from './MascotAvatar';
 
 interface AboutScreenProps {
@@ -16,7 +17,7 @@ interface AboutScreenProps {
   onStartSetup: () => void;
 }
 
-type BriefingTab = 'clive' | 'playbook';
+type BriefingTab = 'story' | 'clive' | 'playbook';
 
 interface DeskArtifact {
   id: string;
@@ -191,7 +192,7 @@ export function AboutScreen({
   onBack,
   onStartSetup,
 }: AboutScreenProps) {
-  const [activeTab, setActiveTab] = useState<BriefingTab>('clive');
+  const [activeTab, setActiveTab] = useState<BriefingTab>('story');
 
   // Clive Desk state
   const [openedIds, setOpenedIds] = useState<string[]>([]);
@@ -330,8 +331,23 @@ export function AboutScreen({
       </header>
 
       <main className="about-main">
-        {/* Top 2-Mode Pixel Cartridge Switcher */}
-        <div className="briefing-tabs" role="tablist" aria-label="Briefing sections">
+        {/* Top 3-Mode Pixel Cartridge Switcher */}
+        <div className="briefing-tabs is-three" role="tablist" aria-label="Briefing sections">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'story'}
+            className={`briefing-tab-btn ${activeTab === 'story' ? 'is-active' : ''}`}
+            onClick={() => {
+              setTempoRunning(false);
+              playStepSelect(0);
+              setActiveTab('story');
+            }}
+          >
+            <span>STORY</span>
+            <span className="briefing-tab-pill">EP.01</span>
+          </button>
+
           <button
             type="button"
             role="tab"
@@ -343,7 +359,7 @@ export function AboutScreen({
               setActiveTab('clive');
             }}
           >
-            <span>CLIVE’S DESK</span>
+            <span>DESK</span>
             <span className="briefing-tab-pill">
               {unlockedCount}/{totalFiles}
             </span>
@@ -359,12 +375,18 @@ export function AboutScreen({
               setActiveTab('playbook');
             }}
           >
-            <span>THE PLAYBOOK</span>
-            <span className="briefing-tab-pill">4 DRILLS</span>
+            <span>PLAYBOOK</span>
+            <span className="briefing-tab-pill">4</span>
           </button>
         </div>
 
-        {activeTab === 'clive' ? (
+        {activeTab === 'story' ? (
+          <CliveStoryView
+            avatarConfig={avatarConfig}
+            onOpenDesk={() => setActiveTab('clive')}
+            onOpenPlaybook={() => setActiveTab('playbook')}
+          />
+        ) : activeTab === 'clive' ? (
           <section
             key={`desk-${deskShakeKey}`}
             className={`briefing-desk-panel ${
