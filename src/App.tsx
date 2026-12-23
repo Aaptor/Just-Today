@@ -3,11 +3,11 @@ import { AboutScreen } from './components/AboutScreen';
 import { AvatarScreen } from './components/AvatarScreen';
 import { BackgroundDoodles } from './components/BackgroundDoodles';
 import { CompletionView } from './components/CompletionView';
-import { ExerciseCard } from './components/ExerciseCard';
 import { HypeLoader } from './components/HypeLoader';
 import { MascotAvatar } from './components/MascotAvatar';
 import { SetupWizard } from './components/SetupWizard';
 import { StartScreen } from './components/StartScreen';
+import { WorkoutDeck } from './components/WorkoutDeck';
 import {
   canSwapExercise,
   createSessionSeed,
@@ -135,6 +135,9 @@ export function App() {
     initial.preferences
   );
   const [workout, setWorkout] = useState<PlannedExercise[]>(initial.workout);
+  const [activeCardId, setActiveCardId] = useState<string>(
+    () => initial.workout.find((w) => !w.completed)?.instanceId ?? ''
+  );
   const [exitingId, setExitingId] = useState<string | null>(null);
   const [undoStack, setUndoStack] = useState<PlannedExercise[][]>([]);
   const [completionSnapshot, setCompletionSnapshot] =
@@ -306,14 +309,19 @@ export function App() {
   const handleSwap = (originalIndex: number) => {
     haptic(10);
     playSwap();
-    setWorkout((prev) =>
-      swapExerciseInWorkout(
+    setWorkout((prev) => {
+      const next = swapExerciseInWorkout(
         prev,
         originalIndex,
         preferences,
         history.recentExerciseIds
-      )
-    );
+      );
+      const swapped = next[originalIndex];
+      if (swapped) {
+        setActiveCardId(swapped.instanceId);
+      }
+      return next;
+    });
   };
 
   const handleRemove = (instanceId: string) => {
@@ -510,9 +518,23 @@ export function App() {
     );
   }
 
+  const handleSelectActiveCard = (instanceId: string) => {
+    haptic(8);
+    playStepSelect(1);
+    setActiveCardId(instanceId);
+  };
+
   const remainingEntries = workout
-    .map((item, originalIndex) => ({ item, originalIndex }))
+    .map((item, originalIndex) => ({
+      item,
+      originalIndex,
+      tone: BAND_TONES[originalIndex % BAND_TONES.length],
+    }))
     .filter(({ item }) => !item.completed);
+
+  const activeEntry =
+    remainingEntries.find((e) => e.item.instanceId === activeCardId) ??
+    remainingEntries[0];
 
   const completedCount = workout.filter((w) => w.completed).length;
   const progressRatio =
@@ -689,26 +711,22 @@ export function App() {
         </div>
       ) : (
         <>
-          <ul className="exercise-grid" aria-label="Today's exercises">
-            {remainingEntries.map(({ item, originalIndex }, visibleIdx) => {
-              const isOddTotal = remainingEntries.length % 2 === 1;
-              const isFeatured = isOddTotal && visibleIdx === 0;
-              return (
-                <ExerciseCard
-                  key={item.instanceId}
-                  item={item}
-                  tone={BAND_TONES[originalIndex % BAND_TONES.length]}
-                  enterIndex={visibleIdx}
-                  isFeatured={isFeatured}
-                  isExiting={exitingId === item.instanceId}
-                  canSwap={canSwapExercise(workout, originalIndex, preferences)}
-                  onComplete={() => handleCompleteExercise(item.instanceId)}
-                  onSwap={() => handleSwap(originalIndex)}
-                  onRemove={() => handleRemove(item.instanceId)}
-                />
-              );
-            })}
-          </ul>
+          <WorkoutDeck
+            entries={remainingEntries}
+            activeId={activeEntry?.item.instanceId ?? ''}
+            exitingId={exitingId}
+            totalCount={workout.length}
+            completedCount={completedCount}
+            canSwapActive={
+              activeEntry
+                ? canSwapExercise(workout, activeEntry.originalIndex, preferences)
+                : false
+            }
+            onSelectActive={handleSelectActiveCard}
+            onCompleteActive={handleCompleteExercise}
+            onSwapActive={handleSwap}
+            onRemoveActive={handleRemove}
+          />
 
           <button
             type="button"
