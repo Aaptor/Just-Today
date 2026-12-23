@@ -55,6 +55,13 @@ const MOOD_LABELS: Record<CliveShopMood, string> = {
 const INITIAL_REACTION =
   'Oi! Get your grubby mitts off the Acting Head of PE before I make you run laps till you spew.';
 
+const POKE_LINES_UNFAZED = [
+  'Is that supposed to bother me? I survived ’98 county rugby trials, mate.',
+  'Tickles, sunshine. Weak wrists as usual.',
+  'Go on then, wear your finger out. Doesn’t faze a seasoned professional.',
+  'Pathetic little prod, that. Put half that energy into your press-ups.',
+];
+
 const POKE_LINES_MILD = [
   'Oi! Watch the face, sunshine — do I look like a bloody iPad?',
   'Keep your greasy sausage fingers off the merchandise, lad.',
@@ -79,6 +86,7 @@ const POKE_LINES_MELTDOWN = [
   'MY BLOOD PRESSURE IS THROUGH THE CEILING, YOU LITTLE WEAPON — TOUCH ME AGAIN AND SEE WHAT HAPPENS!',
 ];
 
+const POKE_BURST_UNFAZED = ['MEH', 'WEAK!', 'TICKLES', 'NICE TRY'];
 const POKE_BURST_MILD = ['OI!', 'HEY!', 'OY!', 'WATCH IT!'];
 const POKE_BURST_HEATED = ['OI!!', 'PACK IT IN!', 'DON’T!', '💢'];
 const POKE_BURST_MELTDOWN = ['F*** OFF!', 'DETENTION!', 'LAPS!!', '💢💢'];
@@ -125,26 +133,26 @@ export function AvatarScreen({
   const gearAnnoyance = getCliveAnnoyanceScore(draft);
   const totalAnnoyance = Math.min(100, gearAnnoyance + pokeHeat);
   const annoyanceLabel =
-    pokeHeat >= 48
+    pokeHeat >= 68
       ? 'SWATTING YOUR HAND'
-      : pokeHeat >= 24
+      : pokeHeat >= 44
         ? 'BOILING OVER'
         : getCliveAnnoyanceLabel(totalAnnoyance);
   const clampedScore = Math.max(0, Math.min(100, totalAnnoyance));
   const composureScore = 100 - clampedScore;
 
   const autoMood: CliveShopMood =
-    totalAnnoyance >= 55 || pokeHeat >= 32
+    totalAnnoyance >= 78
       ? 'furious'
-      : totalAnnoyance >= 18 || pokeHeat >= 10
+      : totalAnnoyance >= 38
         ? 'disappointed'
         : 'smug';
   const mood: CliveShopMood = moodOverride ?? autoMood;
 
   const stageHeatClass =
-    mood === 'furious' || composureScore <= 30
+    mood === 'furious' || composureScore <= 22
       ? 'is-meltdown'
-      : mood === 'disappointed' || composureScore <= 65
+      : mood === 'disappointed' || composureScore <= 60
         ? 'is-rattled'
         : 'is-calm';
 
@@ -156,8 +164,19 @@ export function AvatarScreen({
       e.clientY > 0 ? ((e.clientY - rect.top) / rect.height) * 100 : 42;
 
     const nextCount = pokeCount + 1;
-    const nextHeat = Math.min(100, pokeHeat + 14);
-    const tier: 1 | 2 | 3 = nextCount >= 6 ? 3 : nextCount >= 3 ? 2 : 1;
+    // Stubborn PE-teacher composure: each poke chips just +4 heat,
+    // so you have to keep prodding relentlessly to break him.
+    const nextHeat = Math.min(100, pokeHeat + 4);
+    const nextTotal = Math.min(100, gearAnnoyance + nextHeat);
+    const tier: 0 | 1 | 2 | 3 =
+      nextCount >= 16 || nextTotal >= 78
+        ? 3
+        : nextCount >= 10 || nextTotal >= 56
+          ? 2
+          : nextCount >= 5 || nextTotal >= 34
+            ? 1
+            : 0;
+    const soundTier: 1 | 2 | 3 = tier === 0 ? 1 : tier;
 
     setPokeCount(nextCount);
     setPokeHeat(nextHeat);
@@ -166,16 +185,18 @@ export function AvatarScreen({
     setPokeJoltKey((k) => k + 1);
 
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      navigator.vibrate(tier === 3 ? [22, 18, 28] : tier === 2 ? 16 : 10);
+      navigator.vibrate(tier === 3 ? [22, 18, 28] : tier === 2 ? 16 : 8);
     }
-    playClivePoke(tier);
+    playClivePoke(soundTier);
 
     const pool =
       tier === 3
         ? POKE_LINES_MELTDOWN
         : tier === 2
           ? POKE_LINES_HEATED
-          : POKE_LINES_MILD;
+          : tier === 1
+            ? POKE_LINES_MILD
+            : POKE_LINES_UNFAZED;
     setReaction(pool[(nextCount - 1) % pool.length]);
 
     const burstPool =
@@ -183,7 +204,9 @@ export function AvatarScreen({
         ? POKE_BURST_MELTDOWN
         : tier === 2
           ? POKE_BURST_HEATED
-          : POKE_BURST_MILD;
+          : tier === 1
+            ? POKE_BURST_MILD
+            : POKE_BURST_UNFAZED;
     const burstId = Date.now() + nextCount;
     const nextBurst: PokeBurst = {
       id: burstId,
@@ -197,8 +220,8 @@ export function AvatarScreen({
       setBursts((prev) => prev.filter((b) => b.id !== burstId));
     }, 680);
 
-    // Every time you push him past poke 7 (and every 4th poke after), his realistic hand swats back!
-    if (nextCount === 7 || (nextCount > 7 && (nextCount - 7) % 4 === 0)) {
+    // Earned meltdown reward: realistic hand swats back once you push him to poke 18 (and every 6th poke after)
+    if (nextCount === 18 || (nextCount > 18 && (nextCount - 18) % 6 === 0)) {
       setShowHandSwat(true);
       setHandSwatKey((k) => k + 1);
       if (swatTimerRef.current !== null) {
@@ -209,13 +232,13 @@ export function AvatarScreen({
       }, 950);
     }
 
-    // Slowly cool pokeHeat down if you leave him alone for 8 seconds
+    // Regains composure steadily once you stop prodding him for 5.5s
     if (coolTimerRef.current !== null) {
       window.clearTimeout(coolTimerRef.current);
     }
     coolTimerRef.current = window.setTimeout(() => {
       setPokeHeat(0);
-    }, 8500);
+    }, 5500);
   };
 
   const handleCycleMood = () => {
@@ -400,10 +423,10 @@ export function AvatarScreen({
               <span className="avatar-plinth-sub">
                 {pokeCount === 0
                   ? 'TAP FACE TO POKE'
-                  : pokeCount < 3
-                    ? 'STOP POKING HIM'
-                    : pokeCount < 6
-                      ? 'HE IS SEETHING'
+                  : composureScore > 62
+                    ? 'UNFAZED'
+                    : composureScore > 22
+                      ? 'CRACKING...'
                       : 'TOTAL MELTDOWN'}
               </span>
             </div>
@@ -421,7 +444,7 @@ export function AvatarScreen({
           )}
 
           <div
-            className={`clive-reaction-bubble ${pokeHeat >= 24 ? 'is-furious-bubble' : ''}`}
+            className={`clive-reaction-bubble ${composureScore <= 22 ? 'is-furious-bubble' : ''}`}
             role="status"
             aria-live="polite"
           >

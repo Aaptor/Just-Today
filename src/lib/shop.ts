@@ -340,6 +340,8 @@ export function countAffordableNewItems(
   return count;
 }
 
+const MAX_RAW_ANNOYANCE = 119; // orange (20) + clown (35) + blindfold (32) + trash (32)
+
 export function getCliveAnnoyanceScore(config: AvatarConfig): number {
   const colorAnnoyance =
     COLOR_SHOP.find((item) => item.value === config.color)?.annoyance ?? 0;
@@ -350,16 +352,22 @@ export function getCliveAnnoyanceScore(config: AvatarConfig): number {
   const outfitAnnoyance =
     OUTFIT_SHOP.find((item) => item.value === config.outfit)?.annoyance ?? 0;
 
-  const total =
+  const rawTotal =
     colorAnnoyance + headgearAnnoyance + eyewearAnnoyance + outfitAnnoyance;
-  return Math.max(0, Math.min(100, total));
+  if (rawTotal <= 0) return 0;
+
+  // Thick-skinned PE-teacher ego: single items barely dent his composure;
+  // it takes stacked humiliations (or relentless poking) to crack him.
+  const normalized = Math.min(1, rawTotal / MAX_RAW_ANNOYANCE);
+  const curved = Math.round(Math.pow(normalized, 1.38) * 100);
+  return Math.max(0, Math.min(100, curved));
 }
 
 export function getCliveAnnoyanceLabel(score: number): string {
   if (score <= 0) return 'UNBOTHERED';
-  if (score <= 25) return 'FINE, ACTUALLY';
-  if (score <= 55) return 'NOT AMUSED';
-  if (score <= 84) return 'VISIBLY RATTLED';
+  if (score <= 30) return 'COULDN’T CARE LESS';
+  if (score <= 62) return 'MILDLY RILED';
+  if (score <= 88) return 'LOSING HIS RAG';
   return 'COMPLETELY UNRAVELLED';
 }
 
