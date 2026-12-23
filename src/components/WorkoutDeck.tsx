@@ -1,6 +1,7 @@
 import { type CSSProperties } from 'react';
 import { PATTERN_LABELS } from '../lib/generator';
 import type { PlannedExercise } from '../types';
+import { ExercisePoseIcon } from './ExercisePoseIcon';
 
 export interface DeckEntry {
   item: PlannedExercise;
@@ -163,15 +164,23 @@ export function WorkoutDeck({
             }}
             aria-label={`Complete ${activeEntry.item.exercise.name}`}
           >
-            <h2 className="hero-exercise-name">
-              {activeEntry.item.exercise.name}
-            </h2>
-            <div className="hero-prescription">
-              <span className="hero-sets">{activeEntry.item.sets}</span>
-              <span className="hero-x">×</span>
-              <span className="hero-target">
-                {activeEntry.item.targetLabel}
-              </span>
+            <div className="hero-card-copy">
+              <h2 className="hero-exercise-name">
+                {activeEntry.item.exercise.name}
+              </h2>
+              <div className="hero-prescription">
+                <span className="hero-sets">{activeEntry.item.sets}</span>
+                <span className="hero-x">×</span>
+                <span className="hero-target">
+                  {activeEntry.item.targetLabel}
+                </span>
+              </div>
+            </div>
+            <div className="hero-pose-stage" aria-hidden="true">
+              <ExercisePoseIcon
+                exercise={activeEntry.item.exercise}
+                className="hero-pose-svg"
+              />
             </div>
           </button>
 
@@ -202,9 +211,15 @@ export function WorkoutDeck({
                   style={{ '--card-tilt': tilt } as CSSProperties}
                   onClick={() => onSelectActive(entry.item.instanceId)}
                 >
-                  <span className="hand-card-tag">
-                    {PATTERN_LABELS[entry.item.exercise.pattern]}
-                  </span>
+                  <div className="hand-card-head">
+                    <span className="hand-card-tag">
+                      {PATTERN_LABELS[entry.item.exercise.pattern]}
+                    </span>
+                    <ExercisePoseIcon
+                      exercise={entry.item.exercise}
+                      className="hand-pose-svg"
+                    />
+                  </div>
                   <span className="hand-card-name">
                     {entry.item.exercise.name}
                   </span>

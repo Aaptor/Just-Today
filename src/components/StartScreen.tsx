@@ -26,6 +26,7 @@ interface StartScreenProps {
   onQuickLaunch: () => void;
   onOpenAvatar: () => void;
   onOpenAbout: () => void;
+  onOpenSync: () => void;
 }
 
 const SPLASH_TEXTS = [
@@ -68,6 +69,7 @@ export function StartScreen({
   onQuickLaunch,
   onOpenAvatar,
   onOpenAbout,
+  onOpenSync,
 }: StartScreenProps) {
   const affordableCount = countAffordableNewItems(totalPoints, ownedItems);
 
@@ -127,6 +129,31 @@ export function StartScreen({
           <span className="points-pill">
             {totalPoints.toLocaleString()} pts
           </span>
+          <button
+            type="button"
+            className="sound-btn sync-trigger-btn"
+            onClick={() => {
+              playStepSelect(1);
+              onOpenSync();
+            }}
+            aria-label="Cloud sync and backup"
+            title="Cloud Sync & Backup"
+          >
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path
+                d="M5.5 14.5H14.5A3 3 0 0 0 15 8.6A4.5 4.5 0 0 0 6.3 7.6A3.2 3.2 0 0 0 5.5 14.5Z"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinejoin="miter"
+              />
+              <path
+                d="M10 9.5V13.5M8.2 11.2L10 9.4L11.8 11.2"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="square"
+              />
+            </svg>
+          </button>
           <button
             type="button"
             className={`sound-btn ${soundOn ? '' : 'is-muted'}`}

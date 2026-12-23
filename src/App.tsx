@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AboutScreen } from './components/AboutScreen';
 import { AvatarScreen } from './components/AvatarScreen';
 import { BackgroundDoodles } from './components/BackgroundDoodles';
+import { CloudSyncModal } from './components/CloudSyncModal';
 import { CompletionView } from './components/CompletionView';
 import { GrabCutscene } from './components/GrabCutscene';
 import { HypeLoader } from './components/HypeLoader';
@@ -9,6 +10,11 @@ import { MascotAvatar } from './components/MascotAvatar';
 import { SetupWizard } from './components/SetupWizard';
 import { StartScreen } from './components/StartScreen';
 import { WorkoutDeck } from './components/WorkoutDeck';
+import {
+  type SyncSnapshot,
+  isCloudConfigured,
+  syncWithCloud,
+} from './lib/cloudSync';
 import {
   canSwapExercise,
   createSessionSeed,
@@ -161,6 +167,7 @@ export function App() {
   const [showMenu, setShowMenu] = useState<boolean>(true);
   const [showAbout, setShowAbout] = useState<boolean>(false);
   const [showAvatar, setShowAvatar] = useState<boolean>(false);
+  const [showSync, setShowSync] = useState<boolean>(false);
   const [showWizard, setShowWizard] = useState<boolean>(false);
   const [wizardFromMenu, setWizardFromMenu] = useState<boolean>(true);
   const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(false);
@@ -211,6 +218,37 @@ export function App() {
       }
     };
   }, []);
+
+  const applyMergedSnapshot = useCallback((merged: SyncSnapshot) => {
+    savePreferences(merged.preferences);
+    saveHistory(merged.history);
+    saveAvatarConfig(merged.avatarConfig);
+    saveOwnedAvatarItems(merged.ownedItems);
+    setPreferences(merged.preferences);
+    setHistory(merged.history);
+    setAvatarConfig(merged.avatarConfig);
+    setOwnedItems(merged.ownedItems);
+  }, []);
+
+  useEffect(() => {
+    if (!isCloudConfigured()) return;
+    const localSnapshot: SyncSnapshot = {
+      preferences: loadPreferences(),
+      history: loadHistory(),
+      avatarConfig: loadAvatarConfig(),
+      ownedItems: loadOwnedAvatarItems(),
+      updatedAt: new Date().toISOString(),
+    };
+    syncWithCloud(localSnapshot)
+      .then((res) => {
+        if (res.ok && res.merged) {
+          applyMergedSnapshot(res.merged);
+        }
+      })
+      .catch(() => {
+        // Offline-first: ignore background sync errors
+      });
+  }, [applyMergedSnapshot]);
 
   useEffect(() => {
     savePreferences(preferences);
@@ -515,34 +553,51 @@ export function App() {
 
   if (showMenu) {
     const remainingCount = workout.filter((w) => !w.completed).length;
+    const currentSnapshot: SyncSnapshot = {
+      preferences,
+      history,
+      avatarConfig,
+      ownedItems,
+      updatedAt: new Date().toISOString(),
+    };
     return (
-      <StartScreen
-        totalPoints={history.totalPoints}
-        avatarConfig={avatarConfig}
-        ownedItems={ownedItems}
-        hasActivePlan={hasGeneratedPlan}
-        remainingCount={remainingCount}
-        doneForToday={doneForToday}
-        lastPreferences={preferences}
-        soundOn={soundOn}
-        onToggleSound={handleToggleSound}
-        onStartSetup={() => {
-          launchNewSesh('wizard-from-menu');
-        }}
-        onResumePlan={() => {
-          setShowMenu(false);
-          setShowWizard(false);
-        }}
-        onQuickLaunch={() => launchNewSesh('quick-launch')}
-        onOpenAvatar={() => {
-          setShowMenu(false);
-          setShowAvatar(true);
-        }}
-        onOpenAbout={() => {
-          setShowMenu(false);
-          setShowAbout(true);
-        }}
-      />
+      <>
+        <StartScreen
+          totalPoints={history.totalPoints}
+          avatarConfig={avatarConfig}
+          ownedItems={ownedItems}
+          hasActivePlan={hasGeneratedPlan}
+          remainingCount={remainingCount}
+          doneForToday={doneForToday}
+          lastPreferences={preferences}
+          soundOn={soundOn}
+          onToggleSound={handleToggleSound}
+          onStartSetup={() => {
+            launchNewSesh('wizard-from-menu');
+          }}
+          onResumePlan={() => {
+            setShowMenu(false);
+            setShowWizard(false);
+          }}
+          onQuickLaunch={() => launchNewSesh('quick-launch')}
+          onOpenAvatar={() => {
+            setShowMenu(false);
+            setShowAvatar(true);
+          }}
+          onOpenAbout={() => {
+            setShowMenu(false);
+            setShowAbout(true);
+          }}
+          onOpenSync={() => setShowSync(true)}
+        />
+        {showSync && (
+          <CloudSyncModal
+            snapshot={currentSnapshot}
+            onApplyMerged={applyMergedSnapshot}
+            onClose={() => setShowSync(false)}
+          />
+        )}
+      </>
     );
   }
 
