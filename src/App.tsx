@@ -3,6 +3,7 @@ import { CompletionView } from './components/CompletionView';
 import { ExerciseCard } from './components/ExerciseCard';
 import { HypeLoader } from './components/HypeLoader';
 import { SetupWizard } from './components/SetupWizard';
+import { StartScreen } from './components/StartScreen';
 import {
   canSwapExercise,
   createSessionSeed,
@@ -129,7 +130,9 @@ export function App() {
       initial.preferences.difficulty
     )
   );
-  const [showWizard, setShowWizard] = useState<boolean>(initial.showWizard);
+  const [showMenu, setShowMenu] = useState<boolean>(true);
+  const [showWizard, setShowWizard] = useState<boolean>(false);
+  const [wizardFromMenu, setWizardFromMenu] = useState<boolean>(true);
   const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(false);
   const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
   const [hasGeneratedPlan, setHasGeneratedPlan] = useState<boolean>(
@@ -207,6 +210,28 @@ export function App() {
     setCompletionSnapshot(null);
     setDoneForToday(false);
     setHasGeneratedPlan(true);
+    setShowMenu(false);
+    setShowWizard(false);
+    setIsLoadingPlan(true);
+  };
+
+  const handleQuickLaunch = () => {
+    const nextSeed = doneForToday ? createSessionSeed() : sessionSeed;
+    if (doneForToday) {
+      saveSessionSeed(nextSeed);
+      setSessionSeed(nextSeed);
+    }
+    const nextPlan = generateWorkout(
+      preferences,
+      nextSeed,
+      history.recentExerciseIds
+    );
+    setWorkout(nextPlan);
+    setUndoStack([]);
+    setCompletionSnapshot(null);
+    setDoneForToday(false);
+    setHasGeneratedPlan(true);
+    setShowMenu(false);
     setShowWizard(false);
     setIsLoadingPlan(true);
   };
@@ -317,17 +342,48 @@ export function App() {
     setUndoStack([]);
     setCompletionSnapshot(null);
     setDoneForToday(false);
+    setShowMenu(false);
     setShowWizard(true);
   };
+
+  if (showMenu) {
+    const remainingCount = workout.filter((w) => !w.completed).length;
+    return (
+      <StartScreen
+        totalPoints={history.totalPoints}
+        hasActivePlan={hasGeneratedPlan}
+        remainingCount={remainingCount}
+        doneForToday={doneForToday}
+        lastPreferences={preferences}
+        soundOn={soundOn}
+        onToggleSound={handleToggleSound}
+        onStartSetup={() => {
+          setWizardFromMenu(true);
+          setShowMenu(false);
+          setShowWizard(true);
+        }}
+        onResumePlan={() => {
+          setShowMenu(false);
+          setShowWizard(false);
+        }}
+        onQuickLaunch={handleQuickLaunch}
+      />
+    );
+  }
 
   if (showWizard) {
     return (
       <SetupWizard
         initialPreferences={preferences}
-        canCancel={hasGeneratedPlan}
+        canCancel={true}
         soundOn={soundOn}
         onToggleSound={handleToggleSound}
-        onCancel={() => setShowWizard(false)}
+        onCancel={() => {
+          setShowWizard(false);
+          if (wizardFromMenu || !hasGeneratedPlan) {
+            setShowMenu(true);
+          }
+        }}
         onComplete={handleWizardComplete}
       />
     );
@@ -388,7 +444,10 @@ export function App() {
               <button
                 type="button"
                 className="plan-summary-btn"
-                onClick={() => setShowWizard(true)}
+                onClick={() => {
+                  setWizardFromMenu(false);
+                  setShowWizard(true);
+                }}
                 aria-label="Edit workout settings"
               >
                 <span>{capitalize(preferences.difficulty)}</span>
