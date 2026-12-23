@@ -20,12 +20,26 @@ export type MovementPattern =
   | 'core'
   | 'conditioning';
 
+export type MovementSubType =
+  | 'horizontal'
+  | 'vertical'
+  | 'bilateral'
+  | 'unilateral'
+  | 'anti-extension'
+  | 'anti-rotation'
+  | 'carry'
+  | 'metabolic';
+
+export type LoadProfile = 'strength' | 'hypertrophy' | 'endurance' | 'isometric';
+
 export type PrescriptionType = 'reps' | 'per-side' | 'seconds';
 
 export interface Exercise {
   id: string;
   name: string;
   pattern: MovementPattern;
+  subType: MovementSubType;
+  loadProfile: LoadProfile;
   equipment: Equipment;
   difficulties: Difficulty[];
   prescriptionType: PrescriptionType;

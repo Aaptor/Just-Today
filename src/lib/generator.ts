@@ -6,6 +6,7 @@ import type {
   Exercise,
   LocationPreset,
   MovementPattern,
+  MovementSubType,
   PlannedExercise,
   WorkoutPreferences,
 } from '../types';
@@ -56,24 +57,58 @@ export const PATTERN_LABELS: Record<MovementPattern, string> = {
   squat: 'Legs',
   hinge: 'Glutes & Back',
   core: 'Core',
-  conditioning: 'Full Body',
+  conditioning: 'Finisher',
 };
 
-const DURATION_SLOTS: Record<DurationMinutes, MovementPattern[]> = {
-  20: ['squat', 'push', 'hinge', 'pull', 'core'],
-  40: ['squat', 'push', 'hinge', 'pull', 'core', 'conditioning'],
-  60: ['squat', 'push', 'hinge', 'pull', 'squat', 'push', 'core', 'conditioning'],
+interface SlotSpec {
+  pattern: MovementPattern;
+  preferredSubType?: MovementSubType;
+}
+
+/**
+ * NSCA-aligned full-body sequencing:
+ * 1. Bilateral multi-joint compounds first while fresh
+ * 2. Alternate Lower <-> Upper to manage local fatigue
+ * 3. Pair Horizontal + Vertical upper planes & Bilateral + Unilateral lower stances
+ * 4. Spine-stabilizing Core & Conditioning strictly last
+ */
+const DURATION_SLOTS: Record<DurationMinutes, SlotSpec[]> = {
+  20: [
+    { pattern: 'squat', preferredSubType: 'bilateral' },
+    { pattern: 'push', preferredSubType: 'horizontal' },
+    { pattern: 'hinge', preferredSubType: 'bilateral' },
+    { pattern: 'pull', preferredSubType: 'horizontal' },
+    { pattern: 'core', preferredSubType: 'anti-rotation' },
+  ],
+  40: [
+    { pattern: 'squat', preferredSubType: 'bilateral' },
+    { pattern: 'push', preferredSubType: 'horizontal' },
+    { pattern: 'hinge', preferredSubType: 'bilateral' },
+    { pattern: 'pull', preferredSubType: 'vertical' },
+    { pattern: 'core', preferredSubType: 'anti-extension' },
+    { pattern: 'conditioning', preferredSubType: 'carry' },
+  ],
+  60: [
+    { pattern: 'squat', preferredSubType: 'bilateral' },
+    { pattern: 'push', preferredSubType: 'horizontal' },
+    { pattern: 'hinge', preferredSubType: 'bilateral' },
+    { pattern: 'pull', preferredSubType: 'vertical' },
+    { pattern: 'squat', preferredSubType: 'unilateral' },
+    { pattern: 'push', preferredSubType: 'vertical' },
+    { pattern: 'pull', preferredSubType: 'horizontal' },
+    { pattern: 'core', preferredSubType: 'anti-rotation' },
+  ],
   90: [
-    'squat',
-    'push',
-    'hinge',
-    'pull',
-    'squat',
-    'push',
-    'hinge',
-    'pull',
-    'core',
-    'conditioning',
+    { pattern: 'squat', preferredSubType: 'bilateral' },
+    { pattern: 'push', preferredSubType: 'horizontal' },
+    { pattern: 'hinge', preferredSubType: 'bilateral' },
+    { pattern: 'pull', preferredSubType: 'vertical' },
+    { pattern: 'squat', preferredSubType: 'unilateral' },
+    { pattern: 'push', preferredSubType: 'vertical' },
+    { pattern: 'hinge', preferredSubType: 'unilateral' },
+    { pattern: 'pull', preferredSubType: 'horizontal' },
+    { pattern: 'core', preferredSubType: 'anti-rotation' },
+    { pattern: 'conditioning', preferredSubType: 'carry' },
   ],
 };
 
@@ -114,26 +149,70 @@ export function getPreferencesKey(prefs: WorkoutPreferences): string {
   return `${prefs.difficulty}|${prefs.duration}|${prefs.location}|${sortedEq}`;
 }
 
-function getSets(duration: DurationMinutes, difficulty: Difficulty): number {
-  if (duration === 20) return difficulty === 'easy' ? 2 : 3;
-  if (duration === 40) return difficulty === 'hard' ? 4 : 3;
-  if (duration === 60) return difficulty === 'easy' ? 3 : 4;
+/**
+ * Evidence-based per-exercise set counts keeping total session volume
+ * inside the productive range without junk-volume fatigue.
+ */
+function getSetsForExercise(
+  exercise: Exercise,
+  duration: DurationMinutes,
+  difficulty: Difficulty
+): number {
+  const isFinisher =
+    exercise.pattern === 'core' || exercise.pattern === 'conditioning';
+
+  if (duration === 20) {
+    return difficulty === 'easy' || isFinisher ? 2 : 3;
+  }
+  if (duration === 40) {
+    if (isFinisher) return difficulty === 'hard' ? 3 : 2;
+    return difficulty === 'hard' ? 4 : 3;
+  }
+  if (duration === 60) {
+    if (isFinisher) return 3;
+    return difficulty === 'easy' ? 3 : 4;
+  }
+  // 90 min: 3–4 sets across 10 distinct moves keeps per-muscle volume productive (6–8 sets)
+  if (isFinisher) return 3;
   return difficulty === 'easy' ? 3 : 4;
 }
 
+/**
+ * Evidence-based repetition & duration targets tailored to movement load profile:
+ * - Strength compounds (pull-ups, heavy hinges, overhead press): 6–10 reps
+ * - Hypertrophy compounds (squats, rows, push-ups, RDLs): 8–12 / 15 reps
+ * - Endurance / postural accessories (face pulls, band pull-aparts, bridges): 12–18 reps
+ * - Isometric holds & carries: 25–45 sec
+ */
 function getTargetLabel(exercise: Exercise, difficulty: Difficulty): string {
-  if (exercise.prescriptionType === 'seconds') {
+  if (exercise.prescriptionType === 'seconds' || exercise.loadProfile === 'isometric') {
     const secs =
       difficulty === 'easy' ? 25 : difficulty === 'medium' ? 35 : 45;
     return `${secs} sec`;
   }
+
   if (exercise.prescriptionType === 'per-side') {
-    const reps =
-      difficulty === 'easy' ? 8 : difficulty === 'medium' ? 10 : 12;
+    if (exercise.loadProfile === 'strength') {
+      const reps = difficulty === 'easy' ? 5 : difficulty === 'medium' ? 7 : 9;
+      return `${reps} / side`;
+    }
+    if (exercise.loadProfile === 'endurance') {
+      const reps = difficulty === 'easy' ? 10 : difficulty === 'medium' ? 12 : 15;
+      return `${reps} / side`;
+    }
+    const reps = difficulty === 'easy' ? 8 : difficulty === 'medium' ? 10 : 12;
     return `${reps} / side`;
   }
-  const reps =
-    difficulty === 'easy' ? 10 : difficulty === 'medium' ? 12 : 15;
+
+  if (exercise.loadProfile === 'strength') {
+    const reps = difficulty === 'easy' ? 6 : difficulty === 'medium' ? 8 : 10;
+    return `${reps} reps`;
+  }
+  if (exercise.loadProfile === 'endurance') {
+    const reps = difficulty === 'easy' ? 12 : difficulty === 'medium' ? 15 : 18;
+    return `${reps} reps`;
+  }
+  const reps = difficulty === 'easy' ? 8 : difficulty === 'medium' ? 10 : 12;
   return `${reps} reps`;
 }
 
@@ -183,7 +262,8 @@ function pickWeightedExercise(
   candidates: Exercise[],
   prefs: WorkoutPreferences,
   recentIds: Set<string>,
-  rand: () => number
+  rand: () => number,
+  preferredSubType?: MovementSubType
 ): Exercise {
   const hasGearBeyondBodyweight = prefs.equipment.some(
     (eq) => eq !== 'bodyweight'
@@ -191,12 +271,19 @@ function pickWeightedExercise(
 
   const scored = candidates.map((ex) => {
     let weight = 10;
+    // Strongly avoid repeating recent exercises
     if (recentIds.has(ex.id)) {
       weight *= 0.2;
     }
+    // Strongly prefer the complementary movement plane / stance for balanced programming
+    if (preferredSubType && ex.subType === preferredSubType) {
+      weight *= 3.8;
+    }
+    // Favor using selected equipment when user chose gear beyond bodyweight
     if (hasGearBeyondBodyweight && ex.equipment !== 'bodyweight') {
       weight *= 2.4;
     }
+    // Boost exact difficulty match
     if (ex.difficulties.includes(prefs.difficulty)) {
       weight *= 1.3;
     }
@@ -213,9 +300,8 @@ function pickWeightedExercise(
 }
 
 /**
- * Generates a full-body workout deterministically for a given (sessionSeed, prefs).
- * Switching settings back and forth within the same session returns the exact same plan
- * for each setting combination; only Shuffle or a new session changes the seed.
+ * Generates an NSCA-sequenced, plane-balanced full-body workout deterministically
+ * for a given (sessionSeed, prefs).
  */
 export function generateWorkout(
   prefs: WorkoutPreferences,
@@ -225,7 +311,6 @@ export function generateWorkout(
   const slots = DURATION_SLOTS[prefs.duration];
   const usedIds = new Set<string>();
   const recentSet = new Set<string>(recentExerciseIds);
-  const sets = getSets(prefs.duration, prefs.difficulty);
 
   const combinedSeed = hashString(`${sessionSeed}::${getPreferencesKey(prefs)}`);
   const rand = createSeededRng(combinedSeed);
@@ -233,17 +318,30 @@ export function generateWorkout(
   const plan: PlannedExercise[] = [];
 
   for (let i = 0; i < slots.length; i++) {
-    const pattern = slots[i];
-    const candidates = getEligibleExercises(pattern, prefs, usedIds);
-    if (candidates.length === 0) continue;
+    const slot = slots[i];
+    const allCandidates = getEligibleExercises(slot.pattern, prefs, usedIds);
+    if (allCandidates.length === 0) continue;
 
-    const chosen = pickWeightedExercise(candidates, prefs, recentSet, rand);
+    // Strictly enforce complementary plane/stance when matching exercises exist
+    const subTypeMatches = slot.preferredSubType
+      ? allCandidates.filter((ex) => ex.subType === slot.preferredSubType)
+      : [];
+    const candidates =
+      subTypeMatches.length > 0 ? subTypeMatches : allCandidates;
+
+    const chosen = pickWeightedExercise(
+      candidates,
+      prefs,
+      recentSet,
+      rand,
+      slot.preferredSubType
+    );
     usedIds.add(chosen.id);
 
     plan.push({
       instanceId: `${sessionSeed}-${i}-${chosen.id}`,
       exercise: chosen,
-      sets,
+      sets: getSetsForExercise(chosen, prefs.duration, prefs.difficulty),
       targetLabel: getTargetLabel(chosen, prefs.difficulty),
       completed: false,
     });
@@ -290,15 +388,15 @@ export function swapExerciseInWorkout(
     candidates,
     prefs,
     new Set(recentExerciseIds),
-    Math.random
+    Math.random,
+    current.exercise.subType
   );
-  const sets = getSets(prefs.duration, prefs.difficulty);
 
   const next = [...workout];
   next[index] = {
     instanceId: `swap-${Date.now()}-${replacement.id}`,
     exercise: replacement,
-    sets,
+    sets: getSetsForExercise(replacement, prefs.duration, prefs.difficulty),
     targetLabel: getTargetLabel(replacement, prefs.difficulty),
     completed: false,
   };
