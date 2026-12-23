@@ -1,92 +1,61 @@
 import { type CSSProperties, useState } from 'react';
 import {
+  COLOR_SHOP,
+  EYEWEAR_SHOP,
+  getDraftUnownedCost,
+  HEADGEAR_SHOP,
+  OUTFIT_SHOP,
+} from '../lib/shop';
+import {
   playBack,
   playEquipToggle,
   playStageClear,
   playSwap,
 } from '../lib/sound';
-import { AVATAR_UNLOCK_POINTS } from '../lib/storage';
-import type {
-  AvatarColor,
-  AvatarConfig,
-  AvatarEyewear,
-  AvatarHeadgear,
-  AvatarOutfit,
-} from '../types';
+import type { AvatarConfig, OwnedAvatarItems } from '../types';
 import { AVATAR_COLOR_HEX, MascotAvatar } from './MascotAvatar';
 
 interface AvatarScreenProps {
   currentConfig: AvatarConfig;
+  ownedItems: OwnedAvatarItems;
   totalPoints: number;
   onBack: () => void;
-  onSave: (next: AvatarConfig) => void;
+  onPurchaseAndSave: (nextConfig: AvatarConfig, cost: number) => void;
 }
-
-const COLORS: AvatarColor[] = [
-  'volt',
-  'cyan',
-  'magenta',
-  'solar',
-  'violet',
-  'orange',
-];
-
-const HEADGEAR: { value: AvatarHeadgear; label: string }[] = [
-  { value: 'none', label: 'None' },
-  { value: 'headband', label: 'Headband' },
-  { value: 'cap', label: 'Cap' },
-  { value: 'crown', label: 'Crown' },
-  { value: 'halo', label: 'Halo' },
-  { value: 'horns', label: 'Horns' },
-];
-
-const EYEWEAR: { value: AvatarEyewear; label: string }[] = [
-  { value: 'none', label: 'None' },
-  { value: 'shades', label: 'Shades' },
-  { value: 'visor', label: 'Visor' },
-  { value: 'eyepatch', label: 'Eyepatch' },
-  { value: 'scouter', label: 'Scouter' },
-];
-
-const OUTFITS: { value: AvatarOutfit; label: string }[] = [
-  { value: 'none', label: 'None' },
-  { value: 'hoodie', label: 'Hoodie' },
-  { value: 'chain', label: 'Chain' },
-  { value: 'scarf', label: 'Scarf' },
-  { value: 'cape', label: 'Cape' },
-];
 
 export function AvatarScreen({
   currentConfig,
+  ownedItems,
   totalPoints,
   onBack,
-  onSave,
+  onPurchaseAndSave,
 }: AvatarScreenProps) {
-  const unlocked = totalPoints >= AVATAR_UNLOCK_POINTS;
-  const remaining = Math.max(0, AVATAR_UNLOCK_POINTS - totalPoints);
-
   const [draft, setDraft] = useState<AvatarConfig>(currentConfig);
   const [mood, setMood] = useState<'angry' | 'proud'>('angry');
+
+  const unownedCost = getDraftUnownedCost(draft, ownedItems);
+  const canAfford = totalPoints >= unownedCost;
+  const deficit = Math.max(0, unownedCost - totalPoints);
 
   const handleRandomize = () => {
     playSwap();
     const pick = <T,>(arr: T[]): T =>
       arr[Math.floor(Math.random() * arr.length)];
     setDraft({
-      color: pick(COLORS),
-      headgear: pick(HEADGEAR).value,
-      eyewear: pick(EYEWEAR).value,
-      outfit: pick(OUTFITS).value,
+      color: pick(COLOR_SHOP).value,
+      headgear: pick(HEADGEAR_SHOP).value,
+      eyewear: pick(EYEWEAR_SHOP).value,
+      outfit: pick(OUTFIT_SHOP).value,
     });
   };
 
-  const handleEquip = () => {
-    if (!unlocked) return;
+  const handleConfirm = () => {
+    if (!canAfford) return;
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      navigator.vibrate(15);
+      navigator.vibrate(unownedCost > 0 ? [18, 35, 20] : 12);
     }
     playStageClear();
-    onSave(draft);
+    onPurchaseAndSave(draft, unownedCost);
   };
 
   return (
@@ -103,29 +72,27 @@ export function AvatarScreen({
           >
             ← MENU
           </button>
-          <span className="about-tag">
-            {unlocked ? '// MASCOT STUDIO' : '// PREVIEW MODE'}
-          </span>
+          <div className="start-topbar-right">
+            <span className="about-tag">// MASCOT SHOP</span>
+            <span className="points-pill">
+              {totalPoints.toLocaleString()} pts
+            </span>
+          </div>
         </div>
       </header>
 
       <main className="avatar-main">
-        {!unlocked && (
-          <div className="avatar-lock-banner">
-            <span>
-              LOCKED // REACH {AVATAR_UNLOCK_POINTS.toLocaleString()} PTS TO
-              EQUIP ({remaining.toLocaleString()} PTS TO GO)
-            </span>
-          </div>
-        )}
-
         <section className="avatar-stage">
           <span className="hype-corner tl" aria-hidden="true" />
           <span className="hype-corner tr" aria-hidden="true" />
           <span className="hype-corner bl" aria-hidden="true" />
           <span className="hype-corner br" aria-hidden="true" />
 
-          <MascotAvatar config={draft} mood={mood} className="avatar-preview-svg" />
+          <MascotAvatar
+            config={draft}
+            mood={mood}
+            className="avatar-preview-svg"
+          />
 
           <div className="avatar-stage-controls">
             <button
@@ -143,7 +110,7 @@ export function AvatarScreen({
               className="avatar-mini-btn"
               onClick={handleRandomize}
             >
-              ↻ RANDOMIZE
+              ↻ TRY RANDOM
             </button>
           </div>
         </section>
@@ -152,25 +119,31 @@ export function AvatarScreen({
           <div className="avatar-group">
             <span className="avatar-group-label">// COLOR</span>
             <div className="avatar-chip-row">
-              {COLORS.map((c) => {
-                const info = AVATAR_COLOR_HEX[c];
-                const active = draft.color === c;
+              {COLOR_SHOP.map((item) => {
+                const info = AVATAR_COLOR_HEX[item.value];
+                const active = draft.color === item.value;
+                const isOwned = ownedItems.colors.includes(item.value);
                 return (
                   <button
-                    key={c}
+                    key={item.value}
                     type="button"
-                    className={`avatar-chip ${active ? 'active' : ''}`}
+                    className={`avatar-chip ${active ? 'active' : ''} ${
+                      isOwned ? 'is-owned' : ''
+                    }`}
                     style={{ '--chip-color': info.hex } as CSSProperties}
                     onClick={() => {
                       playEquipToggle(true);
-                      setDraft((prev) => ({ ...prev, color: c }));
+                      setDraft((prev) => ({ ...prev, color: item.value }));
                     }}
                   >
                     <span
                       className="avatar-swatch"
                       style={{ backgroundColor: info.hex }}
                     />
-                    {info.label}
+                    <span>{item.label}</span>
+                    {!isOwned && (
+                      <span className="chip-price">{item.price}</span>
+                    )}
                   </button>
                 );
               })}
@@ -180,19 +153,25 @@ export function AvatarScreen({
           <div className="avatar-group">
             <span className="avatar-group-label">// HEADGEAR</span>
             <div className="avatar-chip-row">
-              {HEADGEAR.map((item) => {
+              {HEADGEAR_SHOP.map((item) => {
                 const active = draft.headgear === item.value;
+                const isOwned = ownedItems.headgear.includes(item.value);
                 return (
                   <button
                     key={item.value}
                     type="button"
-                    className={`avatar-chip ${active ? 'active' : ''}`}
+                    className={`avatar-chip ${active ? 'active' : ''} ${
+                      isOwned ? 'is-owned' : ''
+                    }`}
                     onClick={() => {
                       playEquipToggle(item.value !== 'none');
                       setDraft((prev) => ({ ...prev, headgear: item.value }));
                     }}
                   >
-                    {item.label}
+                    <span>{item.label}</span>
+                    {!isOwned && (
+                      <span className="chip-price">{item.price}</span>
+                    )}
                   </button>
                 );
               })}
@@ -202,19 +181,25 @@ export function AvatarScreen({
           <div className="avatar-group">
             <span className="avatar-group-label">// EYEWEAR</span>
             <div className="avatar-chip-row">
-              {EYEWEAR.map((item) => {
+              {EYEWEAR_SHOP.map((item) => {
                 const active = draft.eyewear === item.value;
+                const isOwned = ownedItems.eyewear.includes(item.value);
                 return (
                   <button
                     key={item.value}
                     type="button"
-                    className={`avatar-chip ${active ? 'active' : ''}`}
+                    className={`avatar-chip ${active ? 'active' : ''} ${
+                      isOwned ? 'is-owned' : ''
+                    }`}
                     onClick={() => {
                       playEquipToggle(item.value !== 'none');
                       setDraft((prev) => ({ ...prev, eyewear: item.value }));
                     }}
                   >
-                    {item.label}
+                    <span>{item.label}</span>
+                    {!isOwned && (
+                      <span className="chip-price">{item.price}</span>
+                    )}
                   </button>
                 );
               })}
@@ -224,19 +209,25 @@ export function AvatarScreen({
           <div className="avatar-group">
             <span className="avatar-group-label">// GEAR</span>
             <div className="avatar-chip-row">
-              {OUTFITS.map((item) => {
+              {OUTFIT_SHOP.map((item) => {
                 const active = draft.outfit === item.value;
+                const isOwned = ownedItems.outfits.includes(item.value);
                 return (
                   <button
                     key={item.value}
                     type="button"
-                    className={`avatar-chip ${active ? 'active' : ''}`}
+                    className={`avatar-chip ${active ? 'active' : ''} ${
+                      isOwned ? 'is-owned' : ''
+                    }`}
                     onClick={() => {
                       playEquipToggle(item.value !== 'none');
                       setDraft((prev) => ({ ...prev, outfit: item.value }));
                     }}
                   >
-                    {item.label}
+                    <span>{item.label}</span>
+                    {!isOwned && (
+                      <span className="chip-price">{item.price}</span>
+                    )}
                   </button>
                 );
               })}
@@ -247,13 +238,15 @@ export function AvatarScreen({
 
       <button
         type="button"
-        className={`wizard-go-bar ${unlocked ? '' : 'is-locked-bar'}`}
-        disabled={!unlocked}
-        onClick={handleEquip}
+        className={`wizard-go-bar ${canAfford ? '' : 'is-locked-bar'}`}
+        disabled={!canAfford}
+        onClick={handleConfirm}
       >
-        {unlocked
-          ? 'EQUIP MASCOT ▸▸'
-          : `UNLOCKS AT ${AVATAR_UNLOCK_POINTS.toLocaleString()} PTS`}
+        {unownedCost === 0
+          ? 'SAVE & EQUIP ▸▸'
+          : canAfford
+            ? `BUY & EQUIP // ${unownedCost.toLocaleString()} PTS ▸▸`
+            : `NEED ${deficit.toLocaleString()} MORE PTS (${unownedCost.toLocaleString()} TOTAL)`}
       </button>
     </div>
   );

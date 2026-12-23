@@ -33,11 +33,13 @@ import {
   getTodayDateKey,
   loadAvatarConfig,
   loadHistory,
+  loadOwnedAvatarItems,
   loadPreferences,
   loadTodayState,
   recordCompletedWorkout,
   saveAvatarConfig,
   saveHistory,
+  saveOwnedAvatarItems,
   savePreferences,
   saveSessionSeed,
   saveTodayState,
@@ -45,6 +47,7 @@ import {
 import type {
   AvatarConfig,
   Equipment,
+  OwnedAvatarItems,
   PlannedExercise,
   WorkoutHistory,
   WorkoutPreferences,
@@ -89,6 +92,9 @@ export function App() {
   const [history, setHistory] = useState(() => loadHistory());
   const [avatarConfig, setAvatarConfig] = useState<AvatarConfig>(() =>
     loadAvatarConfig()
+  );
+  const [ownedItems, setOwnedItems] = useState<OwnedAvatarItems>(() =>
+    loadOwnedAvatarItems()
   );
 
   const [initial] = useState(() => {
@@ -364,12 +370,37 @@ export function App() {
     return (
       <AvatarScreen
         currentConfig={avatarConfig}
+        ownedItems={ownedItems}
         totalPoints={history.totalPoints}
         onBack={() => {
           setShowAvatar(false);
           setShowMenu(true);
         }}
-        onSave={(nextConfig) => {
+        onPurchaseAndSave={(nextConfig, cost) => {
+          const nextOwned: OwnedAvatarItems = {
+            colors: Array.from(new Set([...ownedItems.colors, nextConfig.color])),
+            headgear: Array.from(
+              new Set([...ownedItems.headgear, nextConfig.headgear])
+            ),
+            eyewear: Array.from(
+              new Set([...ownedItems.eyewear, nextConfig.eyewear])
+            ),
+            outfits: Array.from(
+              new Set([...ownedItems.outfits, nextConfig.outfit])
+            ),
+          };
+          saveOwnedAvatarItems(nextOwned);
+          setOwnedItems(nextOwned);
+
+          if (cost > 0) {
+            const nextHistory: WorkoutHistory = {
+              ...history,
+              totalPoints: Math.max(0, history.totalPoints - cost),
+            };
+            saveHistory(nextHistory);
+            setHistory(nextHistory);
+          }
+
           saveAvatarConfig(nextConfig);
           setAvatarConfig(nextConfig);
           setShowAvatar(false);
@@ -403,6 +434,7 @@ export function App() {
       <StartScreen
         totalPoints={history.totalPoints}
         avatarConfig={avatarConfig}
+        ownedItems={ownedItems}
         hasActivePlan={hasGeneratedPlan}
         remainingCount={remainingCount}
         doneForToday={doneForToday}
@@ -462,6 +494,7 @@ export function App() {
         earnedPoints={lastEarnedPoints}
         totalPoints={history.totalPoints}
         avatarConfig={avatarConfig}
+        ownedItems={ownedItems}
         canUndo={completionSnapshot !== null}
         onUndo={handleUndoCompletion}
         onOpenAvatar={() => {

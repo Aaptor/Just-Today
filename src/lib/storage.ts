@@ -5,6 +5,7 @@ import type {
   DurationMinutes,
   Equipment,
   LocationPreset,
+  OwnedAvatarItems,
   SavedDayState,
   WorkoutHistory,
   WorkoutPreferences,
@@ -16,14 +17,20 @@ const DAY_STATE_KEY = 'daily_workout_day_v2';
 const HISTORY_KEY = 'daily_workout_history_v3';
 const SESSION_SEED_KEY = 'daily_workout_session_seed_v1';
 const AVATAR_KEY = 'daily_workout_avatar_v1';
-
-export const AVATAR_UNLOCK_POINTS = 2000;
+const OWNED_AVATAR_KEY = 'daily_workout_owned_avatar_v1';
 
 export const DEFAULT_AVATAR: AvatarConfig = {
   color: 'volt',
   headgear: 'none',
   eyewear: 'none',
   outfit: 'none',
+};
+
+export const DEFAULT_OWNED_AVATAR: OwnedAvatarItems = {
+  colors: ['volt'],
+  headgear: ['none'],
+  eyewear: ['none'],
+  outfits: ['none'],
 };
 
 export const DEFAULT_PREFERENCES: WorkoutPreferences = {
@@ -258,6 +265,38 @@ export function loadAvatarConfig(): AvatarConfig {
 export function saveAvatarConfig(config: AvatarConfig): void {
   try {
     localStorage.setItem(AVATAR_KEY, JSON.stringify(config));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function loadOwnedAvatarItems(): OwnedAvatarItems {
+  try {
+    const raw = localStorage.getItem(OWNED_AVATAR_KEY);
+    if (!raw) return DEFAULT_OWNED_AVATAR;
+    const parsed = JSON.parse(raw) as Partial<OwnedAvatarItems>;
+    return {
+      colors: Array.from(
+        new Set([...DEFAULT_OWNED_AVATAR.colors, ...(parsed.colors ?? [])])
+      ),
+      headgear: Array.from(
+        new Set([...DEFAULT_OWNED_AVATAR.headgear, ...(parsed.headgear ?? [])])
+      ),
+      eyewear: Array.from(
+        new Set([...DEFAULT_OWNED_AVATAR.eyewear, ...(parsed.eyewear ?? [])])
+      ),
+      outfits: Array.from(
+        new Set([...DEFAULT_OWNED_AVATAR.outfits, ...(parsed.outfits ?? [])])
+      ),
+    };
+  } catch {
+    return DEFAULT_OWNED_AVATAR;
+  }
+}
+
+export function saveOwnedAvatarItems(owned: OwnedAvatarItems): void {
+  try {
+    localStorage.setItem(OWNED_AVATAR_KEY, JSON.stringify(owned));
   } catch {
     // Ignore storage errors
   }

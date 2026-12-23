@@ -117,3 +117,10 @@ export interface AvatarConfig {
   eyewear: AvatarEyewear;
   outfit: AvatarOutfit;
 }
+
+export interface OwnedAvatarItems {
+  colors: AvatarColor[];
+  headgear: AvatarHeadgear[];
+  eyewear: AvatarEyewear[];
+  outfits: AvatarOutfit[];
+}

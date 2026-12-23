@@ -798,10 +798,23 @@ button:focus-visible {
   background: rgba(255, 255, 255, 0.1);
 }
 
+.avatar-chip.is-owned {
+  color: var(--text);
+}
+
 .avatar-chip.active {
   background: rgba(200, 255, 46, 0.16);
   border-color: var(--chip-color, var(--accent));
   color: var(--chip-color, var(--accent));
+}
+
+.chip-price {
+  padding: 2px 6px;
+  background: rgba(255, 184, 0, 0.14);
+  color: #ffb800;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 .avatar-swatch {

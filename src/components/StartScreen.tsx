@@ -1,14 +1,19 @@
 import { useMemo } from 'react';
 import { formatDurationShort, LOCATION_PRESETS } from '../lib/generator';
+import { countAffordableNewItems } from '../lib/shop';
 import { playStepSelect } from '../lib/sound';
-import { AVATAR_UNLOCK_POINTS } from '../lib/storage';
-import type { AvatarConfig, WorkoutPreferences } from '../types';
+import type {
+  AvatarConfig,
+  OwnedAvatarItems,
+  WorkoutPreferences,
+} from '../types';
 import { BackgroundDoodles } from './BackgroundDoodles';
 import { MascotAvatar } from './MascotAvatar';
 
 interface StartScreenProps {
   totalPoints: number;
   avatarConfig: AvatarConfig;
+  ownedItems: OwnedAvatarItems;
   hasActivePlan: boolean;
   remainingCount: number;
   doneForToday: boolean;
@@ -22,26 +27,16 @@ interface StartScreenProps {
   onOpenAbout: () => void;
 }
 
-const SPLASH_TEXTS_LOCKED = [
+const SPLASH_TEXTS = [
   'NO SKIPPING LEGS!',
-  '2000 PTS = DRIP UNLOCK!',
+  'SPEND PTS ON DRIP!',
   'ONE MORE REP!',
   'WATER CHECK!',
   'ZERO EXCUSES!',
   'FASTER THAN SCROLLING!',
   'GRIT THOSE TEETH!',
-  'CUSTOMIZE ME AT 2K PTS!',
+  'CROWN AT 2000 PTS!',
   'PROGRESSIVE OVERLOAD!',
-  'JUST TODAY!',
-];
-
-const SPLASH_TEXTS_UNLOCKED = [
-  'MASCOT DRIP UNLOCKED!',
-  'LOOKING SHARP!',
-  'NO SKIPPING LEGS!',
-  'ONE MORE REP!',
-  'WATER CHECK!',
-  'CERTIFIED GRINDER!',
   'JUST TODAY!',
 ];
 
@@ -60,6 +55,7 @@ function formatHudDate(): string {
 export function StartScreen({
   totalPoints,
   avatarConfig,
+  ownedItems,
   hasActivePlan,
   remainingCount,
   doneForToday,
@@ -72,13 +68,14 @@ export function StartScreen({
   onOpenAvatar,
   onOpenAbout,
 }: StartScreenProps) {
-  const avatarUnlocked = totalPoints >= AVATAR_UNLOCK_POINTS;
-  const unlockProgress = Math.min(1, totalPoints / AVATAR_UNLOCK_POINTS);
+  const affordableCount = countAffordableNewItems(totalPoints, ownedItems);
 
   const splashText = useMemo(() => {
-    const pool = avatarUnlocked ? SPLASH_TEXTS_UNLOCKED : SPLASH_TEXTS_LOCKED;
-    return pool[Math.floor(Math.random() * pool.length)];
-  }, [avatarUnlocked]);
+    if (affordableCount > 0 && Math.random() < 0.35) {
+      return `${affordableCount} NEW GEAR READY!`;
+    }
+    return SPLASH_TEXTS[Math.floor(Math.random() * SPLASH_TEXTS.length)];
+  }, [affordableCount]);
 
   const handleStart = () => {
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
@@ -180,12 +177,8 @@ export function StartScreen({
                 playStepSelect(1);
                 onOpenAvatar();
               }}
-              aria-label="Open Mascot Studio"
-              title={
-                avatarUnlocked
-                  ? 'Customize Mascot'
-                  : `Mascot Studio (unlocks at ${AVATAR_UNLOCK_POINTS.toLocaleString()} pts)`
-              }
+              aria-label="Open Mascot Shop"
+              title="Open Mascot Shop"
             >
               <MascotAvatar
                 config={avatarConfig}
@@ -271,30 +264,20 @@ export function StartScreen({
           <div className="start-bottom-cluster">
             <button
               type="button"
-              className={`start-studio-btn ${avatarUnlocked ? 'is-unlocked' : ''}`}
+              className={`start-studio-btn ${affordableCount > 0 ? 'is-unlocked' : ''}`}
               onClick={() => {
                 playStepSelect(2);
                 onOpenAvatar();
               }}
             >
               <span className="start-studio-row">
-                <span>
-                  {avatarUnlocked ? '★ MASCOT' : '🔒 MASCOT'}
-                </span>
+                <span>★ MASCOT SHOP</span>
                 <span className="start-studio-pts">
-                  {avatarUnlocked
-                    ? 'DRIP'
-                    : `${totalPoints.toLocaleString()}/${AVATAR_UNLOCK_POINTS.toLocaleString()}`}
+                  {affordableCount > 0
+                    ? `${affordableCount} AFFORDABLE`
+                    : `${totalPoints.toLocaleString()} PTS`}
                 </span>
               </span>
-              {!avatarUnlocked && (
-                <span className="start-studio-bar" aria-hidden="true">
-                  <span
-                    className="start-studio-fill"
-                    style={{ transform: `scaleX(${unlockProgress})` }}
-                  />
-                </span>
-              )}
             </button>
 
             {!showResume && (

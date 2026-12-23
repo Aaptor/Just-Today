@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AVATAR_UNLOCK_POINTS } from '../lib/storage';
-import type { AvatarConfig } from '../types';
+import { countAffordableNewItems } from '../lib/shop';
+import type { AvatarConfig, OwnedAvatarItems } from '../types';
 import { BackgroundDoodles } from './BackgroundDoodles';
 import { MascotAvatar } from './MascotAvatar';
 
@@ -8,6 +8,7 @@ interface CompletionViewProps {
   earnedPoints: number;
   totalPoints: number;
   avatarConfig: AvatarConfig;
+  ownedItems: OwnedAvatarItems;
   canUndo: boolean;
   onUndo: () => void;
   onOpenAvatar: () => void;
@@ -26,6 +27,7 @@ export function CompletionView({
   earnedPoints,
   totalPoints,
   avatarConfig,
+  ownedItems,
   canUndo,
   onUndo,
   onOpenAvatar,
@@ -37,8 +39,7 @@ export function CompletionView({
     []
   );
   const previousTotal = Math.max(0, totalPoints - earnedPoints);
-  const justUnlockedAvatar =
-    previousTotal < AVATAR_UNLOCK_POINTS && totalPoints >= AVATAR_UNLOCK_POINTS;
+  const affordableCount = countAffordableNewItems(totalPoints, ownedItems);
 
   const [displayEarned, setDisplayEarned] = useState(0);
   const [displayTotal, setDisplayTotal] = useState(previousTotal);
@@ -83,16 +84,16 @@ export function CompletionView({
 
         <p className="completion-points">+{displayEarned} PTS</p>
         <p className="completion-subtitle">
-          TOTAL // {displayTotal.toLocaleString()} PTS
+          BALANCE // {displayTotal.toLocaleString()} PTS
         </p>
 
-        {justUnlockedAvatar && (
+        {affordableCount > 0 && (
           <button
             type="button"
             className="victory-unlock-banner"
             onClick={onOpenAvatar}
           >
-            ★ 2,000 PTS REACHED — MASCOT STUDIO UNLOCKED! ▸▸
+            ★ SPEND POINTS IN MASCOT SHOP ({affordableCount} AVAILABLE) ▸▸
           </button>
         )}
 
