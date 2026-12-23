@@ -194,6 +194,48 @@ const DRAWER_NOTE_PAGES: DrawerNotePage[] = [
     cliveShout:
       'THAT DRAFT WASN’T EVEN FINISHED! GET OUT OF MY DESK DRAWER BEFORE I SIGN YOU UP FOR CROSS-COUNTRY IN HAIL!',
   },
+  {
+    id: 'hairline',
+    dateStamp: 'TUE 7:12 AM · BATHROOM MIRROR',
+    title: 'HAIRLINE LOG (STRICTLY EYES ONLY)',
+    lines: [
+      'Forehead measurement check: Oct 2024 was 7.4cm. Today is 9.1cm. Pretty sure the bathroom lightbulb in Flat 4B is just distorting it. Definitely not receding — just maturing into an alpha dome.',
+      'Two strands swept left-to-right with Tesco Extra-Hold gel STILL reads as a full head of hair from fifteen yards as long as nobody opens the sports-hall fire doors.',
+      'Note to self: NEVER try filling in the crown with a black whiteboard marker before Parents’ Evening again. Sweated through it under the hall lights and had to tell Mrs. Patel it was “tactical rugby mud”.',
+    ],
+    crossedOut: 'Look up budget hair transplant flights from Luton to Istanbul',
+    footnote: 'REAL MEN DON’T GO TO TURKEY. JASON STATHAM LOOKS HARD.',
+    cliveShout:
+      'OI!! PUT THAT PAGE DOWN RIGHT NOW!! IT WAS A PERMANENT MARKER ACCIDENT — I’M NOT BALD, I’M AERODYNAMIC!!',
+  },
+  {
+    id: 'mirror-talks',
+    dateStamp: 'SAT 1:04 AM · 3 CANS OF CARLING',
+    title: 'HALLWAY MIRROR AFFIRMATIONS (BURN THIS)',
+    lines: [
+      'Say it ten times before bed: “You ARE still semi-pro material, Clive. 1998 wasn’t that long ago. The Year 10s DO respect your lanyard. Your calves are still terrifying.”',
+      'Draft poem (DO NOT SHOW ANYONE): “Roses are red, my Astra is grey / Why did you take the Dualit toaster away / Four minutes eighteen was a fair Tesco time / Come back Carol I’ll stop shouting at nine.”',
+      'Also stop blasting ABBA’s Dancing Queen in the Astra in Tesco car park. Nearly got spotted by Liam from 10B — had to slam it onto talkSPORT and pretend I was coughing.',
+    ],
+    crossedOut: 'Rehearse my tough-guy glare in the mirror for 20 mins before Monday assembly',
+    footnote: 'BURN THIS PAGE IMMEDIATELY. DO NOT LEAVE IN DRAWER.',
+    cliveShout:
+      'OH CHRIST ON A BIKE — STOP READING PAGE SEVEN!! I WAS JUST CHECKING THE CAR SPEAKERS FOR BASS RESPONSE!! SHUT IT!!',
+  },
+  {
+    id: 'knees-confession',
+    dateStamp: 'FRI 2:41 PM · LOCKED IN PE CUPBOARD',
+    title: 'THE YEAR 8 ROUNDERS SHOELACE INCIDENT',
+    lines: [
+      'Need to get my story straight. Crouched down on one knee to tie my trainer during Year 8 rounders, BOTH knees cracked like a shotgun and locked solid. Could not physically stand back up.',
+      'Pretended I was “inspecting the pitch drainage” on all fours for fourteen full minutes until the bell rang and everyone left, then rolled onto my stomach and army-crawled to the wooden bench.',
+      'Also had to buy “Comfort Cloud” orthopedic gel insoles from Boots after getting winded climbing the two flights to Flat 4B. Ripped the foam label off so nobody in the staffroom sees.',
+    ],
+    crossedOut: 'Book GP appointment for knees and lower back',
+    footnote: 'IF ANYONE FINDS THIS I AM MOVING TO MILTON KEYNES UNDER A NEW NAME.',
+    cliveShout:
+      'THAT’S IT!! FULL DETENTION FOR LIFE!! I WAS CHECKING THE SOIL MOISTURE ON THAT PITCH!! CLOSE MY BLOODY DRAWER!!',
+  },
 ];
 
 const EFFORT_STAGES = [
@@ -675,7 +717,7 @@ export function AboutScreen({
                   <span className="desk-drawer-title">
                     {drawerOpen
                       ? 'SHUT DRAWER (HIDE NOTEPAD) ▲'
-                      : 'PULL OPEN DRAWER · CRUMPLED NOTEPAD [5 PAGES] ▼'}
+                      : `PULL OPEN DRAWER · CRUMPLED NOTEPAD [${DRAWER_NOTE_PAGES.length} PAGES] ▼`}
                   </span>
                 </span>
                 <span className="desk-drawer-handle" aria-hidden="true" />
