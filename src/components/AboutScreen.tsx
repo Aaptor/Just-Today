@@ -1,7 +1,10 @@
 import type { CSSProperties } from 'react';
 import { playBack, playStepSelect } from '../lib/sound';
+import type { AvatarConfig } from '../types';
+import { MascotAvatar } from './MascotAvatar';
 
 interface AboutScreenProps {
+  avatarConfig: AvatarConfig;
   onBack: () => void;
   onStartSetup: () => void;
 }
@@ -29,7 +32,11 @@ const TRAINING_RULES = [
   },
 ];
 
-export function AboutScreen({ onBack, onStartSetup }: AboutScreenProps) {
+export function AboutScreen({
+  avatarConfig,
+  onBack,
+  onStartSetup,
+}: AboutScreenProps) {
   const handleBack = () => {
     playBack();
     onBack();
@@ -61,8 +68,15 @@ export function AboutScreen({ onBack, onStartSetup }: AboutScreenProps) {
 
       <main className="about-main">
         <section className="about-card about-hero-card tile-enter">
-          <span className="about-kicker">// PURPOSE</span>
-          <h1 className="about-title">ONE PLAN. TODAY ONLY.</h1>
+          <div className="about-hero-row">
+            <div className="about-mascot" aria-hidden="true">
+              <MascotAvatar config={avatarConfig} mood="angry" />
+            </div>
+            <div>
+              <span className="about-kicker">// PURPOSE</span>
+              <h1 className="about-title">ONE PLAN. TODAY ONLY.</h1>
+            </div>
+          </div>
           <p className="about-copy">
             <strong>Just Today</strong> strips away 12-week spreadsheets,
             accounts, and decision fatigue. Pick your difficulty, time, space,

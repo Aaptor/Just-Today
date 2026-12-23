@@ -147,18 +147,21 @@ button:focus-visible {
   background: rgba(255, 46, 99, 0.25);
 }
 
-.start-ghost-word {
+.start-ghost-mascot {
   position: absolute;
-  right: -24px;
-  top: 10%;
-  font-size: clamp(6rem, 26vw, 15rem);
-  font-weight: 800;
-  font-style: italic;
-  letter-spacing: -0.04em;
-  line-height: 0.85;
-  color: rgba(255, 255, 255, 0.025);
-  transform: rotate(-7deg);
+  right: -46px;
+  top: 4%;
+  width: clamp(220px, 56vw, 390px);
+  height: clamp(220px, 56vw, 390px);
+  opacity: 0.085;
+  transform: rotate(12deg);
+  pointer-events: none;
   user-select: none;
+}
+
+.start-ghost-mascot svg {
+  width: 100%;
+  height: 100%;
 }
 
 .start-topbar {
@@ -214,17 +217,29 @@ button:focus-visible {
 }
 
 .start-mark {
-  width: 98px;
-  height: 98px;
+  width: 122px;
+  height: 122px;
   flex-shrink: 0;
   color: var(--accent);
-  filter: drop-shadow(0 0 22px rgba(200, 255, 46, 0.28));
+  filter: drop-shadow(0 0 26px rgba(200, 255, 46, 0.34));
   transform: rotate(-7deg);
+  animation: mascotIdleFloat 3.4s ease-in-out infinite;
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .start-mark:hover {
-  transform: rotate(3deg) scale(1.08);
+  animation-play-state: paused;
+  transform: rotate(4deg) scale(1.1);
+}
+
+@keyframes mascotIdleFloat {
+  0%,
+  100% {
+    transform: rotate(-7deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(-4deg) translateY(-6px);
+  }
 }
 
 .start-mark svg {
@@ -780,6 +795,24 @@ button:focus-visible {
   background: var(--accent);
 }
 
+.about-hero-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.about-mascot {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  transform: rotate(-5deg);
+}
+
+.about-mascot svg {
+  width: 100%;
+  height: 100%;
+}
+
 .about-kicker {
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -868,6 +901,24 @@ button:focus-visible {
   transform: scale(0.94);
 }
 
+.wizard-floating-mascot {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%) rotate(-4deg);
+  z-index: 15;
+  width: 46px;
+  height: 46px;
+  pointer-events: none;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 12px rgba(200, 255, 46, 0.25));
+}
+
+.wizard-floating-mascot svg {
+  width: 100%;
+  height: 100%;
+}
+
 .wizard-floating-sound {
   position: fixed;
   top: max(14px, env(safe-area-inset-top));
@@ -902,7 +953,8 @@ button:focus-visible {
   width: min(86%, 720px);
   height: 100%;
   margin: 0 auto;
-  padding: max(22px, env(safe-area-inset-top)) 0 max(22px, env(safe-area-inset-bottom));
+  padding: max(66px, calc(env(safe-area-inset-top) + 54px)) 0
+    max(22px, env(safe-area-inset-bottom));
   display: grid;
   gap: 12px;
   background: transparent;
@@ -928,7 +980,7 @@ button:focus-visible {
   flex: 1;
   width: min(86%, 720px);
   margin: 0 auto;
-  padding: max(18px, env(safe-area-inset-top)) 0 16px;
+  padding: max(64px, calc(env(safe-area-inset-top) + 52px)) 0 14px;
   grid-template-rows: repeat(6, 1fr);
 }
 
@@ -1097,6 +1149,7 @@ button:focus-visible {
 
 /* ================= FULL-BLEED PLAN SCREEN ================= */
 .plan-screen {
+  position: relative;
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -1104,8 +1157,26 @@ button:focus-visible {
   overflow: hidden;
 }
 
+.plan-ghost-mascot {
+  position: fixed;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  width: min(70vmin, 340px);
+  height: min(70vmin, 340px);
+  opacity: 0.1;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.plan-ghost-mascot svg {
+  width: 100%;
+  height: 100%;
+}
+
 .plan-topbar {
   position: relative;
+  z-index: 5;
   background: rgba(14, 17, 24, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -1300,6 +1371,8 @@ button:focus-visible {
 
 /* ================= EXERCISE BLADES ================= */
 .exercise-band-list {
+  position: relative;
+  z-index: 2;
   list-style: none;
   width: min(94%, 780px);
   margin: 0 auto;
@@ -1749,6 +1822,53 @@ button:focus-visible {
 .crosshair-inner {
   transform-origin: 200px 200px;
   animation: crosshairInnerSpin 3.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.crosshair-mascot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(46vmin, 230px);
+  height: min(46vmin, 230px);
+  transform: translate(-50%, -50%) scale(1.25);
+  opacity: 0;
+  pointer-events: none;
+  animation: crosshairMascotLock 3.2s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+
+.crosshair-mascot svg {
+  width: 100%;
+  height: 100%;
+}
+
+.hype-screen.is-firing .crosshair-mascot {
+  animation: crosshairMascotFire 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes crosshairMascotLock {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.35) rotate(-8deg);
+  }
+  100% {
+    opacity: 0.18;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes crosshairMascotFire {
+  0% {
+    opacity: 0.35;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  50% {
+    opacity: 0.28;
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+  100% {
+    opacity: 0.14;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
 }
 
 .crosshair-shockwave,

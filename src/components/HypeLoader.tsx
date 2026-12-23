@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { playCountdownBeep } from '../lib/sound';
+import type { AvatarConfig } from '../types';
+import { MascotAvatar } from './MascotAvatar';
 
 interface HypeLoaderProps {
+  avatarConfig: AvatarConfig;
   onDone: () => void;
 }
 
@@ -16,7 +19,7 @@ const HYPE_MESSAGES = [
 
 const COUNTDOWN_STEPS: (3 | 2 | 1 | 0)[] = [3, 2, 1, 0];
 
-export function HypeLoader({ onDone }: HypeLoaderProps) {
+export function HypeLoader({ avatarConfig, onDone }: HypeLoaderProps) {
   const startIndex = useMemo(
     () => Math.floor(Math.random() * HYPE_MESSAGES.length),
     []
@@ -114,6 +117,9 @@ export function HypeLoader({ onDone }: HypeLoaderProps) {
             />
           </g>
         </svg>
+        <div className="crosshair-mascot">
+          <MascotAvatar config={avatarConfig} mood="angry" />
+        </div>
         <span className="crosshair-shockwave" />
         <span className="crosshair-flash" />
       </div>

@@ -108,11 +108,16 @@ export function StartScreen({
 
   return (
     <div className="start-screen">
-      {/* Artsy diagonal poster slashes & ghost marks behind the menu */}
+      {/* Artsy diagonal poster slashes & ghost mascot behind the menu */}
       <div className="start-backdrop" aria-hidden="true">
         <span className="start-slash slash-a" />
         <span className="start-slash slash-b" />
-        <span className="start-ghost-word">TODAY</span>
+        <div className="start-ghost-mascot">
+          <MascotAvatar
+            config={avatarConfig}
+            mood={doneForToday ? 'proud' : 'angry'}
+          />
+        </div>
       </div>
 
       <header className="start-topbar">

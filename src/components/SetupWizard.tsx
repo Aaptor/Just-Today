@@ -9,15 +9,18 @@ import {
   saveEquipmentForLocation,
 } from '../lib/storage';
 import type {
+  AvatarConfig,
   Difficulty,
   DurationMinutes,
   Equipment,
   LocationPreset,
   WorkoutPreferences,
 } from '../types';
+import { MascotAvatar } from './MascotAvatar';
 
 interface SetupWizardProps {
   initialPreferences: WorkoutPreferences;
+  avatarConfig: AvatarConfig;
   canCancel: boolean;
   soundOn: boolean;
   onToggleSound: () => void;
@@ -404,6 +407,7 @@ function EquipmentIcon({ equipment }: { equipment: Equipment }) {
 
 export function SetupWizard({
   initialPreferences,
+  avatarConfig,
   canCancel,
   soundOn,
   onToggleSound,
@@ -518,6 +522,10 @@ export function SetupWizard({
           ←
         </button>
       )}
+
+      <div className="wizard-floating-mascot" aria-hidden="true">
+        <MascotAvatar config={avatarConfig} mood="angry" />
+      </div>
 
       <button
         type="button"

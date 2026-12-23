@@ -381,6 +381,7 @@ export function App() {
   if (showAbout) {
     return (
       <AboutScreen
+        avatarConfig={avatarConfig}
         onBack={() => {
           setShowAbout(false);
           setShowMenu(true);
@@ -433,6 +434,7 @@ export function App() {
     return (
       <SetupWizard
         initialPreferences={preferences}
+        avatarConfig={avatarConfig}
         canCancel={true}
         soundOn={soundOn}
         onToggleSound={handleToggleSound}
@@ -448,7 +450,9 @@ export function App() {
   }
 
   if (isLoadingPlan) {
-    return <HypeLoader onDone={handleLoaderDone} />;
+    return (
+      <HypeLoader avatarConfig={avatarConfig} onDone={handleLoaderDone} />
+    );
   }
 
   if (doneForToday) {
@@ -496,6 +500,10 @@ export function App() {
 
   return (
     <div className="plan-screen">
+      <div className="plan-ghost-mascot" aria-hidden="true">
+        <MascotAvatar config={avatarConfig} mood="angry" />
+      </div>
+
       <header className="plan-topbar">
         <div className="plan-topbar-inner">
           <div className="plan-topbar-row">
