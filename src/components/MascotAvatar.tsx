@@ -15,7 +15,7 @@ export const AVATAR_COLOR_HEX: Record<
 
 interface MascotAvatarProps {
   config: AvatarConfig;
-  mood?: 'angry' | 'proud' | 'solemn' | 'furious';
+  mood?: 'angry' | 'proud' | 'solemn' | 'furious' | 'disappointed';
   /** When true (and mood is 'angry'), occasionally drops into a solemn disappointed stare for a few seconds */
   idleSolemn?: boolean;
   className?: string;
@@ -182,6 +182,32 @@ export function MascotAvatar({
             strokeWidth="3.6"
             strokeLinecap="square"
             strokeLinejoin="miter"
+          />
+        </>
+      ) : effectiveMood === 'disappointed' ? (
+        <>
+          {/* Flat unimpressed heavy deadpan brows */}
+          <path
+            d="M30 41H45M51 42.5L66 40"
+            stroke={main}
+            strokeWidth="3.6"
+            strokeLinecap="square"
+          />
+          {/* Heavy upper eyelids + small judging side-eye pupils */}
+          <path
+            d="M32 46.5H44M52 46.5H64"
+            stroke={main}
+            strokeWidth="3"
+            strokeLinecap="square"
+          />
+          <rect x="38" y="48.5" width="4.8" height="3.8" fill={main} />
+          <rect x="58" y="48.5" width="4.8" height="3.8" fill={main} />
+          {/* Tight unimpressed sideways grimace */}
+          <path
+            d="M37 61.5L58 59.5"
+            stroke={main}
+            strokeWidth="3.4"
+            strokeLinecap="square"
           />
         </>
       ) : effectiveMood === 'furious' ? (

@@ -526,6 +526,76 @@ export function playDeadpanSigh(): void {
   playSteelClick(340, { gain: 0.065, decay: 0.03, delay: 0.02, thump: false });
 }
 
+/** Quiet skeptical low two-note chime when the mascot notices it's "you" */
+export function playDisappointedNotice(): void {
+  const audio = getAudio();
+  if (!audio) return;
+  const { ctx, out } = audio;
+  const now = ctx.currentTime;
+
+  const osc = ctx.createOscillator();
+  const amp = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(246.94, now); // B3
+  osc.frequency.exponentialRampToValueAtTime(207.65, now + 0.28); // G#3 dry drop
+
+  amp.gain.setValueAtTime(0.0001, now);
+  amp.gain.linearRampToValueAtTime(0.11, now + 0.025);
+  amp.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+
+  osc.connect(amp);
+  amp.connect(out);
+  osc.start(now);
+  osc.stop(now + 0.36);
+}
+
+/** Reluctant slow collar pick-up: gentle fabric rustle + muted low lift thud */
+export function playReluctantLift(): void {
+  playTransient(0.14, { freq: 720, q: 0.7, gain: 0.14, delay: 0 });
+  playLeatherThud({
+    startFreq: 112,
+    endFreq: 54,
+    duration: 0.2,
+    gain: 0.2,
+    delay: 0.04,
+  });
+  playSteelClick(420, { gain: 0.08, decay: 0.05, delay: 0.05, thump: false });
+}
+
+/** Long weary disappointed exhale + descending flat trombone-like groan */
+export function playHeavyExhale(): void {
+  const audio = getAudio();
+  if (!audio) return;
+  const { ctx, out } = audio;
+  const now = ctx.currentTime;
+
+  // Soft breathy air sigh
+  playTransient(0.32, { freq: 560, q: 0.65, gain: 0.095, delay: 0.02 });
+
+  // Subtle weary descending muted brass groan (very dry, comedic)
+  const osc = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const amp = ctx.createGain();
+
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(196, now); // G3
+  osc.frequency.exponentialRampToValueAtTime(138.59, now + 0.36); // C#3 flat droop
+
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(520, now);
+  filter.frequency.exponentialRampToValueAtTime(220, now + 0.36);
+
+  amp.gain.setValueAtTime(0.0001, now);
+  amp.gain.linearRampToValueAtTime(0.11, now + 0.04);
+  amp.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+
+  osc.connect(filter);
+  filter.connect(amp);
+  amp.connect(out);
+  osc.start(now);
+  osc.stop(now + 0.45);
+}
+
 /** Cushioned drop-and-set-down thud when your trainers hit the floor */
 export function playPutDown(): void {
   playTransient(0.085, { freq: 560, q: 0.75, gain: 0.14, delay: 0 });

@@ -3174,7 +3174,7 @@ button:focus-visible {
   }
 }
 
-/* ================= MASCOT COLLAR-GRAB CINEMATIC CUTSCENE ================= */
+/* ================= MASCOT DISAPPOINTED INSPECTION CUTSCENE ================= */
 .grab-cutscene {
   position: fixed;
   inset: 0;
@@ -3187,7 +3187,7 @@ button:focus-visible {
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
-  animation: grabBackdropIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: grabBackdropIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .grab-cutscene.phase-drop {
@@ -3198,55 +3198,49 @@ button:focus-visible {
   position: absolute;
   inset: -10%;
   background-image: radial-gradient(
-    rgba(255, 255, 255, 0.06) 1.4px,
-    transparent 1.4px
+    rgba(165, 190, 230, 0.055) 1.3px,
+    transparent 1.3px
   );
   background-size: 16px 16px;
-  opacity: 0.7;
+  opacity: 0.75;
   pointer-events: none;
 }
 
-/* Smooth cinematic speedlines */
-.grab-speedlines {
+/* Cool overhead interrogation spotlight beam */
+.grab-spotlight {
   position: absolute;
-  inset: -45%;
-  background: repeating-conic-gradient(
-    from 0deg,
-    transparent 0deg 6deg,
-    rgba(255, 255, 255, 0.05) 6deg 7.8deg,
-    transparent 7.8deg 14deg,
-    color-mix(in srgb, var(--mascot-main, #c8ff2e) 9%, transparent) 14deg 15.6deg
+  inset: 0;
+  background: conic-gradient(
+    from 164deg at 50% -8%,
+    transparent 0deg,
+    rgba(122, 162, 247, 0.12) 12deg,
+    rgba(192, 214, 248, 0.18) 16deg,
+    rgba(122, 162, 247, 0.12) 20deg,
+    transparent 34deg
   );
   opacity: 0;
-  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
-.grab-cutscene.phase-lunge .grab-speedlines,
-.grab-cutscene.phase-grab .grab-speedlines {
-  opacity: 0.78;
-  animation: grabLinesSpin 2.8s linear infinite;
+.grab-cutscene.phase-approach .grab-spotlight {
+  opacity: 0.45;
 }
 
-.grab-cutscene.phase-talk-1 .grab-speedlines {
-  opacity: 0.28;
-  animation: grabLinesSpin 10s linear infinite;
+.grab-cutscene.phase-lift .grab-spotlight,
+.grab-cutscene.phase-judge-1 .grab-spotlight {
+  opacity: 1;
 }
 
-.grab-cutscene.phase-talk-2 .grab-speedlines {
-  opacity: 0.75;
-  background: repeating-conic-gradient(
-    from 0deg,
-    transparent 0deg 5deg,
-    rgba(255, 46, 99, 0.12) 5deg 6.8deg,
-    transparent 6.8deg 12deg,
-    color-mix(in srgb, var(--mascot-main, #c8ff2e) 11%, transparent) 12deg 13.6deg
-  );
-  animation: grabLinesSpin 2.2s linear infinite;
+.grab-cutscene.phase-judge-2 .grab-spotlight {
+  opacity: 0.85;
 }
 
-.grab-cutscene.phase-glare .grab-speedlines,
-.grab-cutscene.phase-drop .grab-speedlines {
+.grab-cutscene.phase-sigh .grab-spotlight {
+  opacity: 0.55;
+}
+
+.grab-cutscene.phase-drop .grab-spotlight {
   opacity: 0;
 }
 
@@ -3254,27 +3248,11 @@ button:focus-visible {
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    circle at 50% 45%,
-    transparent 24%,
-    rgba(4, 6, 10, 0.86) 84%
+    circle at 50% 44%,
+    transparent 20%,
+    rgba(4, 6, 11, 0.9) 82%
   );
   pointer-events: none;
-}
-
-/* Soft high-contrast impact accent flash */
-.grab-impact-flash {
-  position: absolute;
-  inset: 0;
-  z-index: 30;
-  background: var(--mascot-main, #c8ff2e);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.16s ease-out;
-}
-
-.grab-cutscene.is-impact-frame .grab-impact-flash {
-  opacity: 0.48;
-  mix-blend-mode: exclusion;
 }
 
 /* Widescreen 2.35:1 cinema letterbox bars */
@@ -3293,22 +3271,22 @@ button:focus-visible {
   font-size: clamp(0.62rem, 1.8vw, 0.76rem);
   font-weight: 700;
   letter-spacing: 0.14em;
-  color: rgba(244, 246, 250, 0.6);
+  color: rgba(210, 220, 236, 0.56);
   pointer-events: none;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .grab-letterbox.is-top {
   top: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  animation: letterboxTopIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  border-bottom: 1px solid rgba(122, 162, 247, 0.12);
+  animation: letterboxTopIn 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .grab-letterbox.is-bottom {
   bottom: 0;
   justify-content: center;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  animation: letterboxBottomIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  border-top: 1px solid rgba(122, 162, 247, 0.12);
+  animation: letterboxBottomIn 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .grab-cutscene.phase-drop .grab-letterbox.is-top {
@@ -3328,19 +3306,19 @@ button:focus-visible {
 .grab-rec-dot {
   width: 7px;
   height: 7px;
-  background: #ff2e63;
-  animation: recBlink 0.9s steps(2, start) infinite;
+  background: #7aa2f7;
+  animation: recBlink 1.3s ease-in-out infinite;
 }
 
 .grab-cinema-code {
-  color: var(--mascot-main, #c8ff2e);
+  color: rgba(160, 184, 224, 0.72);
 }
 
 .grab-cinema-hint {
-  color: rgba(244, 246, 250, 0.72);
+  color: rgba(210, 220, 236, 0.65);
 }
 
-/* Act I: Record-scratch freeze sting */
+/* Act I: Cold quiet double-take ("oh.") */
 .grab-sting-wrap {
   position: absolute;
   z-index: 20;
@@ -3348,100 +3326,87 @@ button:focus-visible {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  animation: stingPop 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: quietNoticeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.grab-sting-slash {
-  position: absolute;
-  width: min(92vw, 520px);
-  height: 3px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--mascot-main, #c8ff2e),
-    transparent
-  );
-  transform: rotate(-3deg);
-  opacity: 0.7;
-}
-
-.grab-sting-text {
+.grab-sting-text.is-quiet {
   position: relative;
-  padding: 10px 24px;
-  background: #0b0d12;
-  border: 2px solid var(--mascot-main, #c8ff2e);
-  font-size: clamp(1.4rem, 6vw, 2.6rem);
-  font-weight: 800;
-  font-style: italic;
+  padding: 10px 26px;
+  background: rgba(11, 14, 22, 0.92);
+  border: 1px solid rgba(145, 168, 208, 0.3);
+  font-family: var(--font-mono);
+  font-size: clamp(1.25rem, 5vw, 2.05rem);
+  font-weight: 700;
   letter-spacing: 0.08em;
-  color: #f4f6fa;
-  transform: rotate(-2deg);
-  box-shadow: 6px 6px 0 var(--mascot-main, #c8ff2e);
+  color: rgba(236, 242, 250, 0.9);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
 }
 
-/* POV camera stage: lifted smoothly UP on grab, gentle heave on punchline, cushioned drop DOWN */
+/* POV camera stage: smooth deliberate lift, calm inspection, slow resigned drop */
 .grab-pov-stage {
   position: relative;
   z-index: 10;
-  width: min(92vw, 620px);
+  width: min(92vw, 600px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(14px, 3vh, 24px);
+  gap: clamp(14px, 3vh, 22px);
   padding: 56px 0;
   will-change: transform, opacity;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
 }
 
-.grab-cutscene.phase-freeze .grab-pov-stage {
+.grab-cutscene.phase-notice .grab-pov-stage {
   opacity: 0;
-  transform: scale(0.32);
+  transform: scale(0.74) translateY(16px);
 }
 
-.grab-cutscene.phase-lunge .grab-pov-stage {
+.grab-cutscene.phase-approach .grab-pov-stage {
   opacity: 1;
-  animation: povLungeIn 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform: scale(0.95) translateY(4px);
 }
 
-.grab-cutscene.phase-grab .grab-pov-stage {
-  animation: povCollarYank 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.grab-cutscene.phase-lift .grab-pov-stage {
+  opacity: 1;
+  transform: scale(1.02) translateY(-12px);
 }
 
-.grab-cutscene.phase-talk-1 .grab-pov-stage {
-  animation: povSuspendedFloat 2.4s ease-in-out infinite;
+.grab-cutscene.phase-judge-1 .grab-pov-stage {
+  opacity: 1;
+  animation: povGentleInspect 3s ease-in-out infinite;
 }
 
-.grab-cutscene.phase-talk-2 .grab-pov-stage {
-  animation: povPunchlineShake 0.85s ease-in-out infinite;
+.grab-cutscene.phase-judge-2 .grab-pov-stage {
+  opacity: 1;
+  transform: scale(1.04) translateY(-10px);
 }
 
-.grab-cutscene.phase-glare .grab-pov-stage {
-  transform: translateY(-10px) scale(0.98);
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+.grab-cutscene.phase-sigh .grab-pov-stage {
+  opacity: 1;
+  transform: scale(0.98) translateY(-4px);
 }
 
 .grab-cutscene.phase-drop .grab-pov-stage {
-  animation: povSetDown 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: povGentleLower 0.98s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Comic impact stamp on the grab frame */
-.grab-impact-stamp {
+/* Muted deadpan judgment stamp */
+.grab-impact-stamp.is-gloom {
   position: absolute;
-  top: clamp(22px, 5vh, 44px);
-  right: clamp(4px, 3vw, 24px);
+  top: clamp(24px, 5vh, 46px);
+  right: clamp(6px, 3vw, 24px);
   z-index: 18;
-  padding: 5px 14px;
-  background: #ff2e63;
-  color: #f4f6fa;
+  padding: 4px 12px;
+  background: rgba(16, 20, 32, 0.9);
+  border: 1px solid rgba(122, 162, 247, 0.42);
+  color: #a9c2f8;
   font-family: var(--font-mono);
-  font-size: clamp(0.85rem, 2.8vw, 1.15rem);
-  font-weight: 800;
-  font-style: italic;
-  letter-spacing: 0.1em;
-  transform: rotate(8deg);
-  box-shadow: 4px 4px 0 #0b0d12;
-  animation: stampSlam 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  font-size: clamp(0.72rem, 2.2vw, 0.88rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  transform: rotate(3deg);
+  animation: gloomStampIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .grab-mascot-wrap {
@@ -3453,111 +3418,89 @@ button:focus-visible {
 
 .grab-mascot-actor {
   position: relative;
-  width: clamp(168px, 42vw, 250px);
-  height: clamp(168px, 42vw, 250px);
+  width: clamp(164px, 40vw, 236px);
+  height: clamp(164px, 40vw, 236px);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.grab-cutscene.phase-grab .grab-mascot-actor {
-  transform: scale(1.14) rotate(-2deg);
+/* Squinting head tilt on approach & pick-up */
+.grab-cutscene.phase-approach .grab-mascot-actor {
+  transform: scale(0.96) rotate(-5deg);
 }
 
-.grab-cutscene.phase-talk-1 .grab-mascot-actor {
-  transform: scale(1.12) rotate(-1deg);
+.grab-cutscene.phase-lift .grab-mascot-actor {
+  transform: scale(1.06) rotate(-6deg);
 }
 
-.grab-cutscene.phase-talk-2 .grab-mascot-actor {
-  transform: scale(1.26) rotate(1.5deg);
+/* Slow scanning look-over from head to toe */
+.grab-cutscene.phase-judge-1 .grab-mascot-actor {
+  animation: mascotLookOver 2.2s ease-in-out infinite;
 }
 
-.grab-cutscene.phase-glare .grab-mascot-actor {
-  transform: scale(0.98) rotate(0deg);
+/* Slow disappointed head-shake (left -> right -> left -> weary droop) */
+.grab-cutscene.phase-judge-2 .grab-mascot-actor {
+  animation: mascotHeadShake 2.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Weary slumped shoulders / head droop on the sigh */
+.grab-cutscene.phase-sigh .grab-mascot-actor {
+  transform: scale(0.96) translateY(9px) rotate(-2deg);
 }
 
 .grab-cutscene.phase-drop .grab-mascot-actor {
-  transform: scale(0.78) translateY(-14px);
+  transform: scale(0.84) translateY(14px) rotate(0deg);
 }
 
 .grab-mascot-svg {
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 0 36px color-mix(in srgb, var(--mascot-main, #c8ff2e) 32%, transparent));
-  transition: filter 0.48s ease;
+  filter: drop-shadow(0 0 28px rgba(122, 162, 247, 0.22)) saturate(0.84);
+  transition: filter 0.65s ease;
 }
 
-.grab-cutscene.phase-talk-2 .grab-mascot-svg {
-  filter: drop-shadow(0 0 42px rgba(255, 46, 99, 0.42));
+.grab-cutscene.phase-judge-2 .grab-mascot-svg,
+.grab-cutscene.phase-sigh .grab-mascot-svg {
+  filter: drop-shadow(0 0 30px rgba(105, 138, 212, 0.32)) saturate(0.72);
 }
 
-/* Pulsing manga anger vein */
-.grab-anger-vein {
+/* Vertical anime gloom/dread lines drifting gently down beside the mascot's brow */
+.grab-gloom-lines {
   position: absolute;
-  top: 4%;
-  right: 4%;
-  width: clamp(32px, 8vw, 48px);
-  height: clamp(32px, 8vw, 48px);
-  animation: angerPulse 0.85s ease-in-out infinite;
-  transition: width 0.4s ease, height 0.4s ease;
-}
-
-.grab-anger-vein.is-max-rage {
-  width: clamp(40px, 9.5vw, 56px);
-  height: clamp(40px, 9.5vw, 56px);
-  animation: angerPulse 0.55s ease-in-out infinite;
-}
-
-/* Fury sparks shooting out on punchline */
-.grab-sparks {
-  position: absolute;
-  inset: -14%;
+  top: -4%;
+  right: -6%;
+  width: clamp(38px, 9.5vw, 56px);
+  height: clamp(44px, 11vw, 64px);
   pointer-events: none;
+  animation: gloomDrift 1.6s ease-in-out infinite;
 }
 
-.grab-spark {
+.grab-gloom-lines.is-heavy {
+  opacity: 0.95;
+  transform: scale(1.12);
+}
+
+/* Weary geometric exhale puff drifting out of the side of the mascot's face */
+.grab-sigh-cloud {
   position: absolute;
-  width: 11px;
-  height: 11px;
-  background: var(--mascot-main, #c8ff2e);
-  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-}
-
-.grab-spark.s1 {
-  top: 12%;
-  left: 6%;
-  animation: sparkFlyTL 0.9s ease-out infinite;
-}
-
-.grab-spark.s2 {
-  top: 8%;
-  right: 8%;
-  background: #ff2e63;
-  animation: sparkFlyTR 0.82s ease-out infinite 0.14s;
-}
-
-.grab-spark.s3 {
-  bottom: 18%;
-  left: 2%;
-  background: #ff2e63;
-  animation: sparkFlyBL 0.88s ease-out infinite 0.24s;
-}
-
-.grab-spark.s4 {
   bottom: 14%;
-  right: 4%;
-  animation: sparkFlyBR 0.84s ease-out infinite 0.08s;
+  right: -20%;
+  width: clamp(54px, 14vw, 76px);
+  height: auto;
+  pointer-events: none;
+  animation: sighCloudDrift 1.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Kinetic zine speech panel */
+/* Dry deadpan dialogue panel */
 .grab-speech-box {
   position: relative;
   z-index: 15;
-  width: min(88vw, 540px);
-  padding: clamp(16px, 3.6vw, 24px) clamp(18px, 4.4vw, 28px);
-  background: rgba(11, 13, 18, 0.96);
-  border: 2.5px solid var(--mascot-main, #c8ff2e);
+  width: min(88vw, 530px);
+  padding: clamp(16px, 3.6vw, 22px) clamp(18px, 4.4vw, 26px);
+  background: rgba(11, 14, 21, 0.95);
+  border: 1.5px solid rgba(140, 170, 222, 0.36);
   clip-path: polygon(
     14px 0,
     100% 0,
@@ -3566,66 +3509,63 @@ button:focus-visible {
     0 100%,
     0 14px
   );
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.7);
   display: flex;
   flex-direction: column;
   gap: 8px;
   text-align: center;
-  animation: speechSlamIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: speechSlideSmooth 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.grab-speech-box.is-punchline {
-  border-color: #ff2e63;
-  background: rgba(18, 9, 15, 0.98);
-  transform: rotate(-1deg);
-  animation: punchlineBoxSlam 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+.grab-speech-box.is-verdict-box {
+  border-color: rgba(255, 184, 0, 0.44);
+  background: rgba(14, 15, 22, 0.97);
 }
 
 .grab-speech-tag {
   align-self: center;
   padding: 2px 10px;
-  background: var(--mascot-main, #c8ff2e);
-  color: #0b0d12;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.14em;
 }
 
-.grab-speech-tag.is-rage {
-  background: #ff2e63;
-  color: #f4f6fa;
+.grab-speech-tag.is-cool {
+  background: rgba(122, 162, 247, 0.18);
+  color: #a9c2f8;
+  border: 1px solid rgba(122, 162, 247, 0.35);
 }
 
-.grab-speech-text {
-  font-size: clamp(1.18rem, 4.4vw, 1.72rem);
-  font-weight: 800;
-  font-style: italic;
-  line-height: 1.18;
-  letter-spacing: 0.015em;
-  color: #f4f6fa;
+.grab-speech-tag.is-muted-amber {
+  background: rgba(255, 184, 0, 0.16);
+  color: #f6c453;
+  border: 1px solid rgba(255, 184, 0, 0.36);
 }
 
-.grab-speech-text.is-loud {
-  font-size: clamp(1.24rem, 4.7vw, 1.85rem);
-  color: #ffffff;
-  text-shadow: 2px 2px 0 rgba(255, 46, 99, 0.45);
+.grab-speech-text.is-dry {
+  font-size: clamp(1.12rem, 4.1vw, 1.56rem);
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1.28;
+  letter-spacing: 0.005em;
+  color: #edf2f9;
 }
 
-/* Act IV deadpan quiet line */
+/* Act IV resigned quiet sigh line */
 .grab-deadpan-line {
   padding: 10px 20px;
   background: rgba(14, 17, 24, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(140, 170, 222, 0.22);
   font-family: var(--font-mono);
-  font-size: clamp(0.95rem, 3.4vw, 1.22rem);
+  font-size: clamp(0.88rem, 3.2vw, 1.1rem);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  color: rgba(244, 246, 250, 0.85);
-  animation: deadpanAppear 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  letter-spacing: 0.03em;
+  color: rgba(214, 224, 240, 0.86);
+  animation: deadpanAppear 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Giant angular mascot hands gripping left & right viewport edges */
+/* Giant angular mascot hands gingerly picking you up & setting you down */
 .grab-hands-layer {
   position: absolute;
   inset: 0;
@@ -3636,118 +3576,84 @@ button:focus-visible {
 .grab-hand-wrap {
   position: absolute;
   top: 39%;
-  width: clamp(104px, 27vw, 196px);
+  width: clamp(100px, 26vw, 188px);
   transform-origin: center;
   will-change: transform, opacity;
-  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
 }
 
 .grab-hand-wrap.is-left {
   left: -14px;
-  transform: translate3d(-120%, -50%, 0) rotate(-12deg);
+  transform: translate3d(-120%, -50%, 0) rotate(-10deg);
+  opacity: 0;
 }
 
 .grab-hand-wrap.is-right {
   right: -14px;
-  transform: translate3d(120%, -50%, 0) rotate(12deg);
+  transform: translate3d(120%, -50%, 0) rotate(10deg);
+  opacity: 0;
 }
 
 .grab-hand-svg {
   width: 100%;
   height: auto;
   display: block;
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.72));
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.72)) saturate(0.8);
 }
 
 .grab-hand-svg.is-right {
   transform: scaleX(-1);
 }
 
-/* Hands reach smoothly partway in */
-.grab-cutscene.phase-lunge .grab-hand-wrap.is-left {
-  transform: translate3d(-56%, -50%, 0) rotate(-6deg) scale(0.92);
+/* Hands reach slowly in during approach */
+.grab-cutscene.phase-approach .grab-hand-wrap.is-left {
+  opacity: 0.85;
+  transform: translate3d(-52%, -48%, 0) rotate(-5deg) scale(0.94);
 }
 
-.grab-cutscene.phase-lunge .grab-hand-wrap.is-right {
-  transform: translate3d(56%, -50%, 0) rotate(6deg) scale(0.92);
+.grab-cutscene.phase-approach .grab-hand-wrap.is-right {
+  opacity: 0.85;
+  transform: translate3d(52%, -48%, 0) rotate(5deg) scale(0.94);
 }
 
-/* Hands CLAMP smoothly onto the edges of your screen */
-.grab-cutscene.phase-grab .grab-hand-wrap.is-left {
-  animation: handLeftClamp 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+/* Hands hold you smoothly up in the spotlight */
+.grab-cutscene.phase-lift .grab-hand-wrap.is-left,
+.grab-cutscene.phase-judge-1 .grab-hand-wrap.is-left,
+.grab-cutscene.phase-judge-2 .grab-hand-wrap.is-left {
+  opacity: 1;
+  transform: translate3d(-8%, -52%, 0) rotate(0.6deg) scale(1.02);
 }
 
-.grab-cutscene.phase-grab .grab-hand-wrap.is-right {
-  animation: handRightClamp 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.grab-cutscene.phase-lift .grab-hand-wrap.is-right,
+.grab-cutscene.phase-judge-1 .grab-hand-wrap.is-right,
+.grab-cutscene.phase-judge-2 .grab-hand-wrap.is-right {
+  opacity: 1;
+  transform: translate3d(8%, -52%, 0) rotate(-0.6deg) scale(1.02);
 }
 
-/* Hands hold you suspended gently during setup line */
-.grab-cutscene.phase-talk-1 .grab-hand-wrap.is-left {
-  animation: handLeftHold 2.4s ease-in-out infinite;
+/* Slight tired droop in the hands during the sigh */
+.grab-cutscene.phase-sigh .grab-hand-wrap.is-left {
+  opacity: 0.95;
+  transform: translate3d(-15%, -45%, 0) rotate(-3deg) scale(0.99);
 }
 
-.grab-cutscene.phase-talk-1 .grab-hand-wrap.is-right {
-  animation: handRightHold 2.4s ease-in-out infinite;
+.grab-cutscene.phase-sigh .grab-hand-wrap.is-right {
+  opacity: 0.95;
+  transform: translate3d(15%, -45%, 0) rotate(3deg) scale(0.99);
 }
 
-/* Controlled rhythmic collar jostle on punchline */
-.grab-cutscene.phase-talk-2 .grab-hand-wrap.is-left {
-  animation: handLeftShake 0.85s ease-in-out infinite;
-}
-
-.grab-cutscene.phase-talk-2 .grab-hand-wrap.is-right {
-  animation: handRightShake 0.85s ease-in-out infinite;
-}
-
-/* Hands loosen smoothly in deadpan silence */
-.grab-cutscene.phase-glare .grab-hand-wrap.is-left {
-  transform: translate3d(-18%, -48%, 0) rotate(-3deg) scale(0.98);
-}
-
-.grab-cutscene.phase-glare .grab-hand-wrap.is-right {
-  transform: translate3d(18%, -48%, 0) rotate(3deg) scale(0.98);
-}
-
-/* Hands unclamp and release gently off-screen as you drop */
+/* Gentle unclamp and slow release as he sets you back down */
 .grab-cutscene.phase-drop .grab-hand-wrap.is-left {
-  transform: translate3d(-125%, -26%, 0) rotate(-16deg) scale(0.9);
+  transform: translate3d(-115%, -26%, 0) rotate(-14deg) scale(0.92);
   opacity: 0;
-  transition: transform 0.58s cubic-bezier(0.32, 0, 0.67, 0), opacity 0.45s ease;
+  transition: transform 0.72s cubic-bezier(0.32, 0, 0.67, 0), opacity 0.52s ease;
 }
 
 .grab-cutscene.phase-drop .grab-hand-wrap.is-right {
-  transform: translate3d(125%, -26%, 0) rotate(16deg) scale(0.9);
+  transform: translate3d(115%, -26%, 0) rotate(14deg) scale(0.92);
   opacity: 0;
-  transition: transform 0.58s cubic-bezier(0.32, 0, 0.67, 0), opacity 0.45s ease;
+  transition: transform 0.72s cubic-bezier(0.32, 0, 0.67, 0), opacity 0.52s ease;
 }
-
-/* Floor landing dust puffs when put back down */
-.grab-landing-dust {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 120px;
-  z-index: 22;
-  pointer-events: none;
-}
-
-.dust-shard {
-  position: absolute;
-  bottom: 8px;
-  width: 18px;
-  height: 10px;
-  background: rgba(244, 246, 250, 0.52);
-  clip-path: polygon(0 100%, 50% 0, 100% 100%);
-  animation: dustBurst 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.dust-shard.d1 { left: 16%; animation-delay: 0.18s; }
-.dust-shard.d2 { left: 30%; width: 24px; background: var(--mascot-main, #c8ff2e); animation-delay: 0.15s; }
-.dust-shard.d3 { left: 45%; animation-delay: 0.2s; }
-.dust-shard.d4 { left: 56%; width: 22px; background: var(--mascot-main, #c8ff2e); animation-delay: 0.16s; }
-.dust-shard.d5 { left: 70%; animation-delay: 0.2s; }
-.dust-shard.d6 { left: 83%; animation-delay: 0.22s; }
 
 @keyframes grabBackdropIn {
   from { opacity: 0; }
@@ -3755,13 +3661,8 @@ button:focus-visible {
 }
 
 @keyframes grabFadeOut {
-  0%, 52% { opacity: 1; }
+  0%, 48% { opacity: 1; }
   100% { opacity: 0; }
-}
-
-@keyframes grabLinesSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
 }
 
 @keyframes letterboxTopIn {
@@ -3775,120 +3676,64 @@ button:focus-visible {
 }
 
 @keyframes recBlink {
-  0% { opacity: 1; }
-  50% { opacity: 0.15; }
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.2; }
 }
 
-@keyframes stingPop {
-  0% { opacity: 0; transform: scale(1.16) rotate(-3deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0deg); }
-}
-
-@keyframes povLungeIn {
-  0% { opacity: 0; transform: scale(0.32) translateY(30px); }
-  100% { opacity: 1; transform: scale(0.96) translateY(0); }
-}
-
-@keyframes povCollarYank {
-  0% { transform: scale(0.96) translateY(0) rotate(0deg); }
-  38% { transform: scale(1.07) translateY(-19px) rotate(-0.85deg); }
-  72% { transform: scale(1.04) translateY(-13px) rotate(0.4deg); }
-  100% { transform: scale(1.05) translateY(-15px) rotate(0deg); }
-}
-
-@keyframes povSuspendedFloat {
-  0%, 100% { transform: scale(1.05) translateY(-15px) rotate(-0.25deg); }
-  50% { transform: scale(1.055) translateY(-11px) rotate(0.25deg); }
-}
-
-@keyframes povPunchlineShake {
-  0%, 100% { transform: scale(1.06) translate3d(0, -16px, 0) rotate(-0.35deg); }
-  25% { transform: scale(1.07) translate3d(-2px, -19px, 0) rotate(0.4deg); }
-  50% { transform: scale(1.06) translate3d(2px, -14px, 0) rotate(-0.4deg); }
-  75% { transform: scale(1.07) translate3d(-1.5px, -18px, 0) rotate(0.3deg); }
-}
-
-@keyframes povSetDown {
-  0% { transform: translateY(-12px) scale(0.98); opacity: 1; }
-  45% { transform: translateY(20px) scale(0.94); opacity: 1; }
-  70% { transform: translateY(9px) scale(0.96); opacity: 0.85; }
-  100% { transform: translateY(14px) scale(0.93); opacity: 0; }
-}
-
-@keyframes handLeftClamp {
-  0% { transform: translate3d(-56%, -50%, 0) rotate(-6deg) scale(0.92); }
-  55% { transform: translate3d(2%, -54%, 0) rotate(2.5deg) scale(1.07); }
-  100% { transform: translate3d(-6%, -51%, 0) rotate(0.8deg) scale(1.03); }
-}
-
-@keyframes handRightClamp {
-  0% { transform: translate3d(56%, -50%, 0) rotate(6deg) scale(0.92); }
-  55% { transform: translate3d(-2%, -54%, 0) rotate(-2.5deg) scale(1.07); }
-  100% { transform: translate3d(6%, -51%, 0) rotate(-0.8deg) scale(1.03); }
-}
-
-@keyframes handLeftHold {
-  0%, 100% { transform: translate3d(-6%, -51%, 0) rotate(0.8deg) scale(1.03); }
-  50% { transform: translate3d(-7.5%, -49%, 0) rotate(-0.6deg) scale(1.025); }
-}
-
-@keyframes handRightHold {
-  0%, 100% { transform: translate3d(6%, -51%, 0) rotate(-0.8deg) scale(1.03); }
-  50% { transform: translate3d(7.5%, -49%, 0) rotate(0.6deg) scale(1.025); }
-}
-
-@keyframes handLeftShake {
-  0%, 100% { transform: translate3d(-5%, -52%, 0) rotate(1.2deg) scale(1.05); }
-  25% { transform: translate3d(-2.5%, -55%, 0) rotate(2.2deg) scale(1.06); }
-  50% { transform: translate3d(-6.5%, -49%, 0) rotate(-1deg) scale(1.045); }
-  75% { transform: translate3d(-3.5%, -54%, 0) rotate(1.8deg) scale(1.055); }
-}
-
-@keyframes handRightShake {
-  0%, 100% { transform: translate3d(5%, -52%, 0) rotate(-1.2deg) scale(1.05); }
-  25% { transform: translate3d(2.5%, -55%, 0) rotate(-2.2deg) scale(1.06); }
-  50% { transform: translate3d(6.5%, -49%, 0) rotate(1deg) scale(1.045); }
-  75% { transform: translate3d(3.5%, -54%, 0) rotate(-1.8deg) scale(1.055); }
-}
-
-@keyframes stampSlam {
-  0% { opacity: 0; transform: scale(1.45) rotate(14deg); }
-  100% { opacity: 1; transform: scale(1) rotate(8deg); }
-}
-
-@keyframes angerPulse {
-  0%, 100% { transform: scale(1) rotate(-3deg); }
-  50% { transform: scale(1.14) rotate(3deg); }
-}
-
-@keyframes sparkFlyTL {
-  0% { opacity: 0.9; transform: translate(0, 0) scale(1); }
-  100% { opacity: 0; transform: translate(-38px, -32px) scale(0.2); }
-}
-
-@keyframes sparkFlyTR {
-  0% { opacity: 0.9; transform: translate(0, 0) scale(1); }
-  100% { opacity: 0; transform: translate(38px, -30px) scale(0.2); }
-}
-
-@keyframes sparkFlyBL {
-  0% { opacity: 0.9; transform: translate(0, 0) scale(1); }
-  100% { opacity: 0; transform: translate(-42px, 24px) scale(0.2); }
-}
-
-@keyframes sparkFlyBR {
-  0% { opacity: 0.9; transform: translate(0, 0) scale(1); }
-  100% { opacity: 0; transform: translate(42px, 24px) scale(0.2); }
-}
-
-@keyframes speechSlamIn {
-  0% { opacity: 0; transform: translateY(18px) scale(0.94); }
+@keyframes quietNoticeIn {
+  0% { opacity: 0; transform: translateY(8px) scale(0.97); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-@keyframes punchlineBoxSlam {
-  0% { opacity: 0; transform: translateY(12px) scale(1.08) rotate(1.2deg); }
-  100% { opacity: 1; transform: translateY(0) scale(1) rotate(-1deg); }
+@keyframes povGentleInspect {
+  0%, 100% { transform: scale(1.02) translateY(-12px); }
+  50% { transform: scale(1.03) translateY(-8px); }
+}
+
+@keyframes povGentleLower {
+  0% { transform: translateY(-4px) scale(0.98); opacity: 1; }
+  55% { transform: translateY(18px) scale(0.95); opacity: 0.9; }
+  100% { transform: translateY(22px) scale(0.93); opacity: 0; }
+}
+
+/* Mascot tilts head slowly scanning you up and down */
+@keyframes mascotLookOver {
+  0% { transform: scale(1.06) rotate(-6deg) translateY(0); }
+  35% { transform: scale(1.08) rotate(4.5deg) translateY(-4px); }
+  70% { transform: scale(1.06) rotate(-3.5deg) translateY(4px); }
+  100% { transform: scale(1.06) rotate(-6deg) translateY(0); }
+}
+
+/* Classic slow disappointed head-shake (no... no... sigh) */
+@keyframes mascotHeadShake {
+  0% { transform: scale(1.08) translateX(0) rotate(0deg); }
+  20% { transform: scale(1.1) translateX(-10px) rotate(-5.5deg); }
+  45% { transform: scale(1.1) translateX(10px) rotate(5.5deg); }
+  68% { transform: scale(1.09) translateX(-7px) rotate(-3.5deg); }
+  86% { transform: scale(1.07) translateX(3px) rotate(1.5deg); }
+  100% { transform: scale(1.05) translateX(0) translateY(5px) rotate(-1.5deg); }
+}
+
+@keyframes gloomDrift {
+  0%, 100% { transform: translateY(0); opacity: 0.72; }
+  50% { transform: translateY(6px); opacity: 0.96; }
+}
+
+@keyframes sighCloudDrift {
+  0% { opacity: 0; transform: translate(-14px, 6px) scale(0.45); }
+  22% { opacity: 0.92; transform: translate(4px, 0) scale(1); }
+  75% { opacity: 0.7; transform: translate(22px, -8px) scale(1.14); }
+  100% { opacity: 0; transform: translate(34px, -14px) scale(1.24); }
+}
+
+@keyframes gloomStampIn {
+  0% { opacity: 0; transform: translateY(-6px) rotate(3deg); }
+  100% { opacity: 1; transform: translateY(0) rotate(3deg); }
+}
+
+@keyframes speechSlideSmooth {
+  0% { opacity: 0; transform: translateY(14px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes deadpanAppear {
@@ -3896,15 +3741,10 @@ button:focus-visible {
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes dustBurst {
-  0% { opacity: 0.85; transform: translateY(0) scale(0.5); }
-  100% { opacity: 0; transform: translateY(-42px) scale(1.45); }
-}
-
 @media (max-width: 520px) {
   .grab-hand-wrap {
     top: 34%;
-    width: clamp(92px, 28vw, 134px);
+    width: clamp(90px, 27vw, 130px);
   }
 }
 
@@ -4249,11 +4089,11 @@ button:focus-visible {
   .tile-enter-right,
   .hype-message,
   .hype-diamond,
-  .grab-speedlines,
   .grab-pov-stage,
+  .grab-mascot-actor,
   .grab-hand-wrap,
-  .grab-anger-vein,
-  .grab-spark {
+  .grab-gloom-lines,
+  .grab-sigh-cloud {
     animation: none;
   }
 }

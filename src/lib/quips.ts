@@ -86,52 +86,52 @@ export interface GrabCutsceneScript {
 
 const GRAB_SCRIPTS: GrabCutsceneScript[] = [
   {
-    sting: 'WAIT A MINUTE.',
-    stamp: 'YOINKED!',
-    setup: 'OI. COME HERE, YOU ABSOLUTE MUPPET.',
+    sting: 'oh.',
+    stamp: 'OH DEAR',
+    setup: 'Wait... it’s you. Let me get a proper look at you.',
     punchline:
-      'DO NOT PICK HARD AND THEN BOTTLE IT AFTER TWO SETS. I WILL HAUNT YOUR KNEES.',
-    dropOff: 'right. get on with it.',
+      'Honestly, I’ve seen wetter dishcloths with more ambition, mate.',
+    dropOff: '*sigh* ...alright. go pick your little settings then.',
   },
   {
-    sting: 'OH, NO YOU DON’T.',
-    stamp: 'COLLARED!',
-    setup: 'YOU SAID “TOMORROW” YESTERDAY, BRUV.',
+    sting: 'hang on...',
+    stamp: 'YIKES',
+    setup: 'Bloody hell. You’re the one I’m stuck training today?',
     punchline:
-      'BREAKING NEWS: TODAY IS TOMORROW. STOP BEING A WET WIPE AND LIFT SOMETHING.',
-    dropOff: 'go on then.',
+      'I had rock-bottom expectations and somehow you still brought a shovel, bruv.',
+    dropOff: '*sigh* ...fine. let’s see what you can manage.',
   },
   {
-    sting: 'HOLD ON.',
-    stamp: 'CAUGHT!',
-    setup: 'LOOK AT ME. PUT THE EXCUSES IN THE BIN.',
+    sting: 'no way.',
+    stamp: 'TRAGIC',
+    setup: 'Oh dear. Look who finally crawled off the sofa in that state.',
     punchline:
-      'NO SKIPPING LEGS. NO SCROLLING BETWEEN SETS. PROPER GRAFT ONLY. CLEAR?',
-    dropOff: 'good. crack on.',
+      'I’m not even angry, mate. Just deeply embarrassed for the both of us.',
+    dropOff: '*sigh* ...go on then. try to surprise me.',
   },
   {
-    sting: 'OI. YOU.',
-    stamp: 'GRABBED!',
-    setup: 'YEAH YEAH, YOU’RE “KNACKERED”. SO TRAGIC.',
+    sting: 'wait a sec...',
+    stamp: 'GRIM',
+    setup: 'You’re seriously turning up looking like that?',
     punchline:
-      'I DO NOT CARE, MATE. TWENTY MINUTES. STOP FAFFING ABOUT AND MOVE YOUR ARSE.',
-    dropOff: 'now off you pop.',
+      'You look like you get out of breath walking to the kettle. This is gonna be long.',
+    dropOff: '*sigh* ...off you pop. don’t collapse on set one.',
   },
   {
-    sting: 'NOT SO FAST.',
-    stamp: 'LOCKED IN!',
-    setup: 'HOLD STILL, YOU CHEEKY LITTLE GREMLIN.',
+    sting: 'seriously?',
+    stamp: 'NOT IDEAL',
+    setup: 'Right. Hold still a second while I assess the damage.',
     punchline:
-      'I’M WATCHING EVERY SINGLE REP TODAY SO DON’T EVEN THINK ABOUT TAKING THE PISS.',
-    dropOff: 'sort it out.',
+      'Fair play for opening the app, I suppose. Even if the outlook’s a bit grim.',
+    dropOff: '*sigh* ...alright. down you go. crack on.',
   },
   {
-    sting: 'WELL WELL WELL.',
-    stamp: 'NABBED!',
-    setup: 'LOOK WHO FINALLY CRAWLED OFF THE SOFA.',
+    sting: 'oh. great.',
+    stamp: 'UNIMPRESSED',
+    setup: 'Look at that posture, bruv. Proper tragic.',
     punchline:
-      'FAIR PLAY FOR OPENING THE APP, MATE. NOW DON’T RUIN IT BY BEING RUBBISH.',
-    dropOff: 'right. down you go.',
+      'Whatever you pick next, please don’t bottle it after two minutes. I can’t watch.',
+    dropOff: '*sigh* ...right. get on with it then.',
   },
 ];
 

@@ -8,11 +8,11 @@ import {
 } from 'react';
 import { pickGrabScript } from '../lib/quips';
 import {
-  playCutsceneSting,
   playDeadpanSigh,
-  playGrabYoink,
-  playMascotShout,
+  playDisappointedNotice,
+  playHeavyExhale,
   playPutDown,
+  playReluctantLift,
 } from '../lib/sound';
 import type { AvatarConfig } from '../types';
 import { AVATAR_COLOR_HEX, MascotAvatar } from './MascotAvatar';
@@ -23,12 +23,12 @@ interface GrabCutsceneProps {
 }
 
 type CutscenePhase =
-  | 'freeze'
-  | 'lunge'
-  | 'grab'
-  | 'talk-1'
-  | 'talk-2'
-  | 'glare'
+  | 'notice'
+  | 'approach'
+  | 'lift'
+  | 'judge-1'
+  | 'judge-2'
+  | 'sigh'
   | 'drop';
 
 const DROP_DURATION_MS = 1020;
@@ -54,64 +54,57 @@ function GrabHand({
         points="0,46 58,36 66,140 0,132"
         fill="#0B0D12"
         stroke={stroke}
-        strokeWidth="4.8"
+        strokeWidth="4.4"
         strokeLinejoin="miter"
       />
-      {/* Athletic wristband stripe */}
+      {/* Muted wristband stripe */}
       <polygon
         points="36,40 54,37 62,139 44,137"
         fill={accent}
-        fillOpacity="0.92"
+        fillOpacity="0.65"
       />
-      {/* 4 sharp angular clenched fingers gripping the edge of your collar/screen */}
+      {/* Clamped fingers holding you up for inspection */}
       <polygon
         points="58,30 124,22 144,38 136,60 66,60"
         fill="#141824"
         stroke={stroke}
-        strokeWidth="4.8"
+        strokeWidth="4.4"
         strokeLinejoin="miter"
       />
       <polygon
         points="62,60 136,58 150,74 138,96 64,96"
         fill="#141824"
         stroke={stroke}
-        strokeWidth="4.8"
+        strokeWidth="4.4"
         strokeLinejoin="miter"
       />
       <polygon
         points="62,96 132,96 144,110 130,128 64,128"
         fill="#141824"
         stroke={stroke}
-        strokeWidth="4.8"
+        strokeWidth="4.4"
         strokeLinejoin="miter"
       />
       <polygon
         points="58,128 116,128 128,142 114,158 56,152"
         fill="#141824"
         stroke={stroke}
-        strokeWidth="4.8"
+        strokeWidth="4.4"
         strokeLinejoin="miter"
       />
-      {/* Hooked thumb clamping down from above */}
+      {/* Hooked thumb resting on top */}
       <polygon
         points="50,32 88,8 116,18 106,38 62,44"
         fill="#0B0D12"
         stroke={stroke}
-        strokeWidth="4.8"
+        strokeWidth="4.4"
         strokeLinejoin="miter"
       />
-      {/* Bold knuckle highlight ticks */}
+      {/* Knuckle ticks */}
       <path
         d="M106 36V52M112 70V86M108 104V118M98 136V148"
         stroke={stroke}
-        strokeWidth="3.8"
-        strokeLinecap="square"
-      />
-      {/* Tension grip marks on fingertips */}
-      <path
-        d="M126 36L134 42M134 72L142 78M128 106L136 112"
-        stroke={accent}
-        strokeWidth="3"
+        strokeWidth="3.4"
         strokeLinecap="square"
       />
     </svg>
@@ -122,8 +115,7 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
   const script = useMemo(() => pickGrabScript(), []);
   const palette = AVATAR_COLOR_HEX[avatarConfig.color] ?? AVATAR_COLOR_HEX.volt;
 
-  const [phase, setPhase] = useState<CutscenePhase>('freeze');
-  const [impactFlash, setImpactFlash] = useState(false);
+  const [phase, setPhase] = useState<CutscenePhase>('notice');
 
   const doneRef = useRef(false);
   const dropStartedRef = useRef(false);
@@ -140,11 +132,10 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
     if (dropStartedRef.current || doneRef.current) return;
     dropStartedRef.current = true;
     clearTimers();
-    setImpactFlash(false);
     setPhase('drop');
     playPutDown();
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      navigator.vibrate(24);
+      navigator.vibrate(14);
     }
     const finishId = window.setTimeout(() => {
       if (!doneRef.current) {
@@ -156,67 +147,55 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
   }, []);
 
   useEffect(() => {
-    // Act I: Dramatic record-scratch freeze interrupt (10ms timeout avoids StrictMode double-fire)
-    const tSting = window.setTimeout(() => {
-      playCutsceneSting();
-      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        navigator.vibrate(14);
-      }
+    // Act I: Cold quiet double-take ("oh.")
+    const tNotice = window.setTimeout(() => {
+      playDisappointedNotice();
     }, 10);
 
-    // Act II-A: Mascot glides out of the dark straight toward camera
-    const tLunge = window.setTimeout(() => {
-      setPhase('lunge');
-    }, 620);
+    // Act II-A: Mascot glides slowly forward out of the gloom, squinting
+    const tApproach = window.setTimeout(() => {
+      setPhase('approach');
+    }, 760);
 
-    // Act II-B: IMPACT FRAME + TWO-HAND COLLAR YOINK
-    const tGrab = window.setTimeout(() => {
-      setPhase('grab');
-      setImpactFlash(true);
-      playGrabYoink();
+    // Act II-B: Reluctantly picks you up into the interrogation spotlight
+    const tLift = window.setTimeout(() => {
+      setPhase('lift');
+      playReluctantLift();
       if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        navigator.vibrate([30, 25, 45]);
+        navigator.vibrate(20);
       }
-    }, 1140);
+    }, 1360);
 
-    const tFlashOff = window.setTimeout(() => {
-      setImpactFlash(false);
-    }, 1250);
-
-    // Act III-A: Beat 1 — Setup line nose-to-nose
-    const tTalk1 = window.setTimeout(() => {
-      setPhase('talk-1');
-      playMascotShout(false);
-    }, 1760);
-
-    // Act III-B: Beat 2 — Smooth zoom-in + furious punchline
-    const tTalk2 = window.setTimeout(() => {
-      setPhase('talk-2');
-      playMascotShout(true);
-      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        navigator.vibrate([20, 20, 25]);
-      }
-    }, 3760);
-
-    // Act IV: Deadpan solemn silence pause before releasing you
-    const tGlare = window.setTimeout(() => {
-      setPhase('glare');
+    // Act III-A: Slow head-to-toe inspection + dry realization
+    const tJudge1 = window.setTimeout(() => {
+      setPhase('judge-1');
       playDeadpanSigh();
-    }, 6160);
+    }, 2020);
 
-    // Act V: Unclamp & gently drop you back onto the floor
+    // Act III-B: Slow disappointed head-shake + weary exhale puff + brutal verdict
+    const tJudge2 = window.setTimeout(() => {
+      setPhase('judge-2');
+      playHeavyExhale();
+    }, 4080);
+
+    // Act IV: Heavy resigned silence before setting you down
+    const tSigh = window.setTimeout(() => {
+      setPhase('sigh');
+      playDeadpanSigh();
+    }, 6380);
+
+    // Act V: Gently puts you back on the floor and walks off
     const tDrop = window.setTimeout(() => {
       triggerDrop();
-    }, 7080);
+    }, 7160);
 
     timersRef.current = [
-      tSting,
-      tLunge,
-      tGrab,
-      tFlashOff,
-      tTalk1,
-      tTalk2,
-      tGlare,
+      tNotice,
+      tApproach,
+      tLift,
+      tJudge1,
+      tJudge2,
+      tSigh,
       tDrop,
     ];
 
@@ -226,44 +205,41 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
   }, [triggerDrop]);
 
   const handleTap = () => {
-    // Let the grab land, then tapping advances punchline -> or drops smoothly
-    if (phase === 'talk-1') {
+    // Tapping during inspection jumps smoothly to the verdict, then gently drops you
+    if (phase === 'judge-1') {
       clearTimers();
-      setPhase('talk-2');
-      playMascotShout(true);
-      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        navigator.vibrate([20, 20, 25]);
-      }
-      const tGlare = window.setTimeout(() => {
-        setPhase('glare');
+      setPhase('judge-2');
+      playHeavyExhale();
+      const tSigh = window.setTimeout(() => {
+        setPhase('sigh');
         playDeadpanSigh();
-      }, 2400);
+      }, 2300);
       const tDrop = window.setTimeout(() => {
         triggerDrop();
-      }, 3320);
-      timersRef.current = [tGlare, tDrop];
+      }, 3080);
+      timersRef.current = [tSigh, tDrop];
       return;
     }
 
-    if (phase === 'talk-2' || phase === 'glare') {
+    if (phase === 'judge-2' || phase === 'sigh') {
       triggerDrop();
     }
   };
 
   const mascotMood =
-    phase === 'talk-2'
-      ? 'furious'
-      : phase === 'glare' || phase === 'drop'
-        ? 'solemn'
-        : 'angry';
+    phase === 'judge-2' || phase === 'sigh' || phase === 'drop'
+      ? 'disappointed'
+      : 'solemn';
 
-  const showAngerVein = phase === 'grab' || phase === 'talk-1' || phase === 'talk-2';
+  const showGloomLines =
+    phase === 'lift' ||
+    phase === 'judge-1' ||
+    phase === 'judge-2' ||
+    phase === 'sigh';
 
   return (
     <div
-      className={`grab-cutscene phase-${phase} ${
-        impactFlash ? 'is-impact-frame' : ''
-      }`}
+      className={`grab-cutscene is-disappointed-cut phase-${phase}`}
       style={
         {
           '--mascot-main': palette.hex,
@@ -273,39 +249,34 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
       onClick={handleTap}
       role="dialog"
       aria-modal="true"
-      aria-label="Mascot collar grab cutscene"
+      aria-label="Mascot disappointed inspection cutscene"
     >
-      {/* Background comic halftone + dynamic anime speedlines */}
+      {/* Moody overcast interrogation spotlight + halftone grain */}
       <div className="grab-halftone" aria-hidden="true" />
-      <div className="grab-speedlines" aria-hidden="true" />
+      <div className="grab-spotlight" aria-hidden="true" />
       <div className="grab-vignette" aria-hidden="true" />
-
-      {/* Sakuga 1-frame high-contrast impact flash */}
-      <div className="grab-impact-flash" aria-hidden="true" />
 
       {/* Widescreen 2.35:1 cinema letterbox bars */}
       <div className="grab-letterbox is-top" aria-hidden="true">
         <span className="grab-cinema-rec">
-          <span className="grab-rec-dot" />
-          SCENE 01 // MASCOT INTERVENTION
+          <span className="grab-rec-dot is-cool" />
+          SCENE 01 // REALITY CHECK
         </span>
-        <span className="grab-cinema-code">24FPS</span>
+        <span className="grab-cinema-code">SIGH.MP4</span>
       </div>
 
-      {/* Freeze-frame opening sting */}
-      {phase === 'freeze' && (
+      {/* Act I: Quiet cold double-take */}
+      {phase === 'notice' && (
         <div className="grab-sting-wrap">
-          <span className="grab-sting-slash" aria-hidden="true" />
-          <p className="grab-sting-text">{script.sting}</p>
+          <p className="grab-sting-text is-quiet">{script.sting}</p>
         </div>
       )}
 
-      {/* POV camera stage: yanked UP on grab, shaken on punchline, dropped DOWN on release */}
+      {/* POV camera stage: slowly lifted into the spotlight, scanned, sighed at, gently lowered */}
       <div className="grab-pov-stage">
-        {/* Comic impact stamp on the exact grab frame */}
-        {(phase === 'grab' || phase === 'talk-1') && (
-          <span className="grab-impact-stamp" aria-hidden="true">
-            {script.stamp}
+        {(phase === 'lift' || phase === 'judge-1') && (
+          <span className="grab-impact-stamp is-gloom" aria-hidden="true">
+            // {script.stamp}
           </span>
         )}
 
@@ -317,60 +288,75 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
               className="grab-mascot-svg"
             />
 
-            {showAngerVein && (
+            {/* Classic anime vertical dread/disappointment gloom lines (|||) */}
+            {showGloomLines && (
               <svg
-                viewBox="0 0 40 40"
+                viewBox="0 0 56 64"
                 fill="none"
-                className={`grab-anger-vein ${
-                  phase === 'talk-2' ? 'is-max-rage' : ''
+                className={`grab-gloom-lines ${
+                  phase === 'judge-2' || phase === 'sigh' ? 'is-heavy' : ''
                 }`}
                 aria-hidden="true"
               >
                 <path
-                  d="M15 4V14H5M25 4V14H35M15 36V26H5M25 36V26H35"
-                  stroke="#FF2E63"
-                  strokeWidth="4.5"
+                  d="M10 6V48M22 2V58M34 10V52M46 6V42"
+                  stroke="#7AA2F7"
+                  strokeWidth="3.2"
                   strokeLinecap="square"
-                  strokeLinejoin="miter"
+                  opacity="0.78"
                 />
               </svg>
             )}
 
-            {/* Flying fury sparks during close-up shake */}
-            {phase === 'talk-2' && (
-              <div className="grab-sparks" aria-hidden="true">
-                <span className="grab-spark s1" />
-                <span className="grab-spark s2" />
-                <span className="grab-spark s3" />
-                <span className="grab-spark s4" />
-              </div>
+            {/* Animated weary geometric exhale puff on the verdict */}
+            {(phase === 'judge-2' || phase === 'sigh') && (
+              <svg
+                viewBox="0 0 64 40"
+                fill="none"
+                className="grab-sigh-cloud"
+                aria-hidden="true"
+              >
+                <polygon
+                  points="8,24 22,12 42,10 56,18 50,30 26,32"
+                  fill="rgba(180, 198, 224, 0.22)"
+                  stroke="rgba(180, 198, 224, 0.72)"
+                  strokeWidth="2.4"
+                  strokeLinejoin="miter"
+                />
+                <path
+                  d="M2 24H12M18 20H34"
+                  stroke="rgba(180, 198, 224, 0.55)"
+                  strokeWidth="2"
+                  strokeLinecap="square"
+                />
+              </svg>
             )}
           </div>
         </div>
 
-        {/* Kinetic two-beat dialogue panel */}
-        {phase === 'talk-1' && (
-          <div key="beat-1" className="grab-speech-box is-setup">
-            <span className="grab-speech-tag">// LISTEN UP</span>
-            <p className="grab-speech-text">{script.setup}</p>
+        {/* Dry deadpan two-beat dialogue */}
+        {phase === 'judge-1' && (
+          <div key="judge-1" className="grab-speech-box is-gloom-box">
+            <span className="grab-speech-tag is-cool">// INSPECTION</span>
+            <p className="grab-speech-text is-dry">{script.setup}</p>
           </div>
         )}
 
-        {phase === 'talk-2' && (
-          <div key="beat-2" className="grab-speech-box is-punchline">
-            <span className="grab-speech-tag is-rage">// NO EXCUSES</span>
-            <p className="grab-speech-text is-loud">{script.punchline}</p>
+        {phase === 'judge-2' && (
+          <div key="judge-2" className="grab-speech-box is-verdict-box">
+            <span className="grab-speech-tag is-muted-amber">// VERDICT</span>
+            <p className="grab-speech-text is-dry">{script.punchline}</p>
           </div>
         )}
 
-        {(phase === 'glare' || phase === 'drop') && (
-          <div key="beat-glare" className="grab-deadpan-line">
-            “{script.dropOff}”
+        {(phase === 'sigh' || phase === 'drop') && (
+          <div key="beat-sigh" className="grab-deadpan-line">
+            {script.dropOff}
           </div>
         )}
       </div>
 
-      {/* Giant angular mascot hands clamping the left & right edges of your screen */}
+      {/* Giant angular mascot hands gingerly holding you up, then setting you back down */}
       <div className="grab-hands-layer" aria-hidden="true">
         <div className="grab-hand-wrap is-left">
           <GrabHand
@@ -388,25 +374,14 @@ export function GrabCutscene({ avatarConfig, onDone }: GrabCutsceneProps) {
         </div>
       </div>
 
-      {/* Floor landing dust burst when dropped back down */}
-      {phase === 'drop' && (
-        <div className="grab-landing-dust" aria-hidden="true">
-          <span className="dust-shard d1" />
-          <span className="dust-shard d2" />
-          <span className="dust-shard d3" />
-          <span className="dust-shard d4" />
-          <span className="dust-shard d5" />
-          <span className="dust-shard d6" />
-        </div>
-      )}
-
+      {/* Subtle quiet bottom letterbox */}
       <div className="grab-letterbox is-bottom" aria-hidden="true">
         <span className="grab-cinema-hint">
-          {phase === 'talk-1'
+          {phase === 'judge-1'
             ? 'TAP TO CONTINUE ▸'
-            : phase === 'talk-2' || phase === 'glare'
+            : phase === 'judge-2' || phase === 'sigh'
               ? 'TAP TO BE PUT DOWN ▸▸'
-              : 'JUST TODAY // ORIGINAL'}
+              : 'JUST TODAY // REALITY CHECK'}
         </span>
       </div>
     </div>
