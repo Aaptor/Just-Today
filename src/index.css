@@ -9778,3 +9778,365 @@ button:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ===== ARCADE POINTS BANK-IN CELEBRATION ===== */
+.points-pill-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.points-pill.is-banking-catch {
+  clip-path: none;
+  background: var(--red-crimson);
+  border: 2px solid var(--text);
+  color: #ffffff;
+  box-shadow: 3px 3px 0 #0a0908, 0 0 0 2px var(--red-scarlet);
+  animation: pointsPillCatchPop 0.9s cubic-bezier(0.18, 0.89, 0.32, 1.28) both;
+  z-index: 30;
+}
+
+.points-pill-delta {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  padding: 2px 7px;
+  background: #11100f;
+  border: 2px solid var(--red-scarlet);
+  box-shadow: 3px 3px 0 #0a0908;
+  font-family: var(--font-pixel);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  color: var(--red-scarlet);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: pointsDeltaFloat 1.1s steps(10, end) forwards;
+}
+
+.start-studio-btn.is-fresh-unlock-pulse {
+  border-color: var(--red-scarlet);
+  box-shadow: 4px 4px 0 #0a0908, 0 0 0 2px var(--red-scarlet);
+  animation: pointsPillCatchPop 0.7s ease-out both;
+}
+
+.points-bank-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(9, 8, 8, 0.8);
+  cursor: pointer;
+  animation: bankScrimIn 0.2s ease-out both;
+}
+
+.points-bank-overlay.is-phase-flying {
+  background: rgba(9, 8, 8, 0);
+  transition: background-color 0.28s ease-out;
+}
+
+.points-bank-stage {
+  position: relative;
+  width: min(92vw, 390px);
+  padding: 28px 22px 22px;
+  background: #151312;
+  border: 3px solid var(--text);
+  box-shadow: 8px 8px 0 #070606;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  animation: bankStageZoomIn 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.24) both;
+}
+
+.points-bank-overlay.is-phase-locked .points-bank-stage {
+  border-color: var(--red-scarlet);
+  box-shadow: 8px 8px 0 #070606, 0 0 0 3px var(--red-crimson);
+  animation: bankStageSlam 0.34s cubic-bezier(0.18, 0.89, 0.32, 1.35) both;
+}
+
+.points-bank-overlay.is-phase-flying .points-bank-stage {
+  animation: bankStageFlyToTopbar 0.34s cubic-bezier(0.55, 0.05, 0.68, 0.53) forwards;
+}
+
+.points-bank-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--red-scarlet);
+  border-style: solid;
+  border-width: 0;
+}
+
+.points-bank-corner.tl {
+  top: -8px;
+  left: -8px;
+  border-top-width: 3px;
+  border-left-width: 3px;
+}
+
+.points-bank-corner.tr {
+  top: -8px;
+  right: -8px;
+  border-top-width: 3px;
+  border-right-width: 3px;
+}
+
+.points-bank-corner.bl {
+  bottom: -8px;
+  left: -8px;
+  border-bottom-width: 3px;
+  border-left-width: 3px;
+}
+
+.points-bank-corner.br {
+  bottom: -8px;
+  right: -8px;
+  border-bottom-width: 3px;
+  border-right-width: 3px;
+}
+
+.points-bank-kicker {
+  font-family: var(--font-pixel);
+  font-size: 0.92rem;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.points-bank-ticket {
+  display: inline-block;
+  padding: 4px 14px;
+  background: var(--red-crimson);
+  border: 2px solid var(--text);
+  box-shadow: 4px 4px 0 #0a0908;
+  font-family: var(--font-pixel);
+  font-size: 1.35rem;
+  letter-spacing: 0.1em;
+  color: #ffffff;
+  transform: rotate(-2deg);
+  animation: bankTicketDrop 0.32s cubic-bezier(0.18, 0.89, 0.32, 1.28) both;
+}
+
+.points-bank-counter {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 2px;
+  padding: 8px 18px;
+  background: #0d0c0b;
+  border: 2px solid rgba(234, 228, 215, 0.34);
+  box-shadow: inset 0 0 0 2px #1c1a18;
+  min-width: 220px;
+}
+
+.points-bank-counter.is-slammed {
+  border-color: var(--red-scarlet);
+  background: #1a0d0e;
+}
+
+.points-bank-num {
+  font-family: var(--font-pixel);
+  font-size: clamp(2.8rem, 11vw, 3.8rem);
+  line-height: 1;
+  letter-spacing: 0.05em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.points-bank-counter.is-slammed .points-bank-num {
+  color: #ffffff;
+  text-shadow: 3px 3px 0 var(--red-crimson);
+}
+
+.points-bank-unit {
+  font-family: var(--font-pixel);
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  color: var(--red-scarlet);
+}
+
+.points-bank-sub {
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.points-bank-unlock-callout {
+  padding: 3px 10px;
+  background: var(--red-crimson);
+  border: 2px solid var(--text);
+  font-family: var(--font-pixel);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+
+.points-bank-locked-callout {
+  font-family: var(--font-pixel);
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+
+.points-bank-hint {
+  font-family: var(--font-pixel);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: rgba(234, 228, 215, 0.48);
+}
+
+.points-bank-sparks {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.points-bank-spark {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  margin-top: -4px;
+  background: var(--text);
+  border: 1px solid #0a0908;
+  animation: bankSparkBurst 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.points-bank-spark.is-crimson {
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  margin-top: -5px;
+  background: var(--red-scarlet);
+}
+
+.points-bank-spark.is-white {
+  background: #ffffff;
+}
+
+@keyframes bankScrimIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bankStageZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.76) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes bankTicketDrop {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.8) rotate(-4deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(-2deg);
+  }
+}
+
+@keyframes bankStageSlam {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.09);
+  }
+  65% {
+    transform: scale(0.97);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes bankStageFlyToTopbar {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(28vw, -44vh) scale(0.24);
+  }
+}
+
+@keyframes bankSparkBurst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1.1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--spark-x), var(--spark-y)) scale(0.25);
+  }
+}
+
+@keyframes pointsPillCatchPop {
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.36);
+  }
+  55% {
+    transform: scale(0.94);
+  }
+  78% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes pointsDeltaFloat {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.88);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .points-bank-overlay,
+  .points-bank-stage,
+  .points-bank-ticket,
+  .points-bank-spark,
+  .points-pill.is-banking-catch,
+  .points-pill-delta {
+    animation: none !important;
+  }
+}

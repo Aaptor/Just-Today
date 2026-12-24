@@ -1,11 +1,22 @@
-import { useMemo } from 'react';
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   getCliveDisplayTitle,
   hasEntitlement,
 } from '../lib/entitlements';
 import { pickQuip } from '../lib/quips';
 import { countAffordableNewItems } from '../lib/shop';
-import { playStepSelect } from '../lib/sound';
+import {
+  playPointsDepositFinish,
+  playPointsDepositTick,
+  playStepSelect,
+} from '../lib/sound';
 import { pickCustomTitleQuip, SHARON_BOYFRIEND_QUIPS } from '../lib/tipJar';
 import type {
   AvatarConfig,
@@ -34,6 +45,12 @@ interface StartScreenProps {
     text: string;
     mood: 'smug' | 'disappointed' | 'furious';
   } | null;
+  pointsDeposit?: {
+    from: number;
+    earned: number;
+    to: number;
+  } | null;
+  onPointsDepositDone?: () => void;
   onToggleSound: () => void;
   onStartSetup: () => void;
   onStartFailureMode: () => void;
@@ -85,6 +102,8 @@ export function StartScreen({
   showCliveQuip = true,
   supporterPerks,
   menuToast,
+  pointsDeposit = null,
+  onPointsDepositDone,
   onToggleSound,
   onStartSetup,
   onStartFailureMode,
@@ -96,6 +115,144 @@ export function StartScreen({
   onOpenTipJar,
 }: StartScreenProps) {
   const affordableCount = countAffordableNewItems(totalPoints, ownedItems);
+  const previousAffordableCount = pointsDeposit
+    ? countAffordableNewItems(pointsDeposit.from, ownedItems)
+    : affordableCount;
+  const newlyUnlockedGear = Math.max(
+    0,
+    affordableCount - previousAffordableCount
+  );
+
+  // 2-stage Arcade Points Bank-In animation when returning from a completed workout
+  const [bankPhase, setBankPhase] = useState<
+    'idle' | 'counting' | 'locked' | 'flying' | 'caught'
+  >(() => (pointsDeposit && pointsDeposit.earned > 0 ? 'counting' : 'idle'));
+  const [bankDisplayPts, setBankDisplayPts] = useState<number>(() =>
+    pointsDeposit && pointsDeposit.earned > 0 ? pointsDeposit.from : totalPoints
+  );
+  const [caughtDelta, setCaughtDelta] = useState<number | null>(null);
+  const bankTimersRef = useRef<number[]>([]);
+  const bankRafRef = useRef<number | null>(null);
+  const depositFinishedRef = useRef<boolean>(false);
+
+  const clearBankTimers = useCallback(() => {
+    bankTimersRef.current.forEach((id) => window.clearTimeout(id));
+    bankTimersRef.current = [];
+    if (bankRafRef.current !== null) {
+      cancelAnimationFrame(bankRafRef.current);
+      bankRafRef.current = null;
+    }
+  }, []);
+
+  const finishBankIntoPill = useCallback(
+    (earned: number, finalTotal: number, playFinishChime: boolean) => {
+      if (depositFinishedRef.current) return;
+      depositFinishedRef.current = true;
+      clearBankTimers();
+      setBankDisplayPts(finalTotal);
+      setBankPhase('caught');
+      setCaughtDelta(earned);
+      if (playFinishChime) {
+        playPointsDepositFinish();
+      }
+      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+        navigator.vibrate([16, 24, 18]);
+      }
+      const settleId = window.setTimeout(() => {
+        setBankPhase('idle');
+        setCaughtDelta(null);
+        onPointsDepositDone?.();
+      }, 1150);
+      bankTimersRef.current.push(settleId);
+    },
+    [clearBankTimers, onPointsDepositDone]
+  );
+
+  useEffect(() => {
+    if (!pointsDeposit || pointsDeposit.earned <= 0) {
+      setBankDisplayPts(totalPoints);
+      return;
+    }
+
+    depositFinishedRef.current = false;
+    clearBankTimers();
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      finishBankIntoPill(pointsDeposit.earned, pointsDeposit.to, true);
+      return;
+    }
+
+    setBankPhase('counting');
+    setBankDisplayPts(pointsDeposit.from);
+    setCaughtDelta(null);
+
+    const startDelay = 240;
+    const countDuration = Math.min(
+      1150,
+      Math.max(680, 520 + pointsDeposit.earned * 1.4)
+    );
+    let lastTickAt = 0;
+
+    const kickId = window.setTimeout(() => {
+      const startTime = performance.now();
+      const step = (now: number) => {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / countDuration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const current = Math.round(
+          pointsDeposit.from + pointsDeposit.earned * eased
+        );
+        setBankDisplayPts(current);
+
+        // Rising crisp steel-counter ticks throttled so audio stays clean
+        if (now - lastTickAt >= 68 && t < 0.98) {
+          lastTickAt = now;
+          playPointsDepositTick(t);
+        }
+
+        if (t < 1) {
+          bankRafRef.current = requestAnimationFrame(step);
+        } else {
+          setBankDisplayPts(pointsDeposit.to);
+          setBankPhase('locked');
+          playPointsDepositFinish();
+          if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+            navigator.vibrate([18, 28, 22]);
+          }
+
+          const flyId = window.setTimeout(() => {
+            setBankPhase('flying');
+            const catchId = window.setTimeout(() => {
+              finishBankIntoPill(pointsDeposit.earned, pointsDeposit.to, false);
+            }, 340);
+            bankTimersRef.current.push(catchId);
+          }, 720);
+          bankTimersRef.current.push(flyId);
+        }
+      };
+
+      bankRafRef.current = requestAnimationFrame(step);
+    }, startDelay);
+
+    bankTimersRef.current.push(kickId);
+
+    return () => {
+      clearBankTimers();
+    };
+  }, [pointsDeposit, totalPoints, clearBankTimers, finishBankIntoPill]);
+
+  const showBankOverlay =
+    Boolean(pointsDeposit && pointsDeposit.earned > 0) &&
+    (bankPhase === 'counting' ||
+      bankPhase === 'locked' ||
+      bankPhase === 'flying');
+  const pillDisplayValue =
+    bankPhase === 'counting' || bankPhase === 'locked' || bankPhase === 'flying'
+      ? (pointsDeposit?.from ?? totalPoints)
+      : totalPoints;
 
   const splashText = useMemo(() => {
     if (affordableCount > 0 && Math.random() < 0.35) {
@@ -170,8 +327,19 @@ export function StartScreen({
         <span className="start-date">{formatHudDate()}</span>
 
         <div className="start-topbar-right">
-          <span className="points-pill">
-            {totalPoints.toLocaleString()} pts
+          <span className="points-pill-wrap">
+            <span
+              className={`points-pill ${
+                bankPhase === 'caught' ? 'is-banking-catch' : ''
+              }`}
+            >
+              {pillDisplayValue.toLocaleString()} pts
+            </span>
+            {bankPhase === 'caught' && caughtDelta !== null && (
+              <span className="points-pill-delta" aria-hidden="true">
+                +{caughtDelta.toLocaleString()}
+              </span>
+            )}
           </span>
           <button
             type="button"
@@ -457,7 +625,11 @@ export function StartScreen({
           <div className="start-bottom-cluster">
             <button
               type="button"
-              className={`start-studio-btn ${affordableCount > 0 ? 'is-unlocked' : ''}`}
+              className={`start-studio-btn ${affordableCount > 0 ? 'is-unlocked' : ''} ${
+                bankPhase === 'caught' && newlyUnlockedGear > 0
+                  ? 'is-fresh-unlock-pulse'
+                  : ''
+              }`}
               onClick={() => {
                 playStepSelect(2);
                 onOpenAvatar();
@@ -503,6 +675,92 @@ export function StartScreen({
           </button>
         </div>
       </main>
+
+      {showBankOverlay && pointsDeposit && (
+        <div
+          className={`points-bank-overlay is-phase-${bankPhase}`}
+          role="status"
+          aria-live="polite"
+          onClick={() =>
+            finishBankIntoPill(
+              pointsDeposit.earned,
+              pointsDeposit.to,
+              bankPhase === 'counting'
+            )
+          }
+        >
+          <div className="points-bank-stage">
+            <span className="points-bank-corner tl" aria-hidden="true" />
+            <span className="points-bank-corner tr" aria-hidden="true" />
+            <span className="points-bank-corner bl" aria-hidden="true" />
+            <span className="points-bank-corner br" aria-hidden="true" />
+
+            <span className="points-bank-kicker">
+              {bankPhase === 'locked' || bankPhase === 'flying'
+                ? '// ★ POINTS BANKED'
+                : '// DEPOSITING WORKOUT POINTS'}
+            </span>
+
+            <span className="points-bank-ticket">
+              +{pointsDeposit.earned.toLocaleString()} PTS
+            </span>
+
+            <div
+              className={`points-bank-counter ${
+                bankPhase === 'locked' ? 'is-slammed' : ''
+              }`}
+            >
+              <span className="points-bank-num">
+                {bankDisplayPts.toLocaleString()}
+              </span>
+              <span className="points-bank-unit">PTS</span>
+            </div>
+
+            <div className="points-bank-sub">
+              {bankPhase === 'locked' || bankPhase === 'flying' ? (
+                newlyUnlockedGear > 0 ? (
+                  <span className="points-bank-unlock-callout">
+                    ★ {newlyUnlockedGear} NEW WARDROBE ITEM
+                    {newlyUnlockedGear === 1 ? '' : 'S'} AFFORDABLE!
+                  </span>
+                ) : (
+                  <span className="points-bank-locked-callout">
+                    ★ BALANCE UPDATED · {pointsDeposit.from.toLocaleString()} →{' '}
+                    {pointsDeposit.to.toLocaleString()}
+                  </span>
+                )
+              ) : (
+                <span className="points-bank-hint">TAP ANYWHERE TO SKIP</span>
+              )}
+            </div>
+
+            {bankPhase === 'locked' && (
+              <div className="points-bank-sparks" aria-hidden="true">
+                {Array.from({ length: 12 }).map((_, i) => {
+                  const angle = (i / 12) * Math.PI * 2;
+                  const dist = i % 2 === 0 ? 118 : 88;
+                  const tx = Math.round(Math.cos(angle) * dist);
+                  const ty = Math.round(Math.sin(angle) * dist);
+                  return (
+                    <span
+                      key={i}
+                      className={`points-bank-spark ${
+                        i % 3 === 0 ? 'is-crimson' : i % 3 === 1 ? 'is-white' : ''
+                      }`}
+                      style={
+                        {
+                          '--spark-x': `${tx}px`,
+                          '--spark-y': `${ty}px`,
+                        } as CSSProperties
+                      }
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

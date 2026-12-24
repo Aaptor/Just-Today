@@ -752,3 +752,22 @@ export function playArcadeClash(): void {
   wOsc.start(now + 0.035);
   wOsc.stop(now + 0.24);
 }
+
+/** Crisp rising mechanical counter tick as points roll up into the player's bank */
+export function playPointsDepositTick(progress: number): void {
+  const clamped = Math.max(0, Math.min(1, progress));
+  const idx = Math.min(
+    STEEL_CHIME_SCALE.length - 1,
+    Math.floor(clamped * (STEEL_CHIME_SCALE.length - 1))
+  );
+  const baseFreq = STEEL_CHIME_SCALE[idx] * (1 + clamped * 0.12);
+  playSteelClick(baseFreq, { gain: 0.085, decay: 0.032, thump: false });
+}
+
+/** Heavy cash-register / barbell lock-in chord when banked points finish tallying */
+export function playPointsDepositFinish(): void {
+  playLeatherThud({ startFreq: 150, endFreq: 44, duration: 0.16, gain: 0.24 });
+  playSteelChime(880.0, { gain: 0.17, decay: 0.42, delay: 0 });
+  playSteelChime(1174.66, { gain: 0.2, decay: 0.68, delay: 0.075 });
+  playSteelClick(1480, { gain: 0.12, decay: 0.055, delay: 0.07, thump: false });
+}

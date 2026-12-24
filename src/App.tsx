@@ -243,6 +243,11 @@ export function App() {
   const [showSync, setShowSync] = useState<boolean>(false);
   const [showTipJar, setShowTipJar] = useState<boolean>(false);
   const [tipUnlockNotice, setTipUnlockNotice] = useState<string | null>(null);
+  const [pendingPointsDeposit, setPendingPointsDeposit] = useState<{
+    from: number;
+    earned: number;
+    to: number;
+  } | null>(null);
   const [showWizard, setShowWizard] = useState<boolean>(false);
   const [wizardMode, setWizardMode] = useState<WorkoutMode>('failure');
   const [wizardFromMenu, setWizardFromMenu] = useState<boolean>(true);
@@ -550,6 +555,7 @@ export function App() {
     setHasSeenGrabCutscene(false);
     setPendingSeshTarget(null);
     setPendingInterrupt(null);
+    setPendingPointsDeposit(null);
     setAppSettings({ ...DEFAULT_APP_SETTINGS });
     setShowWizard(false);
     setShowAvatar(false);
@@ -1117,6 +1123,8 @@ export function App() {
           showCliveQuip={appSettings.cliveQuips}
           supporterPerks={supporterPerks}
           menuToast={menuToast}
+          pointsDeposit={pendingPointsDeposit}
+          onPointsDepositDone={() => setPendingPointsDeposit(null)}
           onToggleSound={handleToggleSound}
           onStartSetup={() => {
             launchNewSesh('wizard-from-menu');
@@ -1223,6 +1231,13 @@ export function App() {
           onOpenTipJar={() => setShowTipJar(true)}
           onBackToMenu={() => {
             haptic(10);
+            if (lastEarnedPoints > 0) {
+              setPendingPointsDeposit({
+                from: Math.max(0, history.totalPoints - lastEarnedPoints),
+                earned: lastEarnedPoints,
+                to: history.totalPoints,
+              });
+            }
             setShowMenu(true);
           }}
           onStartFresh={() => launchNewSesh('wizard-fresh')}
