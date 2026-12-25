@@ -2,7 +2,11 @@ import {
   EMPTY_SUPPORTER_PERKS,
   normalizeSupporterPerks,
 } from './entitlements';
-import { createSessionSeed, LOCATION_PRESETS } from './generator';
+import {
+  createSessionSeed,
+  getPlannedSetCount,
+  LOCATION_PRESETS,
+} from './generator';
 import type {
   AppSettings,
   AvatarConfig,
@@ -28,6 +32,7 @@ const AVATAR_KEY = 'daily_workout_avatar_v1';
 const OWNED_AVATAR_KEY = 'daily_workout_owned_avatar_v1';
 const SETTINGS_KEY = 'daily_workout_app_settings_v1';
 const SUPPORTER_PERKS_KEY = 'daily_workout_supporter_perks_v1';
+const ONBOARDING_DONE_KEY = 'daily_workout_onboarding_done_v1';
 
 export const DEFAULT_SUPPORTER_PERKS: SupporterPerks = {
   ...EMPTY_SUPPORTER_PERKS,
@@ -64,22 +69,34 @@ export const DEFAULT_PREFERENCES: WorkoutPreferences = {
   equipment: ['bodyweight'],
 };
 
-const DIFFICULTY_MULTIPLIER: Record<Difficulty, number> = {
-  easy: 1,
-  medium: 1.5,
-  hard: 2,
-  brutal: 2.5,
+export const FAILURE_POINTS_PER_SET = 20;
+
+export const STANDARD_POINTS_PER_SET: Record<Difficulty, number> = {
+  easy: 3,
+  medium: 5,
+  hard: 7,
+  brutal: 9,
 };
 
-export const FAILURE_MODE_POINTS = 120;
+export const FAILURE_MODE_POINTS = 160;
+
+export function getPointsPerSet(
+  difficulty: Difficulty,
+  mode: WorkoutMode = 'standard'
+): number {
+  if (mode === 'failure') return FAILURE_POINTS_PER_SET;
+  return STANDARD_POINTS_PER_SET[difficulty];
+}
 
 export function calculateWorkoutPoints(
   duration: DurationMinutes,
   difficulty: Difficulty,
   mode: WorkoutMode = 'standard'
 ): number {
-  if (mode === 'failure') return FAILURE_MODE_POINTS;
-  return duration * DIFFICULTY_MULTIPLIER[difficulty];
+  return (
+    getPlannedSetCount(duration, difficulty, mode) *
+    getPointsPerSet(difficulty, mode)
+  );
 }
 
 export function calculateEarnedPoints(
@@ -87,8 +104,13 @@ export function calculateEarnedPoints(
   difficulty: Difficulty,
   completedCount: number,
   plannedCount: number,
-  mode: WorkoutMode = 'standard'
+  mode: WorkoutMode = 'standard',
+  completedSets?: number
 ): number {
+  if (typeof completedSets === 'number') {
+    if (completedSets <= 0) return 0;
+    return Math.round(completedSets * getPointsPerSet(difficulty, mode));
+  }
   if (completedCount <= 0 || plannedCount <= 0) return 0;
   const maxPoints = calculateWorkoutPoints(duration, difficulty, mode);
   const ratio = Math.min(1, completedCount / plannedCount);
@@ -553,9 +575,30 @@ export function saveSupporterPerks(perks: SupporterPerks): void {
   }
 }
 
+export function hasCompletedOnboarding(): boolean {
+  try {
+    return localStorage.getItem(ONBOARDING_DONE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function markOnboardingCompleted(completed = true): void {
+  try {
+    if (completed) {
+      localStorage.setItem(ONBOARDING_DONE_KEY, '1');
+    } else {
+      localStorage.removeItem(ONBOARDING_DONE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 /**
  * Clears all persisted workouts, preferences, point-bought Clive gear, points,
- * settings, and session seed — while ALWAYS preserving real-money Supporter Perks.
+ * settings, and session seed — while ALWAYS preserving real-money Supporter Perks
+ * and first-run onboarding completion state.
  */
 export function resetAllAppData(): void {
   try {

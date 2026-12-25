@@ -1,0 +1,1023 @@
+/* ==========================================================================
+   KIT ON — CLIVE ID LANYARD CARD & SIGN-IN PASS SCREEN
+   Retro-pixel 90/10 bone (#EAE4D7), charcoal (#11100F / #1A1817),
+   surgical crimson (#CF262E / #E83B3B), flat solid fills, hard pixel shadows.
+   ========================================================================== */
+
+/* ================= CLIVE LANYARD CARD ================= */
+
+.clive-lanyard-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.clive-lanyard-trigger {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 0 4px 6px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.clive-lanyard-trigger:focus-visible {
+  outline: 2px solid #eae4d7;
+  outline-offset: 4px;
+}
+
+.clive-lanyard-pendulum {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 348px);
+  transform-origin: 50% 0%;
+  will-change: transform;
+}
+
+.clive-lanyard-wrap.is-compact .clive-lanyard-pendulum {
+  width: min(100%, 316px);
+}
+
+.clive-lanyard-pendulum.is-swinging {
+  animation: cliveLanyardSwing 0.96s cubic-bezier(0.22, 0.85, 0.36, 1) both;
+}
+
+/* Woven crimson lanyard strap hanging from top */
+.clive-lanyard-strap-rig {
+  position: relative;
+  width: 148px;
+  height: 58px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.clive-lanyard-wrap.is-compact .clive-lanyard-strap-rig {
+  width: 132px;
+  height: 38px;
+}
+
+.clive-lanyard-band {
+  position: absolute;
+  top: -4px;
+  width: 24px;
+  height: 62px;
+  background-color: #cf262e;
+  border-left: 3px solid #11100f;
+  border-right: 3px solid #11100f;
+  box-shadow: inset 3px 0 0 #e83b3b, inset -3px 0 0 #851d23;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.clive-lanyard-wrap.is-compact .clive-lanyard-band {
+  width: 20px;
+  height: 44px;
+}
+
+.clive-lanyard-band.is-left {
+  left: 34px;
+  transform: rotate(-18deg);
+  transform-origin: 50% 100%;
+}
+
+.clive-lanyard-band.is-right {
+  right: 34px;
+  transform: rotate(18deg);
+  transform-origin: 50% 100%;
+}
+
+.clive-lanyard-wrap.is-compact .clive-lanyard-band.is-left {
+  left: 36px;
+}
+
+.clive-lanyard-wrap.is-compact .clive-lanyard-band.is-right {
+  right: 36px;
+}
+
+.clive-lanyard-weave-text {
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  color: #eae4d7;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  line-height: 1;
+}
+
+.clive-lanyard-wrap.is-compact .clive-lanyard-weave-text {
+  font-size: 0.48rem;
+  letter-spacing: 0.1em;
+}
+
+.clive-lanyard-collar {
+  position: absolute;
+  bottom: 0;
+  width: 34px;
+  height: 11px;
+  background-color: #851d23;
+  border: 2px solid #11100f;
+  box-shadow: inset 0 2px 0 #cf262e, 2px 2px 0 #0a0908;
+  z-index: 2;
+}
+
+/* Chunky pixel metal clip */
+.clive-lanyard-clip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: -2px;
+  margin-bottom: -10px;
+  z-index: 4;
+}
+
+.clive-clip-ring {
+  width: 22px;
+  height: 10px;
+  background-color: #11100f;
+  border: 3px solid #b8b1a6;
+  box-shadow: 0 0 0 2px #11100f;
+}
+
+.clive-clip-body {
+  width: 28px;
+  height: 14px;
+  margin-top: -1px;
+  background-color: #c8c1b6;
+  border: 2px solid #11100f;
+  box-shadow: inset 0 3px 0 #eae4d7, inset 0 -3px 0 #7b756d, 3px 3px 0 #0a0908;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clive-clip-rivet {
+  width: 6px;
+  height: 6px;
+  background-color: #11100f;
+  border: 1px solid #eae4d7;
+}
+
+.clive-clip-jaw {
+  width: 16px;
+  height: 12px;
+  margin-top: -2px;
+  background-color: #938c84;
+  border: 2px solid #11100f;
+  box-shadow: inset 2px 0 0 #d8d1c4;
+}
+
+/* Laminated outer pouch */
+.clive-id-pouch {
+  position: relative;
+  width: 100%;
+  padding: 14px 8px 8px;
+  background-color: #24211f;
+  border: 3px solid #eae4d7;
+  box-shadow: 4px 4px 0 #0a0908;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.clive-lanyard-wrap.is-compact .clive-id-pouch {
+  padding: 12px 7px 7px;
+}
+
+.clive-lanyard-trigger:hover .clive-id-pouch {
+  border-color: #ffffff;
+}
+
+.clive-lanyard-trigger:active .clive-id-pouch {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #0a0908;
+}
+
+/* Punched lanyard slot at top of laminate */
+.clive-id-slot {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 6px;
+  background-color: #11100f;
+  border: 1px solid #938c84;
+  z-index: 3;
+}
+
+/* Crisp flat plastic-sheen diagonal highlight (no smooth gradient) */
+.clive-id-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background-color: rgba(255, 255, 255, 0.06);
+  clip-path: polygon(0 0, 34% 0, 14% 100%, 0 100%);
+}
+
+/* Inner printed staff card */
+.clive-id-card {
+  position: relative;
+  z-index: 2;
+  background-color: #eae4d7;
+  color: #11100f;
+  border: 2px solid #11100f;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.clive-id-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 10px;
+  background-color: #cf262e;
+  border-bottom: 2px solid #11100f;
+  color: #eae4d7;
+}
+
+.clive-lanyard-wrap.is-compact .clive-id-header {
+  padding: 5px 8px;
+}
+
+.clive-id-school {
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  line-height: 1.05;
+  color: #eae4d7;
+}
+
+.clive-lanyard-wrap.is-compact .clive-id-school {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+}
+
+.clive-id-gold-pip {
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.85rem;
+  line-height: 1;
+  color: #f3dc8a;
+}
+
+.clive-id-body {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 11px;
+  padding: 10px 10px 9px;
+  align-items: center;
+}
+
+.clive-lanyard-wrap.is-compact .clive-id-body {
+  grid-template-columns: 66px minmax(0, 1fr);
+  gap: 9px;
+  padding: 8px 8px 7px;
+}
+
+.clive-id-photo-frame {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  background-color: #1a1817;
+  border: 2px solid #11100f;
+  box-shadow: 2px 2px 0 #0a0908;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.clive-lanyard-wrap.is-compact .clive-id-photo-frame {
+  width: 66px;
+  height: 66px;
+}
+
+.clive-id-avatar {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.clive-id-photo-stamp {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  padding: 1px 3px;
+  background-color: #cf262e;
+  border: 1px solid #11100f;
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.54rem;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: #eae4d7;
+}
+
+.clive-id-details {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.clive-id-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.clive-id-name {
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 1.48rem;
+  line-height: 0.96;
+  letter-spacing: 0.04em;
+  color: #11100f;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clive-lanyard-wrap.is-compact .clive-id-name {
+  font-size: 1.28rem;
+}
+
+.clive-id-role {
+  margin: 0;
+  font-family: var(--font-body, var(--font-display, 'Jersey 20', monospace));
+  font-size: 0.84rem;
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  color: #5e1518;
+}
+
+.clive-lanyard-wrap.is-compact .clive-id-role {
+  font-size: 0.76rem;
+}
+
+.clive-id-meta-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 4px;
+  padding-top: 5px;
+  border-top: 2px solid #11100f;
+}
+
+.clive-id-meta-cell {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.clive-id-meta-label {
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: #5a544e;
+}
+
+.clive-id-meta-val {
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.84rem;
+  letter-spacing: 0.06em;
+  color: #11100f;
+}
+
+.clive-id-meta-val.is-crimson {
+  color: #cf262e;
+}
+
+/* Barcode footer strip */
+.clive-id-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 10px 6px;
+  background-color: #dcd5c5;
+  border-top: 2px solid #11100f;
+}
+
+.clive-lanyard-wrap.is-compact .clive-id-footer {
+  padding: 4px 8px 5px;
+}
+
+.clive-id-barcode {
+  width: 136px;
+  height: 16px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.clive-lanyard-wrap.is-compact .clive-id-barcode {
+  width: 118px;
+  height: 13px;
+}
+
+.clive-id-serial {
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: #11100f;
+  white-space: nowrap;
+}
+
+/* Optional Sharon from Accounts corner sticker */
+.clive-id-sharon-sticker {
+  position: absolute;
+  right: -8px;
+  bottom: -9px;
+  z-index: 5;
+  padding: 3px 8px;
+  background-color: #e83b3b;
+  color: #eae4d7;
+  border: 2px solid #11100f;
+  box-shadow: 2px 2px 0 #0a0908;
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  transform: rotate(-5deg);
+}
+
+/* Gold Overlord entitlement trim */
+.clive-lanyard-wrap.is-overlord .clive-lanyard-band {
+  background-color: #ab242c;
+  box-shadow: inset 3px 0 0 #d9b44a, inset -3px 0 0 #5e1518;
+}
+
+.clive-lanyard-wrap.is-overlord .clive-lanyard-weave-text {
+  color: #f3dc8a;
+}
+
+.clive-lanyard-wrap.is-overlord .clive-lanyard-collar {
+  background-color: #8c6d1f;
+  box-shadow: inset 0 2px 0 #f3dc8a, 2px 2px 0 #0a0908;
+}
+
+.clive-lanyard-wrap.is-overlord .clive-clip-ring {
+  border-color: #d9b44a;
+}
+
+.clive-lanyard-wrap.is-overlord .clive-clip-body {
+  background-color: #d9b44a;
+  box-shadow: inset 0 3px 0 #f3dc8a, inset 0 -3px 0 #8c6d1f, 3px 3px 0 #0a0908;
+}
+
+.clive-lanyard-wrap.is-overlord .clive-clip-jaw {
+  background-color: #b89432;
+  box-shadow: inset 2px 0 0 #f3dc8a;
+}
+
+.clive-lanyard-wrap.is-overlord .clive-id-pouch {
+  border-color: #d9b44a;
+  box-shadow: 4px 4px 0 #0a0908, inset 0 0 0 2px #8c6d1f;
+}
+
+.clive-lanyard-wrap.is-overlord .clive-id-header {
+  background-color: #851d23;
+  border-bottom-color: #d9b44a;
+}
+
+/* Dry Clive reaction line underneath */
+.clive-lanyard-reaction {
+  width: min(100%, 380px);
+  padding: 8px 12px;
+  background-color: #1a1817;
+  border: 2px solid #cf262e;
+  box-shadow: 4px 4px 0 #0a0908;
+  font-family: var(--font-body, var(--font-display, 'Jersey 20', monospace));
+  font-size: 0.96rem;
+  line-height: 1.25;
+  color: #eae4d7;
+  text-align: left;
+  animation: cliveLanyardQuipIn 0.2s steps(4) both;
+}
+
+.clive-lanyard-speaker {
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  color: #e83b3b;
+  letter-spacing: 0.06em;
+  margin-right: 4px;
+}
+
+.clive-lanyard-wrap.is-overlord .clive-lanyard-reaction {
+  border-color: #d9b44a;
+}
+
+.clive-lanyard-wrap.is-overlord .clive-lanyard-speaker {
+  color: #d9b44a;
+}
+
+.clive-lanyard-hint {
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  color: #938c84;
+}
+
+@keyframes cliveLanyardSwing {
+  0% {
+    transform: rotate(0deg);
+  }
+  14% {
+    transform: rotate(-9.5deg);
+  }
+  32% {
+    transform: rotate(7.5deg);
+  }
+  50% {
+    transform: rotate(-5deg);
+  }
+  68% {
+    transform: rotate(3deg);
+  }
+  84% {
+    transform: rotate(-1.4deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes cliveLanyardQuipIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ================= SIGN-IN / ACCOUNT PASS SCREEN ================= */
+
+.signin-screen {
+  position: relative;
+  min-height: 100dvh;
+}
+
+.signin-main {
+  flex: 1;
+  width: min(92%, 520px);
+  margin: 0 auto;
+  padding: 12px 0 max(36px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.signin-lanyard-stage {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+.signin-card {
+  background-color: #1a1817;
+  border: 3px solid #eae4d7;
+  box-shadow: 4px 4px 0 #0a0908;
+  padding: 20px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.signin-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.signin-kicker {
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.84rem;
+  letter-spacing: 0.14em;
+  color: #e83b3b;
+}
+
+.signin-pill {
+  padding: 3px 8px;
+  background-color: #24211f;
+  border: 2px solid #eae4d7;
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  color: #eae4d7;
+}
+
+.signin-pill.is-verified {
+  background-color: #142419;
+  border-color: #4ade80;
+  color: #4ade80;
+}
+
+.signin-pill.is-muted {
+  border-color: #938c84;
+  color: #938c84;
+}
+
+.signin-title {
+  margin: 0;
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: clamp(1.7rem, 6vw, 2.2rem);
+  line-height: 1;
+  letter-spacing: 0.05em;
+  color: #eae4d7;
+}
+
+.signin-copy {
+  margin: 0;
+  font-family: var(--font-body, var(--font-display, 'Jersey 20', monospace));
+  font-size: 1.04rem;
+  line-height: 1.32;
+  color: #d8d1c4;
+}
+
+.signin-hint {
+  margin: 0;
+  font-family: var(--font-body, var(--font-display, 'Jersey 20', monospace));
+  font-size: 0.96rem;
+  line-height: 1.3;
+  color: #938c84;
+}
+
+.signin-inline-code {
+  padding: 1px 5px;
+  background-color: #11100f;
+  border: 1px solid #938c84;
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.85em;
+  color: #eae4d7;
+}
+
+.signin-form,
+.signin-signed-in,
+.signin-local-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.signin-field-label {
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  color: #eae4d7;
+}
+
+.signin-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  background-color: #11100f;
+  border: 2px solid #eae4d7;
+  box-shadow: inset 2px 2px 0 #0a0908;
+  color: #eae4d7;
+  font-family: var(--font-body, var(--font-display, 'Jersey 20', monospace));
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  outline: none;
+}
+
+.signin-input::placeholder {
+  color: #777068;
+}
+
+.signin-input:focus {
+  border-color: #e83b3b;
+  background-color: #161312;
+}
+
+.signin-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.signin-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 1.12rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+  border: 2px solid #11100f;
+  box-shadow: 4px 4px 0 #0a0908;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+}
+
+.signin-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #0a0908;
+}
+
+.signin-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.signin-btn-primary {
+  background-color: #cf262e;
+  border-color: #eae4d7;
+  color: #eae4d7;
+}
+
+.signin-btn-primary:hover:not(:disabled) {
+  background-color: #e83b3b;
+  color: #ffffff;
+}
+
+.signin-btn-secondary {
+  background-color: #eae4d7;
+  border-color: #11100f;
+  color: #11100f;
+}
+
+.signin-btn-secondary:hover:not(:disabled) {
+  background-color: #ffffff;
+}
+
+.signin-btn-ghost {
+  background-color: #11100f;
+  border-color: #5a544e;
+  color: #c8c1b6;
+  min-height: 42px;
+  font-size: 0.96rem;
+  box-shadow: 2px 2px 0 #0a0908;
+}
+
+.signin-btn-ghost:hover:not(:disabled) {
+  border-color: #eae4d7;
+  color: #eae4d7;
+}
+
+/* Signed-in verified green/bone badge */
+.signin-verified-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background-color: #142419;
+  border: 2px solid #4ade80;
+  box-shadow: 3px 3px 0 #0a0908;
+}
+
+.signin-verified-dot {
+  width: 12px;
+  height: 12px;
+  background-color: #4ade80;
+  border: 2px solid #11100f;
+  flex-shrink: 0;
+}
+
+.signin-verified-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.signin-verified-label {
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  color: #4ade80;
+}
+
+.signin-verified-email {
+  font-family: var(--font-body, var(--font-display, 'Jersey 20', monospace));
+  font-size: 1.08rem;
+  color: #eae4d7;
+  word-break: break-all;
+}
+
+/* Inline status banner */
+.signin-status {
+  margin: 0;
+  padding: 10px 12px;
+  border: 2px solid #eae4d7;
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.88rem;
+  line-height: 1.25;
+  letter-spacing: 0.06em;
+}
+
+.signin-status.is-ok {
+  background-color: #142419;
+  border-color: #4ade80;
+  color: #eae4d7;
+}
+
+.signin-status.is-err {
+  background-color: #2b1113;
+  border-color: #e83b3b;
+  color: #eae4d7;
+}
+
+/* ================= COLLAPSIBLE OFFLINE BACKUP CODE ================= */
+
+.signin-offline-details {
+  background-color: #1a1817;
+  border: 2px solid #5a544e;
+  box-shadow: 4px 4px 0 #0a0908;
+}
+
+.signin-offline-details[open] {
+  border-color: #eae4d7;
+}
+
+.signin-offline-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.signin-offline-summary::-webkit-details-marker {
+  display: none;
+}
+
+.signin-offline-summary:focus-visible {
+  outline: 2px solid #eae4d7;
+  outline-offset: -2px;
+}
+
+.signin-offline-summary-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.signin-offline-kicker {
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: #938c84;
+}
+
+.signin-offline-title {
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  color: #eae4d7;
+}
+
+.signin-offline-caret {
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.86rem;
+  color: #eae4d7;
+  transition: transform 0.14s ease;
+}
+
+.signin-offline-details[open] .signin-offline-caret {
+  transform: rotate(180deg);
+}
+
+.signin-offline-body {
+  padding: 0 16px 16px;
+  border-top: 2px solid #2c2826;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 14px;
+}
+
+.signin-code-box,
+.signin-restore-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.signin-code-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.84rem;
+  letter-spacing: 0.08em;
+  color: #d8d1c4;
+}
+
+.signin-btn-mini {
+  padding: 5px 10px;
+  background-color: #eae4d7;
+  color: #11100f;
+  border: 2px solid #11100f;
+  box-shadow: 2px 2px 0 #0a0908;
+  font-family: var(--font-pixel, 'Jersey 15', monospace);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+}
+
+.signin-btn-mini:hover {
+  background-color: #ffffff;
+}
+
+.signin-btn-mini:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #0a0908;
+}
+
+.signin-code-preview,
+.signin-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background-color: #11100f;
+  border: 2px solid #5a544e;
+  color: #eae4d7;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  resize: vertical;
+  word-break: break-all;
+}
+
+.signin-code-preview:focus,
+.signin-textarea:focus {
+  outline: none;
+  border-color: #eae4d7;
+}
+
+.signin-offline-divider {
+  height: 2px;
+  background-color: #2c2826;
+}
+
+/* ================= MOBILE RESPONSIVE ================= */
+
+@media (max-width: 440px) {
+  .signin-main {
+    width: 94%;
+    gap: 14px;
+  }
+
+  .signin-card {
+    padding: 16px 15px 18px;
+  }
+
+  .clive-id-body {
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .clive-id-photo-frame {
+    width: 68px;
+    height: 68px;
+  }
+
+  .clive-lanyard-wrap.is-compact .clive-id-body {
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+
+  .clive-lanyard-wrap.is-compact .clive-id-photo-frame {
+    width: 58px;
+    height: 58px;
+  }
+
+  .clive-id-barcode {
+    width: 108px;
+  }
+
+  .clive-id-sharon-sticker {
+    right: -4px;
+  }
+}
+
+/* ================= REDUCED MOTION ================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .clive-lanyard-pendulum.is-swinging,
+  .clive-lanyard-reaction {
+    animation: none !important;
+  }
+
+  .clive-id-pouch,
+  .signin-btn,
+  .signin-offline-caret {
+    transition: none !important;
+  }
+}

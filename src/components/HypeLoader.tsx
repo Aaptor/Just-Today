@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { playCountdownBeep } from '../lib/sound';
+import { playCrosshairLockTick } from '../lib/sound';
 import { SHARON_LOADER_MESSAGES } from '../lib/tipJar';
 import type { AvatarConfig, WorkoutMode } from '../types';
 import { MascotAvatar } from './MascotAvatar';
@@ -66,7 +66,7 @@ export function HypeLoader({
       timers.push(
         window.setTimeout(() => {
           setPhase(beat.phaseIdx);
-          playCountdownBeep(beat.count);
+          playCrosshairLockTick(beat.count);
           if (
             beat.count === 0 &&
             typeof navigator !== 'undefined' &&

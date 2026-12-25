@@ -6,8 +6,12 @@ import {
   playStepSelect,
 } from '../lib/sound';
 import {
+  calculateWorkoutPoints,
+  FAILURE_MODE_POINTS,
+  FAILURE_POINTS_PER_SET,
   loadEquipmentForLocation,
   saveEquipmentForLocation,
+  STANDARD_POINTS_PER_SET,
 } from '../lib/storage';
 import type {
   AvatarConfig,
@@ -35,7 +39,7 @@ const DIFFICULTY_OPTIONS: {
   value: Difficulty;
   label: string;
   tone: string;
-  multiplier: string;
+  ptsRate: string;
   bars: 1 | 2 | 3 | 4;
   code: string;
 }[] = [
@@ -43,7 +47,7 @@ const DIFFICULTY_OPTIONS: {
     value: 'easy',
     label: 'Easy',
     tone: 'tone-sage',
-    multiplier: '1× PTS',
+    ptsRate: `${STANDARD_POINTS_PER_SET.easy} PTS/SET`,
     bars: 1,
     code: '01',
   },
@@ -51,7 +55,7 @@ const DIFFICULTY_OPTIONS: {
     value: 'medium',
     label: 'Medium',
     tone: 'tone-sand',
-    multiplier: '1.5× PTS',
+    ptsRate: `${STANDARD_POINTS_PER_SET.medium} PTS/SET`,
     bars: 2,
     code: '02',
   },
@@ -59,7 +63,7 @@ const DIFFICULTY_OPTIONS: {
     value: 'hard',
     label: 'Hard',
     tone: 'tone-peach',
-    multiplier: '2× PTS',
+    ptsRate: `${STANDARD_POINTS_PER_SET.hard} PTS/SET`,
     bars: 3,
     code: '03',
   },
@@ -67,7 +71,7 @@ const DIFFICULTY_OPTIONS: {
     value: 'brutal',
     label: 'Brutal',
     tone: 'tone-rose',
-    multiplier: '2.5× PTS',
+    ptsRate: `${STANDARD_POINTS_PER_SET.brutal} PTS/SET`,
     bars: 4,
     code: '04',
   },
@@ -571,7 +575,7 @@ export function SetupWizard({
 
       {isFailureMode && (
         <div className="wizard-mode-badge" aria-label="Failure Mode">
-          ☠ FAILURE MODE · 4 COMPOUNDS · 2 SETS
+          ☠ FAILURE MODE · {FAILURE_POINTS_PER_SET} PTS/SET · {FAILURE_MODE_POINTS} PTS
         </div>
       )}
 
@@ -637,7 +641,7 @@ export function SetupWizard({
                   {opt.code}
                 </span>
 
-                <span className="fighter-top-tag">{opt.multiplier}</span>
+                <span className="fighter-top-tag">{opt.ptsRate}</span>
 
                 <span className="fighter-portrait-wrap">
                   <DifficultyFace
@@ -691,6 +695,9 @@ export function SetupWizard({
 
                 <span className="fighter-bottom">
                   <span className="fighter-label">{opt.label}</span>
+                  <span className="fighter-sub">
+                    +{calculateWorkoutPoints(opt.value, draft.difficulty)} PTS
+                  </span>
                   <span className="fighter-meter" aria-hidden="true">
                     {[1, 2, 3, 4].map((barIdx) => (
                       <span

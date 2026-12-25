@@ -771,3 +771,160 @@ export function playPointsDepositFinish(): void {
   playSteelChime(1174.66, { gain: 0.2, decay: 0.68, delay: 0.075 });
   playSteelClick(1480, { gain: 0.12, decay: 0.055, delay: 0.07, thump: false });
 }
+
+/**
+ * Crisp tactical retro radar / optical-crosshair target-lock sonar ticks (3 -> 2 -> 1)
+ * culminating on 0 (GO) in a sharp sniper-scope double-chirp lock confirmation + retro fire snap.
+ */
+export function playCrosshairLockTick(count: 3 | 2 | 1 | 0): void {
+  const audio = getAudio();
+  if (!audio) return;
+  const { ctx, out } = audio;
+  const now = ctx.currentTime;
+
+  if (count === 0) {
+    // Locked-on sniper-scope double-chirp confirmation (E6 -> G6, then A6)
+    const chirps: {
+      delay: number;
+      startFreq: number;
+      endFreq: number;
+      duration: number;
+      gain: number;
+    }[] = [
+      { delay: 0, startFreq: 1318.51, endFreq: 1567.98, duration: 0.052, gain: 0.088 },
+      { delay: 0.058, startFreq: 1760.0, endFreq: 1760.0, duration: 0.135, gain: 0.095 },
+    ];
+
+    chirps.forEach(({ delay, startFreq, endFreq, duration, gain }) => {
+      const t0 = now + delay;
+
+      // Retro square telemetry chirp through tight bandpass
+      const sq = ctx.createOscillator();
+      const sqFilter = ctx.createBiquadFilter();
+      const sqAmp = ctx.createGain();
+      sq.type = 'square';
+      sq.frequency.setValueAtTime(startFreq, t0);
+      if (endFreq !== startFreq) {
+        sq.frequency.exponentialRampToValueAtTime(endFreq, t0 + duration * 0.65);
+      }
+
+      sqFilter.type = 'bandpass';
+      sqFilter.frequency.setValueAtTime(endFreq * 1.15, t0);
+      sqFilter.Q.setValueAtTime(1.8, t0);
+
+      sqAmp.gain.setValueAtTime(0.0001, t0);
+      sqAmp.gain.linearRampToValueAtTime(gain, t0 + 0.002);
+      sqAmp.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+
+      sq.connect(sqFilter);
+      sqFilter.connect(sqAmp);
+      sqAmp.connect(out);
+      sq.start(t0);
+      sq.stop(t0 + duration + 0.015);
+
+      // Clean triangle optical ring harmonic
+      const tri = ctx.createOscillator();
+      const triAmp = ctx.createGain();
+      tri.type = 'triangle';
+      tri.frequency.setValueAtTime(endFreq * 0.5, t0);
+
+      triAmp.gain.setValueAtTime(0.0001, t0);
+      triAmp.gain.linearRampToValueAtTime(gain * 0.85, t0 + 0.002);
+      triAmp.gain.exponentialRampToValueAtTime(0.0001, t0 + duration * 1.1);
+
+      tri.connect(triAmp);
+      triAmp.connect(out);
+      tri.start(t0);
+      tri.stop(t0 + duration * 1.1 + 0.015);
+    });
+
+    // Crisp retro fire snap synchronized with lock confirmation
+    const fireTime = now + 0.056;
+    playTransient(0.028, { freq: 3800, q: 1.5, gain: 0.2, delay: 0.056 });
+    playTransient(0.052, { freq: 1320, q: 1.1, gain: 0.17, delay: 0.058 });
+
+    const snap = ctx.createOscillator();
+    const snapAmp = ctx.createGain();
+    snap.type = 'triangle';
+    snap.frequency.setValueAtTime(245, fireTime);
+    snap.frequency.exponentialRampToValueAtTime(56, fireTime + 0.095);
+
+    snapAmp.gain.setValueAtTime(0.0001, fireTime);
+    snapAmp.gain.linearRampToValueAtTime(0.22, fireTime + 0.0025);
+    snapAmp.gain.exponentialRampToValueAtTime(0.0001, fireTime + 0.115);
+
+    snap.connect(snapAmp);
+    snapAmp.connect(out);
+    snap.start(fireTime);
+    snap.stop(fireTime + 0.13);
+    return;
+  }
+
+  // Tightening radar / optical-crosshair lock blips for 3 -> 2 -> 1
+  const spec =
+    count === 3
+      ? { freq: 740.0, decay: 0.095, shutterFreq: 4300, gain: 0.072 }
+      : count === 2
+        ? { freq: 932.33, decay: 0.082, shutterFreq: 5000, gain: 0.08 }
+        : { freq: 1174.66, decay: 0.068, shutterFreq: 5800, gain: 0.09 };
+
+  // Primary retro square reticle blip with micro-detent pitch lock
+  const sq = ctx.createOscillator();
+  const sqFilter = ctx.createBiquadFilter();
+  const sqAmp = ctx.createGain();
+  sq.type = 'square';
+  sq.frequency.setValueAtTime(spec.freq * 1.035, now);
+  sq.frequency.exponentialRampToValueAtTime(spec.freq, now + 0.012);
+
+  sqFilter.type = 'bandpass';
+  sqFilter.frequency.setValueAtTime(spec.freq * 1.35, now);
+  sqFilter.Q.setValueAtTime(2.2, now);
+
+  sqAmp.gain.setValueAtTime(0.0001, now);
+  sqAmp.gain.linearRampToValueAtTime(spec.gain, now + 0.0018);
+  sqAmp.gain.exponentialRampToValueAtTime(0.0001, now + spec.decay);
+
+  sq.connect(sqFilter);
+  sqFilter.connect(sqAmp);
+  sqAmp.connect(out);
+  sq.start(now);
+  sq.stop(now + spec.decay + 0.015);
+
+  // Precision triangle sonar ping layered cleanly on top
+  const tri = ctx.createOscillator();
+  const triAmp = ctx.createGain();
+  tri.type = 'triangle';
+  tri.frequency.setValueAtTime(spec.freq * 1.5, now);
+
+  triAmp.gain.setValueAtTime(0.0001, now);
+  triAmp.gain.linearRampToValueAtTime(spec.gain * 0.72, now + 0.002);
+  triAmp.gain.exponentialRampToValueAtTime(0.0001, now + spec.decay * 0.88);
+
+  tri.connect(triAmp);
+  triAmp.connect(out);
+  tri.start(now);
+  tri.stop(now + spec.decay + 0.015);
+
+  // Subtle high-precision optical aperture shutter click
+  playTransient(0.014, {
+    freq: spec.shutterFreq,
+    q: 2.6,
+    gain: 0.135,
+    delay: 0,
+  });
+
+  // Tight mechanical reticle detent pulse
+  const detent = ctx.createOscillator();
+  const detentAmp = ctx.createGain();
+  detent.type = 'sine';
+  detent.frequency.setValueAtTime(168, now);
+  detent.frequency.exponentialRampToValueAtTime(76, now + 0.026);
+  detentAmp.gain.setValueAtTime(0.0001, now);
+  detentAmp.gain.linearRampToValueAtTime(0.11, now + 0.0018);
+  detentAmp.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+
+  detent.connect(detentAmp);
+  detentAmp.connect(out);
+  detent.start(now);
+  detent.stop(now + 0.045);
+}

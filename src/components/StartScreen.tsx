@@ -348,20 +348,21 @@ export function StartScreen({
               playStepSelect(1);
               onOpenSync();
             }}
-            aria-label="Cloud sync and backup"
-            title="Cloud Sync & Backup"
+            aria-label="Sign in and account sync"
+            title="Sign In & Sync"
           >
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path
-                d="M5.5 14.5H14.5A3 3 0 0 0 15 8.6A4.5 4.5 0 0 0 6.3 7.6A3.2 3.2 0 0 0 5.5 14.5Z"
+              <circle
+                cx="10"
+                cy="7"
+                r="3.2"
                 stroke="currentColor"
                 strokeWidth="1.8"
-                strokeLinejoin="miter"
               />
               <path
-                d="M10 9.5V13.5M8.2 11.2L10 9.4L11.8 11.2"
+                d="M4 16.2C4.6 13.4 7 12 10 12C13 12 15.4 13.4 16 16.2"
                 stroke="currentColor"
-                strokeWidth="1.6"
+                strokeWidth="1.8"
                 strokeLinecap="square"
               />
             </svg>

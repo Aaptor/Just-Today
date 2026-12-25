@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LOCATION_PRESETS } from '../src/lib/generator';
+import {
+  generateWorkout,
+  getPlannedSetCount,
+  LOCATION_PRESETS,
+} from '../src/lib/generator';
 import {
   calculateEarnedPoints,
   calculateWorkoutPoints,
@@ -7,9 +11,13 @@ import {
   DEFAULT_AVATAR,
   DEFAULT_OWNED_AVATAR,
   DEFAULT_PREFERENCES,
+  FAILURE_MODE_POINTS,
+  FAILURE_POINTS_PER_SET,
   formatDateKey,
   getOrCreateSessionSeed,
+  getPointsPerSet,
   getTodayDateKey,
+  hasCompletedOnboarding,
   loadAppSettings,
   loadAvatarConfig,
   loadEquipmentForLocation,
@@ -17,6 +25,7 @@ import {
   loadOwnedAvatarItems,
   loadPreferences,
   loadTodayState,
+  markOnboardingCompleted,
   recordCompletedWorkout,
   resetAllAppData,
   saveAppSettings,
@@ -27,6 +36,7 @@ import {
   savePreferences,
   saveSessionSeed,
   saveTodayState,
+  STANDARD_POINTS_PER_SET,
 } from '../src/lib/storage';
 import type {
   AvatarConfig,
@@ -73,45 +83,109 @@ describe('storage utilities', () => {
   });
 
   describe('calculateWorkoutPoints', () => {
-    it('computes exact points across all duration × difficulty combinations', () => {
-      const cases: Array<[DurationMinutes, Difficulty, number]> = [
-        [20, 'easy', 20],
-        [20, 'medium', 30],
-        [20, 'hard', 40],
-        [20, 'brutal', 50],
-        [40, 'easy', 40],
-        [40, 'medium', 60],
-        [40, 'hard', 80],
-        [40, 'brutal', 100],
-        [60, 'easy', 60],
-        [60, 'medium', 90],
-        [60, 'hard', 120],
-        [60, 'brutal', 150],
-        [90, 'easy', 90],
-        [90, 'medium', 135],
-        [90, 'hard', 180],
-        [90, 'brutal', 225],
+    it('computes exact set-based points across all duration × difficulty combinations', () => {
+      const cases: Array<[DurationMinutes, Difficulty, number, number]> = [
+        [20, 'easy', 10, 30],
+        [20, 'medium', 10, 50],
+        [20, 'hard', 14, 98],
+        [20, 'brutal', 15, 135],
+        [40, 'easy', 12, 36],
+        [40, 'medium', 12, 60],
+        [40, 'hard', 16, 112],
+        [40, 'brutal', 18, 162],
+        [60, 'easy', 16, 48],
+        [60, 'medium', 23, 115],
+        [60, 'hard', 23, 161],
+        [60, 'brutal', 24, 216],
+        [90, 'easy', 20, 60],
+        [90, 'medium', 28, 140],
+        [90, 'hard', 28, 196],
+        [90, 'brutal', 30, 270],
       ];
 
-      for (const [duration, difficulty, expected] of cases) {
-        expect(calculateWorkoutPoints(duration, difficulty)).toBe(expected);
+      for (const [duration, difficulty, expectedSets, expectedPoints] of cases) {
+        expect(getPlannedSetCount(duration, difficulty)).toBe(expectedSets);
+        expect(calculateWorkoutPoints(duration, difficulty)).toBe(
+          expectedPoints
+        );
+        // Verify getPlannedSetCount matches actual generated workout sets
+        const generated = generateWorkout(
+          {
+            duration,
+            difficulty,
+            location: 'home',
+            equipment: ['bodyweight'],
+          },
+          4242
+        );
+        const generatedSets = generated.reduce((sum, ex) => sum + ex.sets, 0);
+        expect(generatedSets).toBe(expectedSets);
       }
+
+      // Failure Mode: 4 compounds × 2 sets = 8 sets × 20 pts/set = 160 pts regardless of duration/difficulty
+      expect(getPlannedSetCount(20, 'easy', 'failure')).toBe(8);
+      expect(getPlannedSetCount(90, 'brutal', 'failure')).toBe(8);
+      expect(FAILURE_MODE_POINTS).toBe(160);
+      expect(calculateWorkoutPoints(20, 'easy', 'failure')).toBe(160);
+      expect(calculateWorkoutPoints(90, 'brutal', 'failure')).toBe(160);
     });
 
-    it('scales earned points proportionally to exercises actually completed', () => {
-      // Hard 40m = 80 pts across 6 planned exercises
-      expect(calculateEarnedPoints(40, 'hard', 0, 6)).toBe(0);
-      expect(calculateEarnedPoints(40, 'hard', 3, 6)).toBe(40);
-      expect(calculateEarnedPoints(40, 'hard', 1, 6)).toBe(13);
-      expect(calculateEarnedPoints(40, 'hard', 6, 6)).toBe(80);
-      // Never exceeds 100% even if completed > planned
-      expect(calculateEarnedPoints(40, 'hard', 8, 6)).toBe(80);
+    it('enforces points-per-set and high-volume total-points economy invariants', () => {
+      expect(FAILURE_POINTS_PER_SET).toBe(20);
+      expect(STANDARD_POINTS_PER_SET).toEqual({
+        easy: 3,
+        medium: 5,
+        hard: 7,
+        brutal: 9,
+      });
 
-      // Failure Mode awards 120 pts max scaled across 4 compounds
-      expect(calculateWorkoutPoints(20, 'easy', 'failure')).toBe(120);
+      const failurePtsPerSet = getPointsPerSet('brutal', 'failure');
+      const brutalPtsPerSet = getPointsPerSet('brutal');
+      const hardPtsPerSet = getPointsPerSet('hard');
+      const mediumPtsPerSet = getPointsPerSet('medium');
+      const easyPtsPerSet = getPointsPerSet('easy');
+
+      expect(failurePtsPerSet).toBeGreaterThan(brutalPtsPerSet);
+      expect(brutalPtsPerSet).toBeGreaterThan(hardPtsPerSet);
+      expect(hardPtsPerSet).toBeGreaterThan(mediumPtsPerSet);
+      expect(mediumPtsPerSet).toBeGreaterThan(easyPtsPerSet);
+
+      // High-volume Standard Brutal (40m/60m/90m) and Hard (60m/90m) strictly beat Failure Mode (160)
+      const failureTotal = calculateWorkoutPoints(20, 'easy', 'failure');
+      expect(calculateWorkoutPoints(40, 'brutal')).toBeGreaterThan(failureTotal);
+      expect(calculateWorkoutPoints(60, 'brutal')).toBeGreaterThan(failureTotal);
+      expect(calculateWorkoutPoints(90, 'brutal')).toBeGreaterThan(failureTotal);
+      expect(calculateWorkoutPoints(60, 'hard')).toBeGreaterThan(failureTotal);
+      expect(calculateWorkoutPoints(90, 'hard')).toBeGreaterThan(failureTotal);
+    });
+
+    it('scales earned points by exact completedSets (including Clive bonus sets) and keeps legacy ratio fallback', () => {
+      // Exact completedSets mode: awards completedSets * ptsPerSet
+      expect(calculateEarnedPoints(40, 'hard', 0, 6, 'standard', 0)).toBe(0);
+      expect(calculateEarnedPoints(40, 'hard', 0, 6, 'standard', -2)).toBe(0);
+      expect(calculateEarnedPoints(40, 'hard', 3, 6, 'standard', 9)).toBe(63);
+      expect(calculateEarnedPoints(40, 'hard', 6, 6, 'standard', 16)).toBe(112);
+      // Extra sets from Clive interrupts are rewarded proportionally
+      expect(calculateEarnedPoints(40, 'hard', 6, 6, 'standard', 18)).toBe(126);
+      expect(calculateEarnedPoints(90, 'brutal', 10, 10, 'standard', 32)).toBe(
+        288
+      );
+      expect(calculateEarnedPoints(20, 'easy', 4, 4, 'failure', 8)).toBe(160);
+      expect(calculateEarnedPoints(20, 'easy', 4, 4, 'failure', 10)).toBe(200);
+
+      // Legacy ratio fallback when completedSets is omitted
+      // Hard 40m = 112 pts across 6 planned exercises
+      expect(calculateEarnedPoints(40, 'hard', 0, 6)).toBe(0);
+      expect(calculateEarnedPoints(40, 'hard', 3, 6)).toBe(56);
+      expect(calculateEarnedPoints(40, 'hard', 1, 6)).toBe(19);
+      expect(calculateEarnedPoints(40, 'hard', 6, 6)).toBe(112);
+      // Never exceeds 100% in ratio fallback even if completed > planned
+      expect(calculateEarnedPoints(40, 'hard', 8, 6)).toBe(112);
+
+      // Failure Mode awards 160 pts max scaled across 4 compounds when completedSets is omitted
       expect(calculateEarnedPoints(20, 'easy', 0, 4, 'failure')).toBe(0);
-      expect(calculateEarnedPoints(20, 'easy', 2, 4, 'failure')).toBe(60);
-      expect(calculateEarnedPoints(20, 'easy', 4, 4, 'failure')).toBe(120);
+      expect(calculateEarnedPoints(20, 'easy', 2, 4, 'failure')).toBe(80);
+      expect(calculateEarnedPoints(20, 'easy', 4, 4, 'failure')).toBe(160);
     });
   });
 
@@ -502,6 +576,19 @@ describe('storage utilities', () => {
       expect(loadTodayState()).toBeNull();
       expect(loadAppSettings()).toEqual(DEFAULT_APP_SETTINGS);
       expect(sessionStorage.getItem('daily_workout_session_seed_v1')).toBeNull();
+    });
+
+    it('preserves first-run onboarding completion across resetAllAppData', () => {
+      expect(hasCompletedOnboarding()).toBe(false);
+
+      markOnboardingCompleted();
+      expect(hasCompletedOnboarding()).toBe(true);
+
+      resetAllAppData();
+      expect(hasCompletedOnboarding()).toBe(true);
+
+      markOnboardingCompleted(false);
+      expect(hasCompletedOnboarding()).toBe(false);
     });
   });
 

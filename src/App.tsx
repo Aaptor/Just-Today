@@ -4,13 +4,14 @@ import { AvatarScreen } from './components/AvatarScreen';
 import { BackgroundDoodles } from './components/BackgroundDoodles';
 import { CliveInterruptModal } from './components/CliveInterruptModal';
 import { CliveTipModal } from './components/CliveTipModal';
-import { CloudSyncModal } from './components/CloudSyncModal';
 import { CompletionView } from './components/CompletionView';
 import { GrabCutscene } from './components/GrabCutscene';
 import { HypeLoader } from './components/HypeLoader';
 import { MascotAvatar } from './components/MascotAvatar';
+import { OnboardingFlow } from './components/OnboardingFlow';
 import { SettingsScreen } from './components/SettingsScreen';
 import { SetupWizard } from './components/SetupWizard';
+import { SignInScreen } from './components/SignInScreen';
 import { StartScreen } from './components/StartScreen';
 import { WorkoutDeck } from './components/WorkoutDeck';
 import {
@@ -66,6 +67,7 @@ import {
   EMPTY_HISTORY,
   getOrCreateSessionSeed,
   getTodayDateKey,
+  hasCompletedOnboarding,
   loadAppSettings,
   loadAvatarConfig,
   loadHistory,
@@ -73,6 +75,7 @@ import {
   loadPreferences,
   loadSupporterPerks,
   loadTodayState,
+  markOnboardingCompleted,
   recordCompletedWorkout,
   resetAllAppData,
   saveAppSettings,
@@ -241,6 +244,19 @@ export function App() {
   const [showAvatar, setShowAvatar] = useState<boolean>(false);
   const [showSettings, setShowSettings] = useState<boolean>(false);
   const [showSync, setShowSync] = useState<boolean>(false);
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
+    if (hasCompletedOnboarding()) return false;
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('unlock') || params.get('restore') === '1') {
+        markOnboardingCompleted(true);
+        return false;
+      }
+    }
+    return true;
+  });
+  const [isReplayingOnboarding, setIsReplayingOnboarding] =
+    useState<boolean>(false);
   const [showTipJar, setShowTipJar] = useState<boolean>(false);
   const [tipUnlockNotice, setTipUnlockNotice] = useState<string | null>(null);
   const [pendingPointsDeposit, setPendingPointsDeposit] = useState<{
@@ -310,6 +326,8 @@ export function App() {
 
   // Drive adaptive background music during active workouts
   const isWorkoutBoardVisible =
+    !showOnboarding &&
+    !showSync &&
     !showMenu &&
     !showWizard &&
     !isLoadingPlan &&
@@ -646,6 +664,10 @@ export function App() {
     const activeMode: WorkoutMode = preferences.mode ?? 'standard';
     const completedItems = finishedWorkout.filter((item) => item.completed);
     const completedIds = completedItems.map((item) => item.exercise.id);
+    const completedSets = completedItems.reduce(
+      (sum, item) => sum + item.sets,
+      0
+    );
     const plannedTotal = Math.max(
       finishedWorkout.length,
       getPlannedExerciseCount(preferences.duration, activeMode)
@@ -655,7 +677,8 @@ export function App() {
       preferences.difficulty,
       completedItems.length,
       plannedTotal,
-      activeMode
+      activeMode,
+      completedSets
     );
 
     if (earned > 0) {
@@ -928,6 +951,60 @@ export function App() {
     setPendingInterrupt(null);
   };
 
+  if (showOnboarding) {
+    return (
+      <OnboardingFlow
+        avatarConfig={avatarConfig}
+        onComplete={({ earnedPoints, openSignIn }) => {
+          const firstTime = !isReplayingOnboarding && !hasCompletedOnboarding();
+          markOnboardingCompleted(true);
+          if (firstTime && earnedPoints > 0) {
+            const prevTotal = history.totalPoints;
+            const updatedHistory = recordCompletedWorkout(
+              ['onboarding-pushup'],
+              earnedPoints
+            );
+            setHistory(updatedHistory);
+            setPendingPointsDeposit({
+              from: prevTotal,
+              earned: earnedPoints,
+              to: updatedHistory.totalPoints,
+            });
+          }
+          setShowOnboarding(false);
+          setIsReplayingOnboarding(false);
+          if (openSignIn) {
+            setShowMenu(true);
+            setShowSync(true);
+          } else {
+            setShowMenu(true);
+          }
+        }}
+      />
+    );
+  }
+
+  if (showSync) {
+    const currentSnapshot: SyncSnapshot = {
+      preferences,
+      history,
+      avatarConfig,
+      ownedItems,
+      supporterPerks,
+      updatedAt: new Date().toISOString(),
+    };
+    return (
+      <SignInScreen
+        avatarConfig={avatarConfig}
+        supporterPerks={supporterPerks}
+        snapshot={currentSnapshot}
+        onApplyMerged={applyMergedSnapshot}
+        onPerksRestored={handleUpdateSupporterPerks}
+        onBack={() => setShowSync(false)}
+      />
+    );
+  }
+
   if (pendingSeshTarget !== null) {
     return (
       <GrabCutscene
@@ -1009,14 +1086,6 @@ export function App() {
   }
 
   if (showSettings) {
-    const currentSnapshot: SyncSnapshot = {
-      preferences,
-      history,
-      avatarConfig,
-      ownedItems,
-      supporterPerks,
-      updatedAt: new Date().toISOString(),
-    };
     return (
       <>
         <SettingsScreen
@@ -1031,6 +1100,11 @@ export function App() {
             setShowSettings(false);
             setPendingSeshTarget('replay-only');
           }}
+          onReplayOnboarding={() => {
+            setShowSettings(false);
+            setIsReplayingOnboarding(true);
+            setShowOnboarding(true);
+          }}
           onOpenSync={() => setShowSync(true)}
           onOpenTipJar={() => setShowTipJar(true)}
           onResetAll={handleResetAllData}
@@ -1039,14 +1113,6 @@ export function App() {
             setShowMenu(true);
           }}
         />
-        {showSync && (
-          <CloudSyncModal
-            snapshot={currentSnapshot}
-            onApplyMerged={applyMergedSnapshot}
-            onResetAll={handleResetAllData}
-            onClose={() => setShowSync(false)}
-          />
-        )}
         {showTipJar && (
           <CliveTipModal
             avatarConfig={avatarConfig}
@@ -1100,14 +1166,6 @@ export function App() {
 
   if (showMenu) {
     const remainingCount = workout.filter((w) => !w.completed).length;
-    const currentSnapshot: SyncSnapshot = {
-      preferences,
-      history,
-      avatarConfig,
-      ownedItems,
-      supporterPerks,
-      updatedAt: new Date().toISOString(),
-    };
     return (
       <>
         <StartScreen
@@ -1151,14 +1209,6 @@ export function App() {
           }}
           onOpenTipJar={() => setShowTipJar(true)}
         />
-        {showSync && (
-          <CloudSyncModal
-            snapshot={currentSnapshot}
-            onApplyMerged={applyMergedSnapshot}
-            onResetAll={handleResetAllData}
-            onClose={() => setShowSync(false)}
-          />
-        )}
         {showTipJar && (
           <CliveTipModal
             avatarConfig={avatarConfig}
@@ -1290,7 +1340,12 @@ export function App() {
     remainingEntries.find((e) => e.item.instanceId === activeCardId) ??
     remainingEntries[0];
 
-  const completedCount = workout.filter((w) => w.completed).length;
+  const completedItemsNow = workout.filter((w) => w.completed);
+  const completedCount = completedItemsNow.length;
+  const completedSetsNow = completedItemsNow.reduce(
+    (sum, item) => sum + item.sets,
+    0
+  );
   const plannedCount = Math.max(
     workout.length,
     getPlannedExerciseCount(preferences.duration, activeMode)
@@ -1311,7 +1366,8 @@ export function App() {
     preferences.difficulty,
     completedCount,
     plannedCount,
-    activeMode
+    activeMode,
+    completedSetsNow
   );
 
   return (

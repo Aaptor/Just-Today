@@ -133,6 +133,19 @@ export function getPlannedExerciseCount(
   return DURATION_SLOTS[duration].length;
 }
 
+export function getPlannedSetCount(
+  duration: DurationMinutes,
+  difficulty: Difficulty,
+  mode: WorkoutMode = 'standard'
+): number {
+  const slots = mode === 'failure' ? FAILURE_SLOTS : DURATION_SLOTS[duration];
+  return slots.reduce(
+    (sum, slot) =>
+      sum + getSetsForPattern(slot.pattern, duration, difficulty, mode),
+    0
+  );
+}
+
 export function formatDurationShort(duration: DurationMinutes): string {
   if (duration === 60) return '1h';
   if (duration === 90) return '1h 30';
@@ -182,8 +195,8 @@ export function getPreferencesKey(prefs: WorkoutPreferences): string {
  * - Hard:   3 sets on all compounds, 2 sets on core/conditioning finishers
  * - Brutal: 3 sets on every move including finishers
  */
-function getSetsForExercise(
-  exercise: Exercise,
+function getSetsForPattern(
+  pattern: MovementPattern,
   duration: DurationMinutes,
   difficulty: Difficulty,
   mode: WorkoutMode = 'standard'
@@ -192,8 +205,7 @@ function getSetsForExercise(
     return 2;
   }
 
-  const isFinisher =
-    exercise.pattern === 'core' || exercise.pattern === 'conditioning';
+  const isFinisher = pattern === 'core' || pattern === 'conditioning';
 
   if (difficulty === 'brutal') {
     return 3;
@@ -212,6 +224,15 @@ function getSetsForExercise(
 
   // Easy: steady 2 sets across all moves
   return 2;
+}
+
+function getSetsForExercise(
+  exercise: Exercise,
+  duration: DurationMinutes,
+  difficulty: Difficulty,
+  mode: WorkoutMode = 'standard'
+): number {
+  return getSetsForPattern(exercise.pattern, duration, difficulty, mode);
 }
 
 /**

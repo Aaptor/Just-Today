@@ -10,6 +10,7 @@ import {
   playStepSelect,
 } from '../lib/sound';
 import type { AvatarConfig, SupporterPerks } from '../types';
+import { CliveLanyardCard } from './CliveLanyardCard';
 import { CliveStoryView } from './CliveStoryView';
 import { MascotAvatar } from './MascotAvatar';
 
@@ -583,6 +584,13 @@ export function AboutScreen({
             }`}
             aria-label="Mr. Clive's PE Office Desk"
           >
+            {/* Hanging Oakridge Comprehensive Staff ID Lanyard */}
+            <CliveLanyardCard
+              avatarConfig={avatarConfig}
+              supporterPerks={supporterPerks}
+              variant="full"
+            />
+
             {/* Live reacting Mr. Clive Mugshot + Speech Feed */}
             <div className="briefing-clive-stage">
               <div className="about-mugshot-stage is-compact" aria-hidden="true">

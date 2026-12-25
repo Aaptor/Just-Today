@@ -17,6 +17,7 @@ interface SettingsScreenProps {
   onToggleSound: () => void;
   onToggleMusic: () => void;
   onReplayCutscene: () => void;
+  onReplayOnboarding?: () => void;
   onOpenSync: () => void;
   onOpenTipJar?: () => void;
   onResetAll: () => void;
@@ -50,6 +51,7 @@ export function SettingsScreen({
   onToggleSound,
   onToggleMusic,
   onReplayCutscene,
+  onReplayOnboarding,
   onOpenSync,
   onOpenTipJar,
   onResetAll,
@@ -181,6 +183,31 @@ export function SettingsScreen({
               </button>
             </div>
           </div>
+
+          {onReplayOnboarding && (
+            <>
+              <div className="settings-divider" />
+              <div className="settings-row">
+                <div className="settings-row-copy">
+                  <h2 className="settings-label">FIRST-TIME VENDETTA INTRO</h2>
+                  <p className="settings-desc">
+                    Replay how you accidentally insulted Mr. Clive and started his
+                    lifelong vendetta (runs once on first install).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="settings-mini-action"
+                  onClick={() => {
+                    playStepSelect(2);
+                    onReplayOnboarding();
+                  }}
+                >
+                  REPLAY ▸
+                </button>
+              </div>
+            </>
+          )}
         </section>
 
         {/* Section 2: Audio, Haptics & Flow */}
@@ -369,9 +396,10 @@ export function SettingsScreen({
 
           <div className="settings-row">
             <div className="settings-row-copy">
-              <h2 className="settings-label">CLOUD SYNC &amp; BACKUP CODE</h2>
+              <h2 className="settings-label">SIGN IN &amp; ACCOUNT PASS</h2>
               <p className="settings-desc">
-                Sync across devices with Supabase or copy/paste a transfer code.
+                1-tap email sign-in to sync points, Clive’s wardrobe &amp; Stripe
+                perks across devices, or use an offline backup code.
               </p>
             </div>
             <button
@@ -382,7 +410,7 @@ export function SettingsScreen({
                 onOpenSync();
               }}
             >
-              OPEN SYNC ▸
+              SIGN IN ▸
             </button>
           </div>
 
