@@ -33,23 +33,23 @@ const INSULT_OPTIONS: InsultOption[] = [
   {
     id: 'substitute',
     keyLabel: 'A',
-    reply: 'Are you the substitute teacher?',
+    reply: 'Oh sorry, are you covering for the PE teacher?',
     tirade:
-      'SUBSTITUTE?! I HAVE BEEN ACTING HEAD OF PE SINCE 2004! I WAS THREE SECONDS OFF THE 1998 COUNTY TRIALS! Right — that’s it. LIFELONG VENDETTA. Drop right now and give me ONE proper push-up so I can laugh at your tragic form!',
+      '“...Covering? Mate, I’ve run this department for twenty-two years. County trials in ’98, alright? You know what, forget it — I’m remembering your face. Drop down and give me one proper push-up right now, let’s see what you’re actually working with.”',
   },
   {
     id: 'caretaker',
     keyLabel: 'B',
-    reply: 'Thought you were the caretaker, sorry.',
+    reply: 'Thought you were the caretaker for a sec, my bad.',
     tirade:
-      'THE CARETAKER?! DO I LOOK LIKE I CARRY SAWDUST FOR HALLWAY VOMIT?! I’M ACTING HEAD OF PE — 1998 COUNTY TRIALS PEDIGREE! Right — LIFELONG VENDETTA. Hit the deck and give me ONE single push-up so I can watch you fold like a deckchair!',
+      '“The caretaker? Right. Lovely. Twenty-two years in this hall and I look like I sweep up sawdust. Sound. I’m not forgetting that, mate. Get on the floor and do one push-up right now — go on, let’s have a look.”',
   },
   {
     id: 'intern',
     keyLabel: 'C',
-    reply: "Is 'Acting Head of PE' like an unpaid intern?",
+    reply: 'Wait, why does your lanyard still say “Acting” Head of PE?',
     tirade:
-      'UNPAID INTERN?! IT’S A PROVISIONAL LEADERSHIP POST PENDING GOVERNORS’ SIGN-OFF! LEVEL 11.2 ON THE ’98 BLEEP TEST! Right — LIFELONG VENDETTA. Drop and give me ONE proper push-up right now so I can fail you on day one!',
+      '“Because the governors are slow with the paperwork, alright? Nothing to do with you. Cheeky sod. Right — I’m making it my personal mission to humble you now. Drop and give me one push-up. Let’s see it.”',
   },
 ];
 
@@ -160,12 +160,12 @@ export function OnboardingFlow({
       <header className="ob-topbar">
         <span className="ob-topbar-tag">
           {isVendetta
-            ? '▲ ALERT // VENDETTA INITIATED'
+            ? '// CLIVE TOOK THAT PERSONALLY'
             : beat === 'trial'
-              ? '// PE HALL · FITNESS TRIAL'
+              ? '// SPORTS HALL · 1 PUSH-UP'
               : isPayout
-                ? '// PAYOUT · +200 PTS'
-                : '// PE OFFICE · NEW STARTER'}
+                ? '// +200 PTS EARNED'
+                : '// SPORTS HALL · 08:42'}
         </span>
         <div
           className="ob-steps"
@@ -191,8 +191,8 @@ export function OnboardingFlow({
         {beat === 'indifferent' && (
           <section key="indifferent" className="ob-card ob-card-indifferent">
             <div className="ob-card-header">
-              <span className="ob-kicker">// SPORTS HALL DESK · 08:42</span>
-              <span className="ob-status-pill">TEA: LUKEWARM</span>
+              <span className="ob-kicker">// SPORTS HALL · 08:42</span>
+              <span className="ob-status-pill">TEA: COLD</span>
             </div>
 
             <div className="ob-portrait-row">
@@ -216,8 +216,8 @@ export function OnboardingFlow({
                 // MR. CLIVE · ACTING HEAD OF PE
               </span>
               <p className="ob-dialogue-text">
-                “Oh. Another new starter. Drop your bag by the benches, don’t
-                touch the good footballs, whatever...”
+                “Alright. New face? Bags go by the benches, don’t touch the
+                rackets. I’m on my break in five.”
               </p>
             </div>
 
@@ -226,7 +226,7 @@ export function OnboardingFlow({
               className="ob-btn ob-btn-primary"
               onClick={handleSayHello}
             >
-              SAY HELLO ▸
+              SAY HI ▸
             </button>
           </section>
         )}
@@ -250,8 +250,7 @@ export function OnboardingFlow({
               <div className="ob-dialogue-box is-inline">
                 <span className="ob-speaker-tag">// MR. CLIVE</span>
                 <p className="ob-dialogue-text">
-                  “Yeah, alright, sign the clipboard and keep moving. What is
-                  it?”
+                  “Yeah? What do you need?”
                 </p>
               </div>
             </div>
@@ -279,7 +278,7 @@ export function OnboardingFlow({
         {beat === 'vendetta' && (
           <section key="vendetta" className="ob-card ob-card-vendetta">
             <div className="ob-vendetta-banner">
-              ▲ LIFELONG VENDETTA SWORN // PERMANENT RECORD ▲
+              CLIVE DID NOT LIKE THAT
             </div>
 
             <div className="ob-vendetta-hero">
@@ -305,7 +304,7 @@ export function OnboardingFlow({
 
             <div className="ob-dialogue-box is-crimson">
               <span className="ob-speaker-tag is-crimson">
-                // MR. CLIVE · ABSOLUTELY LIVID
+                // MR. CLIVE · TAKING IT PERSONALLY
               </span>
               <p className="ob-dialogue-text">{selectedInsult.tirade}</p>
             </div>
@@ -315,7 +314,7 @@ export function OnboardingFlow({
               className="ob-btn ob-btn-crimson"
               onClick={handleAcceptChallenge}
             >
-              ACCEPT CHALLENGE (1 PUSH-UP) ▸▸
+              ALRIGHT, 1 PUSH-UP ▸▸
             </button>
           </section>
         )}
@@ -324,7 +323,7 @@ export function OnboardingFlow({
         {beat === 'trial' && (
           <section key="trial" className="ob-card ob-card-trial">
             <div className="ob-trial-banner">
-              PROVE CLIVE WRONG // 1× PUSH-UP (OR KNEE PUSH-UP)
+              PROVE HIM WRONG // 1 PUSH-UP (KNEES COUNT)
             </div>
 
             <div className="ob-trial-visual">
@@ -353,8 +352,8 @@ export function OnboardingFlow({
                   // MR. CLIVE · STOPWATCH READY
                 </span>
                 <p className="ob-dialogue-text">
-                  “Go on then. One clean rep. Knees on the floor if your arms
-                  are built like wet spaghetti — I’m watching every millimetre.”
+                  “Go on then. One clean one. Drop to your knees if you need
+                  to, I’m not bothered — just don’t half-arse it.”
                 </p>
               </div>
             </div>
@@ -364,7 +363,7 @@ export function OnboardingFlow({
               className="ob-btn ob-btn-trial-clear"
               onClick={handleCompleteTrial}
             >
-              ✓ DONE — 1 PUSH-UP CLEARED ▸▸
+              ✓ DONE — 1 PUSH-UP ▸▸
             </button>
           </section>
         )}
@@ -373,8 +372,8 @@ export function OnboardingFlow({
         {beat === 'payout' && (
           <section key="payout" className="ob-card ob-card-payout">
             <div className="ob-card-header">
-              <span className="ob-kicker">// TRIAL CLEARED · 1/1 REP</span>
-              <span className="ob-status-pill is-crimson">VENDETTA: ACTIVE</span>
+              <span className="ob-kicker">// 1/1 DONE</span>
+              <span className="ob-status-pill is-crimson">CLIVE IS ANNOYED</span>
             </div>
 
             <div className="ob-payout-hero">
@@ -397,12 +396,13 @@ export function OnboardingFlow({
 
             <div className="ob-dialogue-box is-crimson">
               <span className="ob-speaker-tag is-crimson">
-                // MR. CLIVE · SPUTTERING
+                // MR. CLIVE · GRUDGINGLY
               </span>
               <p className="ob-dialogue-text">
-                “Fluke. Pure fluke. Take your 200 pity points — you can even
-                waste them messing with my wardrobe, see if I care. This
-                vendetta is FOR LIFE.”
+                “...Alright, fair enough. Bit shaky on the way up, mind, so
+                don’t get cocky. Here’s 200 points — go waste them in my
+                wardrobe if you think you’re funny. I’ll be watching you every
+                session from now on.”
               </p>
             </div>
 
@@ -417,7 +417,7 @@ export function OnboardingFlow({
                 className="ob-btn ob-btn-crimson"
                 onClick={() => handleFinish(false)}
               >
-                CLAIM {ONBOARDING_REWARD_POINTS} PTS &amp; START ▸▸
+                GRAB {ONBOARDING_REWARD_POINTS} PTS &amp; CONTINUE ▸▸
               </button>
               <button
                 type="button"

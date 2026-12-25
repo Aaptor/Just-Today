@@ -260,10 +260,14 @@ export function App() {
   const [showTipJar, setShowTipJar] = useState<boolean>(false);
   const [tipUnlockNotice, setTipUnlockNotice] = useState<string | null>(null);
   const [pendingPointsDeposit, setPendingPointsDeposit] = useState<{
+    id: number;
     from: number;
     earned: number;
     to: number;
   } | null>(null);
+  const handlePointsDepositDone = useCallback(() => {
+    setPendingPointsDeposit(null);
+  }, []);
   const [showWizard, setShowWizard] = useState<boolean>(false);
   const [wizardMode, setWizardMode] = useState<WorkoutMode>('failure');
   const [wizardFromMenu, setWizardFromMenu] = useState<boolean>(true);
@@ -959,17 +963,11 @@ export function App() {
           const firstTime = !isReplayingOnboarding && !hasCompletedOnboarding();
           markOnboardingCompleted(true);
           if (firstTime && earnedPoints > 0) {
-            const prevTotal = history.totalPoints;
             const updatedHistory = recordCompletedWorkout(
               ['onboarding-pushup'],
               earnedPoints
             );
             setHistory(updatedHistory);
-            setPendingPointsDeposit({
-              from: prevTotal,
-              earned: earnedPoints,
-              to: updatedHistory.totalPoints,
-            });
           }
           setShowOnboarding(false);
           setIsReplayingOnboarding(false);
@@ -1182,32 +1180,44 @@ export function App() {
           supporterPerks={supporterPerks}
           menuToast={menuToast}
           pointsDeposit={pendingPointsDeposit}
-          onPointsDepositDone={() => setPendingPointsDeposit(null)}
+          onPointsDepositDone={handlePointsDepositDone}
           onToggleSound={handleToggleSound}
           onStartSetup={() => {
+            setPendingPointsDeposit(null);
             launchNewSesh('wizard-from-menu');
           }}
           onStartFailureMode={() => {
+            setPendingPointsDeposit(null);
             launchNewSesh('wizard-failure');
           }}
           onResumePlan={() => {
+            setPendingPointsDeposit(null);
             setShowMenu(false);
             setShowWizard(false);
           }}
           onOpenAvatar={() => {
+            setPendingPointsDeposit(null);
             setShowMenu(false);
             setShowAvatar(true);
           }}
           onOpenAbout={() => {
+            setPendingPointsDeposit(null);
             setShowMenu(false);
             setShowAbout(true);
           }}
-          onOpenSync={() => setShowSync(true)}
+          onOpenSync={() => {
+            setPendingPointsDeposit(null);
+            setShowSync(true);
+          }}
           onOpenSettings={() => {
+            setPendingPointsDeposit(null);
             setShowMenu(false);
             setShowSettings(true);
           }}
-          onOpenTipJar={() => setShowTipJar(true)}
+          onOpenTipJar={() => {
+            setPendingPointsDeposit(null);
+            setShowTipJar(true);
+          }}
         />
         {showTipJar && (
           <CliveTipModal
@@ -1283,6 +1293,7 @@ export function App() {
             haptic(10);
             if (lastEarnedPoints > 0) {
               setPendingPointsDeposit({
+                id: Date.now(),
                 from: Math.max(0, history.totalPoints - lastEarnedPoints),
                 earned: lastEarnedPoints,
                 to: history.totalPoints,

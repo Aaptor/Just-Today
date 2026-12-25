@@ -46,6 +46,7 @@ interface StartScreenProps {
     mood: 'smug' | 'disappointed' | 'furious';
   } | null;
   pointsDeposit?: {
+    id: number;
     from: number;
     earned: number;
     to: number;
@@ -134,6 +135,7 @@ export function StartScreen({
   const bankTimersRef = useRef<number[]>([]);
   const bankRafRef = useRef<number | null>(null);
   const depositFinishedRef = useRef<boolean>(false);
+  const lastPlayedDepositIdRef = useRef<number | null>(null);
 
   const clearBankTimers = useCallback(() => {
     bankTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -173,6 +175,10 @@ export function StartScreen({
       setBankDisplayPts(totalPoints);
       return;
     }
+    if (lastPlayedDepositIdRef.current === pointsDeposit.id) {
+      return;
+    }
+    lastPlayedDepositIdRef.current = pointsDeposit.id;
 
     depositFinishedRef.current = false;
     clearBankTimers();
@@ -242,7 +248,7 @@ export function StartScreen({
     return () => {
       clearBankTimers();
     };
-  }, [pointsDeposit, totalPoints, clearBankTimers, finishBankIntoPill]);
+  }, [pointsDeposit, clearBankTimers, finishBankIntoPill]);
 
   const showBankOverlay =
     Boolean(pointsDeposit && pointsDeposit.earned > 0) &&
