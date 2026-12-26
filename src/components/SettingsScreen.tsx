@@ -16,7 +16,7 @@ interface SettingsScreenProps {
   onUpdateSettings: (next: AppSettings) => void;
   onToggleSound: () => void;
   onToggleMusic: () => void;
-  onReplayCutscene: () => void;
+  onReplayFailureIntro: () => void;
   onReplayOnboarding?: () => void;
   onOpenSync: () => void;
   onOpenTipJar?: () => void;
@@ -50,7 +50,7 @@ export function SettingsScreen({
   onUpdateSettings,
   onToggleSound,
   onToggleMusic,
-  onReplayCutscene,
+  onReplayFailureIntro,
   onReplayOnboarding,
   onOpenSync,
   onOpenTipJar,
@@ -155,33 +155,22 @@ export function SettingsScreen({
 
           <div className="settings-row">
             <div className="settings-row-copy">
-              <h2 className="settings-label">INTRO CHECK-IN CUTSCENE</h2>
+              <h2 className="settings-label">FAILURE MODE BRIEFING</h2>
               <p className="settings-desc">
-                Play Clive’s tap-through inspection cutscene on your first new
-                session each visit.
+                Replay Mr. Clive’s explanation of Failure Mode, why training to
+                true failure works, and how to pace Set 1 vs Set 2.
               </p>
             </div>
-            <div className="settings-row-actions">
-              <button
-                type="button"
-                className="settings-mini-action"
-                onClick={() => {
-                  playStepSelect(1);
-                  onReplayCutscene();
-                }}
-              >
-                REPLAY ▸
-              </button>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={settings.introCutscene}
-                className={`settings-switch ${settings.introCutscene ? 'is-on' : ''}`}
-                onClick={() => toggleBool('introCutscene')}
-              >
-                {settings.introCutscene ? 'ON' : 'OFF'}
-              </button>
-            </div>
+            <button
+              type="button"
+              className="settings-mini-action"
+              onClick={() => {
+                playStepSelect(1);
+                onReplayFailureIntro();
+              }}
+            >
+              REPLAY ▸
+            </button>
           </div>
 
           {onReplayOnboarding && (

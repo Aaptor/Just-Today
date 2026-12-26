@@ -5,7 +5,7 @@ import { BackgroundDoodles } from './components/BackgroundDoodles';
 import { CliveInterruptModal } from './components/CliveInterruptModal';
 import { CliveTipModal } from './components/CliveTipModal';
 import { CompletionView } from './components/CompletionView';
-import { GrabCutscene } from './components/GrabCutscene';
+import { FailureModeIntro } from './components/FailureModeIntro';
 import { HypeLoader } from './components/HypeLoader';
 import { MascotAvatar } from './components/MascotAvatar';
 import { OnboardingFlow } from './components/OnboardingFlow';
@@ -68,6 +68,7 @@ import {
   getOrCreateSessionSeed,
   getTodayDateKey,
   hasCompletedOnboarding,
+  hasSeenFailureIntro,
   loadAppSettings,
   loadAvatarConfig,
   loadHistory,
@@ -75,6 +76,7 @@ import {
   loadPreferences,
   loadSupporterPerks,
   loadTodayState,
+  markFailureIntroSeen,
   markOnboardingCompleted,
   recordCompletedWorkout,
   resetAllAppData,
@@ -272,15 +274,10 @@ export function App() {
   const [wizardMode, setWizardMode] = useState<WorkoutMode>('failure');
   const [wizardFromMenu, setWizardFromMenu] = useState<boolean>(true);
   const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(false);
-  const [hasSeenGrabCutscene, setHasSeenGrabCutscene] = useState<boolean>(false);
   const [pendingInterrupt, setPendingInterrupt] =
     useState<PendingInterrupt | null>(null);
-  const [pendingSeshTarget, setPendingSeshTarget] = useState<
-    | null
-    | 'wizard-from-menu'
-    | 'wizard-failure'
-    | 'wizard-fresh'
-    | 'replay-only'
+  const [pendingFailureIntroTarget, setPendingFailureIntroTarget] = useState<
+    null | 'wizard-failure' | 'wizard-fresh' | 'replay-only'
   >(null);
   const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
   const [musicOn, setMusicOn] = useState<boolean>(() => isMusicEnabled());
@@ -339,7 +336,7 @@ export function App() {
     !showAbout &&
     !showAvatar &&
     !showSettings &&
-    pendingSeshTarget === null &&
+    pendingFailureIntroTarget === null &&
     workout.some((w) => !w.completed);
 
   const musicMode: WorkoutMode = preferences.mode ?? 'standard';
@@ -574,8 +571,7 @@ export function App() {
         DEFAULT_PREFERENCES.difficulty
       )
     );
-    setHasSeenGrabCutscene(false);
-    setPendingSeshTarget(null);
+    setPendingFailureIntroTarget(null);
     setPendingInterrupt(null);
     setPendingPointsDeposit(null);
     setAppSettings({ ...DEFAULT_APP_SETTINGS });
@@ -749,11 +745,16 @@ export function App() {
   const launchNewSesh = (
     target: 'wizard-from-menu' | 'wizard-failure' | 'wizard-fresh'
   ) => {
-    if (appSettings.introCutscene && !hasSeenGrabCutscene) {
-      setHasSeenGrabCutscene(true);
-      setPendingSeshTarget(target);
+    const launchingFailure =
+      target === 'wizard-failure' ||
+      (target === 'wizard-fresh' &&
+        (preferences.mode ?? 'failure') === 'failure');
+
+    if (launchingFailure && !hasSeenFailureIntro()) {
+      setPendingFailureIntroTarget(target as 'wizard-failure' | 'wizard-fresh');
       return;
     }
+
     if (target === 'wizard-fresh') {
       executeStartFresh();
     } else if (target === 'wizard-failure') {
@@ -771,9 +772,10 @@ export function App() {
     }
   };
 
-  const handleGrabCutsceneDone = useCallback(() => {
-    const target = pendingSeshTarget;
-    setPendingSeshTarget(null);
+  const handleFailureIntroDone = useCallback(() => {
+    const target = pendingFailureIntroTarget;
+    markFailureIntroSeen(true);
+    setPendingFailureIntroTarget(null);
     if (target === 'wizard-fresh') {
       executeStartFresh();
     } else if (target === 'wizard-failure') {
@@ -782,16 +784,10 @@ export function App() {
       setWizardMode('failure');
       setShowMenu(false);
       setShowWizard(true);
-    } else if (target === 'wizard-from-menu') {
-      setShowAbout(false);
-      setWizardFromMenu(true);
-      setWizardMode('standard');
-      setShowMenu(false);
-      setShowWizard(true);
     } else if (target === 'replay-only') {
       setShowSettings(true);
     }
-  }, [pendingSeshTarget, preferences.mode]);
+  }, [pendingFailureIntroTarget, preferences.mode]);
 
   const handleLoaderDone = useCallback(() => {
     const now = Date.now();
@@ -1003,17 +999,13 @@ export function App() {
     );
   }
 
-  if (pendingSeshTarget !== null) {
+  if (pendingFailureIntroTarget !== null) {
     return (
-      <GrabCutscene
+      <FailureModeIntro
         avatarConfig={avatarConfig}
-        customTitle={
-          supporterPerks.hasCustomTitle && supporterPerks.customTitle
-            ? supporterPerks.customTitle
-            : undefined
-        }
-        hasSharon={supporterPerks.hasGirlfriend}
-        onDone={handleGrabCutsceneDone}
+        supporterPerks={supporterPerks}
+        isReplay={pendingFailureIntroTarget === 'replay-only'}
+        onDone={handleFailureIntroDone}
       />
     );
   }
@@ -1094,9 +1086,9 @@ export function App() {
           onUpdateSettings={handleUpdateSettings}
           onToggleSound={handleToggleSound}
           onToggleMusic={handleToggleMusic}
-          onReplayCutscene={() => {
+          onReplayFailureIntro={() => {
             setShowSettings(false);
-            setPendingSeshTarget('replay-only');
+            setPendingFailureIntroTarget('replay-only');
           }}
           onReplayOnboarding={() => {
             setShowSettings(false);

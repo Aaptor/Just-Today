@@ -18,6 +18,7 @@ import {
   getPointsPerSet,
   getTodayDateKey,
   hasCompletedOnboarding,
+  hasSeenFailureIntro,
   loadAppSettings,
   loadAvatarConfig,
   loadEquipmentForLocation,
@@ -25,6 +26,7 @@ import {
   loadOwnedAvatarItems,
   loadPreferences,
   loadTodayState,
+  markFailureIntroSeen,
   markOnboardingCompleted,
   recordCompletedWorkout,
   resetAllAppData,
@@ -589,6 +591,19 @@ describe('storage utilities', () => {
 
       markOnboardingCompleted(false);
       expect(hasCompletedOnboarding()).toBe(false);
+    });
+
+    it('persists first-time Failure Mode briefing state across resetAllAppData', () => {
+      expect(hasSeenFailureIntro()).toBe(false);
+
+      markFailureIntroSeen();
+      expect(hasSeenFailureIntro()).toBe(true);
+
+      resetAllAppData();
+      expect(hasSeenFailureIntro()).toBe(true);
+
+      markFailureIntroSeen(false);
+      expect(hasSeenFailureIntro()).toBe(false);
     });
   });
 

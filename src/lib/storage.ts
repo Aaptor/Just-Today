@@ -33,6 +33,7 @@ const OWNED_AVATAR_KEY = 'daily_workout_owned_avatar_v1';
 const SETTINGS_KEY = 'daily_workout_app_settings_v1';
 const SUPPORTER_PERKS_KEY = 'daily_workout_supporter_perks_v1';
 const ONBOARDING_DONE_KEY = 'daily_workout_onboarding_done_v1';
+const FAILURE_INTRO_DONE_KEY = 'daily_workout_failure_intro_done_v1';
 
 export const DEFAULT_SUPPORTER_PERKS: SupporterPerks = {
   ...EMPTY_SUPPORTER_PERKS,
@@ -589,6 +590,26 @@ export function markOnboardingCompleted(completed = true): void {
       localStorage.setItem(ONBOARDING_DONE_KEY, '1');
     } else {
       localStorage.removeItem(ONBOARDING_DONE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function hasSeenFailureIntro(): boolean {
+  try {
+    return localStorage.getItem(FAILURE_INTRO_DONE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function markFailureIntroSeen(seen = true): void {
+  try {
+    if (seen) {
+      localStorage.setItem(FAILURE_INTRO_DONE_KEY, '1');
+    } else {
+      localStorage.removeItem(FAILURE_INTRO_DONE_KEY);
     }
   } catch {
     // Ignore storage errors
